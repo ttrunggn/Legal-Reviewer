@@ -86,7 +86,8 @@ export default function NewReview() {
         <p className="small muted">
           Loads round 1 of the Kestrel Bay booklet as if the checklist had already gone to the fund and come back answered (the answers are
           invented and marked as demo setup in the audit trail). Then review the revised booklet (round 2) above to see the fund&apos;s
-          earlier answers come back as suggestions.
+          earlier answers come back as suggestions. Loading it again replaces the earlier demo round 1, so the fund&apos;s answers are never
+          counted twice.
         </p>
         <button
           disabled={!!busy}

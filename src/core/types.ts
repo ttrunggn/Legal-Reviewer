@@ -244,6 +244,9 @@ export interface Review {
   checklists: FundChecklist[];
   // AI findings whose quote was not found, after a person checked them against the document.
   quoteChecks?: Record<string, { by: string; at: string; note: string }>;
+  // Set on the closed-loop demo review (invented fund answers). There is at most one: loading the
+  // demo again replaces it in place (see src/server/demo.ts).
+  demo?: "closed-loop-round-1";
   audit: AuditEvent[];
 }
 

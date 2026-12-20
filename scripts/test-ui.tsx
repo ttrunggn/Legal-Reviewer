@@ -2,6 +2,11 @@
 // Start the app first (npm run build && npm start -- -p 3123), then: npx tsx scripts/test-ui.tsx
 // It checks that each screen renders, that buttons do what they say, and that the page shows
 // the server's answer (including refusals) after each click. It does not check visual layout.
+//
+// Timing: instead of fixed pauses, every step waits until the page's requests to the server have
+// all come back (and, for a new page, until its own text is on screen), up to UI_TIMEOUT_MS
+// (default 60 s). A server that is slow the first time (cold start, or `next dev` compiling a page
+// on first visit) then makes the test slower, not wrong.
 import { JSDOM } from "jsdom";
 
 const BASE = process.env.UI_BASE ?? "http://localhost:3123";
@@ -30,9 +35,17 @@ for (const k of [
 g.IS_REACT_ACT_ENVIRONMENT = true;
 g.self = dom.window; // next/link reads `self`
 dom.window.HTMLElement.prototype.scrollIntoView = () => {};
+const TIMEOUT_MS = Number(process.env.UI_TIMEOUT_MS ?? 60_000);
 const realFetch = globalThis.fetch;
-globalThis.fetch = ((input: RequestInfo | URL, init?: RequestInit) =>
-  realFetch(typeof input === "string" && input.startsWith("/") ? BASE + input : input, init)) as typeof fetch;
+let inFlight = 0; // requests the page (or this script) has sent and not yet received
+globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
+  inFlight++;
+  try {
+    return await realFetch(typeof input === "string" && input.startsWith("/") ? BASE + input : input, init);
+  } finally {
+    inFlight--;
+  }
+}) as typeof fetch;
 
 let failures = 0;
 function check(cond: unknown, msg: string) {
@@ -49,11 +62,34 @@ async function main() {
   const React = await import("react");
   const { createRoot } = await import("react-dom/client");
   const { act } = React;
-  const settle = async (ms = 400) => {
-    for (let i = 0; i < 4; i++)
-      await act(async () => {
-        await sleep(ms / 4);
-      });
+  const tick = (ms: number) =>
+    act(async () => {
+      await sleep(ms);
+    });
+  // Waits until no request is pending (checked twice in a row, so a request started by the
+  // previous answer is caught too), then lets React render the result.
+  const settle = async (what = "the page") => {
+    const start = Date.now();
+    let quiet = 0;
+    while (quiet < 2) {
+      await tick(50);
+      quiet = inFlight === 0 ? quiet + 1 : 0;
+      if (Date.now() - start > TIMEOUT_MS) {
+        check(false, `${what}: server still answering after ${TIMEOUT_MS / 1000} s`);
+        return;
+      }
+    }
+    await tick(50);
+  };
+  // Waits for something to appear on a page that has just been opened.
+  const waitFor = async (cond: () => boolean, what: string) => {
+    const start = Date.now();
+    await settle(what);
+    while (!cond() && Date.now() - start < TIMEOUT_MS) {
+      await tick(200);
+      await settle(what);
+    }
+    return cond();
   };
   const buttons = (label: string | RegExp) =>
     Array.from(document.querySelectorAll("button")).filter((b) =>
@@ -65,7 +101,7 @@ async function main() {
     await act(async () => {
       (el as HTMLElement).dispatchEvent(new dom.window.MouseEvent("click", { bubbles: true }));
     });
-    await settle();
+    await settle(`after "${what}"`);
   };
   const type = async (el: HTMLTextAreaElement | undefined, value: string) => {
     if (!el) return;
@@ -91,8 +127,7 @@ async function main() {
   await act(async () => {
     root.render(React.createElement(ReviewPage, { params: Promise.resolve({ id: created.id }) }));
   });
-  await settle(800);
-  check(text().includes("lanternfield-subscription-agreement.docx"), "review page shows the file name");
+  check(await waitFor(() => text().includes("lanternfield-subscription-agreement.docx"), "review page"), "review page shows the file name");
   check(text().includes("Blocked"), "review starts blocked (open S1 findings)");
   const openBefore = document.querySelectorAll(".issue").length;
   check(openBefore > 10, `findings list renders (${openBefore} open)`);
@@ -185,6 +220,17 @@ async function main() {
     })
   ).json();
   check(demo.id, "demo round 1 loaded");
+  const again = await (
+    await fetch("/api/demo", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ actor: "UI Test" }),
+    })
+  ).json();
+  check(again.id === demo.id && again.replaced === true, "loading the demo again replaces round 1 instead of adding a copy");
+  const learning = await (await fetch("/api/learning")).json();
+  const demoAnswers = (learning.precedents as { reviewId: string }[]).filter((p) => p.reviewId === demo.id).length;
+  check(demoAnswers === 18, `the demo's 18 fund answers are counted once (${demoAnswers})`);
   const f2 = new FormData();
   f2.set("actor", "UI Test");
   f2.set("sample", "kestrel-bay-subscription-booklet-v2");
@@ -195,8 +241,10 @@ async function main() {
   await act(async () => {
     root2.render(React.createElement(ReviewPage, { params: Promise.resolve({ id: r2.id }) }));
   });
-  await settle(800);
-  check(text().includes("look like items a fund has answered before"), "round 2 shows that some findings have earlier fund answers");
+  check(
+    await waitFor(() => text().includes("look like items a fund has answered before"), "round 2 page"),
+    "round 2 shows that some findings have earlier fund answers",
+  );
   check(
     document.querySelectorAll(".precedent.recurring").length >= 1,
     "a problem the fund said was resolved but is still there is highlighted",
@@ -221,8 +269,7 @@ async function main() {
     await act(async () => {
       r.render(React.createElement(Page));
     });
-    await settle(name === "Detection quality" ? 6000 : 300);
-    check(text().includes(expect), `${name} page renders (${expect})`);
+    check(await waitFor(() => text().includes(expect), `${name} page`), `${name} page renders (${expect})`);
     await act(async () => r.unmount());
   }
 
