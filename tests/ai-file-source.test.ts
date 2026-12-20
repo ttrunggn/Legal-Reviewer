@@ -49,7 +49,23 @@ describe("AI findings file", () => {
     const ai = r.issues.filter((i) => i.layer === "ai");
     expect(ai.length).toBe(r.ai.kept);
     expect(ai.some((i) => /consent to a Transfer/.test(i.title))).toBe(true);
-    expect(ai.every((i) => !i.needsReview)).toBe(true); // every quote in the shipped file is in the document
+  });
+
+  it("shows the needs-human-review safeguard with the planted finding in the demo file", async () => {
+    const r = await analyze(sample("lanternfield-subscription-agreement.docx"), "lanternfield-subscription-agreement.docx", "docx", {
+      ai: true,
+    });
+    const ai = r.issues.filter((i) => i.layer === "ai");
+    const flagged = ai.filter((i) => i.needsReview);
+    // Exactly one finding in the shipped file quotes words that are not in the document, on purpose.
+    expect(flagged.map((i) => i.title)).toEqual(["Drawdown due date may be counted in calendar days"]);
+    expect(flagged[0].evidence[0].found).toBe(false);
+    expect(r.ai.needsReview).toBe(1);
+    expect(r.ai.message).toMatch(/needs human review/);
+    const review = reviewOf(r);
+    expect(() => applyAction(review, "Tester", { type: "add-to-checklist", issueIds: [flagged[0].id] })).toThrow(ActionError);
+    // Every other finding in the file quotes the document exactly.
+    expect(ai.filter((i) => !i.needsReview).every((i) => i.evidence.every((e) => e.found !== false))).toBe(true);
   });
 
   it("uses the same entry for the PDF copy of a sample", async () => {

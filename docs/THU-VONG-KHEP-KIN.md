@@ -41,7 +41,8 @@ Bấm **Load demo round 1** lần nữa thì app thay bản demo vòng 1 cũ b�
 1. Dừng app, chạy lại bằng `AI_PROVIDER=file npm run dev` (hoặc ghi `AI_PROVIDER=file` vào `.env.local`).
 2. Trang **New review** hiện khung viền đứt màu xanh: "AI layer source: findings file, not a live model". Ô **Also run the AI layer** bật được.
 3. Bấm **Review Word copy** ở một hồ sơ mẫu. Ô **AI layer** ở đầu trang ghi "findings file, not a live model", từng phát hiện AI có nhãn "AI layer (file, not a live model)", và Audit trail cũng ghi rõ nguồn file.
-4. Các phát hiện này viết sẵn trong `samples/demo/ai-findings.json`. Chúng vẫn đi qua các lớp chặn thật: trích dẫn được so với văn bản, câu không tìm thấy thành "cần người xem", trùng với lỗi của quy tắc thì gộp. Đây không phải số đo của gpt-6.2-sol.
+4. Ở hồ sơ **Lanternfield**, phát hiện "Drawdown due date may be counted in calendar days" có nhãn **Needs human review**: câu trích của nó là câu diễn đạt lại Section 3.1, không có trong văn bản. Phát hiện này được cài cố ý để thấy lớp chặn chạy thật. App không cho đưa nó vào checklist gửi quỹ cho đến khi một người đọc lại Section 3.1 và ghi nhận (hoặc bác bỏ).
+5. Các phát hiện này viết sẵn trong `samples/demo/ai-findings.json`. Chúng vẫn đi qua các lớp chặn thật: trích dẫn được so với văn bản, câu không tìm thấy thành "cần người xem", trùng với lỗi của quy tắc thì gộp. Đây không phải số đo của gpt-6.2-sol.
 
 ## Muốn thử lại từ đầu
 

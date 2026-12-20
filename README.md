@@ -102,7 +102,9 @@ See `.env.example`. All are optional.
 
 With `AI_PROVIDER=file` the AI layer reads findings from a JSON file instead of calling a model. The
 default file, `samples/demo/ai-findings.json`, holds findings written in advance for the two sample
-documents (keyed by file name; the Word and PDF copies share an entry). They go through exactly the
+documents (keyed by file name; the Word and PDF copies share an entry). One finding on the Lanternfield
+agreement is planted on purpose with a quote that is not in the document, to show the "needs human
+review" safeguard. They go through exactly the
 same safeguards as a model's answer: every quote is checked against the document, a finding whose
 quote is not found is marked "needs human review", and findings the rules already made are merged.
 The New review page, the review page, every AI finding, the audit trail and the Detection quality

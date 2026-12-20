@@ -302,6 +302,10 @@ async function main() {
       "the review page says its AI findings came from a file",
     );
     check(text().includes("AI layer (file, not a live model)"), "each AI finding is labelled as coming from the file");
+    check(
+      text().includes("Drawdown due date may be counted in calendar days") && text().includes("Needs human review"),
+      "the planted finding with a quote not in the document is marked needs human review",
+    );
     await act(async () => root3.unmount());
   } else console.log("(AI findings file not switched on: start the server with AI_PROVIDER=file to check its labels too)");
 

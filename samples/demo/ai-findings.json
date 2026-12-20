@@ -1,5 +1,5 @@
 {
-  "note": "Invented demo input for AI_PROVIDER=file: AI findings written in advance for the sample documents (copied from docs/test-runs/2026-12-20-claude-as-ai-findings.json, written by Claude acting as the AI layer on 20 Dec 2026). Not output of gpt-6.2-sol or of any live model; not a measurement.",
+  "note": "Invented demo input for AI_PROVIDER=file: AI findings written in advance for the sample documents (copied from docs/test-runs/2026-12-20-claude-as-ai-findings.json, written by Claude acting as the AI layer on 20 Dec 2026). One extra finding on the Lanternfield agreement (\"Drawdown due date may be counted in calendar days\") deliberately quotes words that are not in the document, so the \"needs human review\" safeguard can be shown. Not output of gpt-6.2-sol or of any live model; not a measurement.",
   "kestrel-bay-subscription-booklet.docx": [
     {
       "category": "ambiguity",
@@ -98,6 +98,22 @@
       "suggestion": "Ask the fund to add 'By / Name / Title' lines for entity investors.",
       "counsel_question": "Which signatory details (name, title) should the signature page capture for entity investors?",
       "confidence": 0.7
+    },
+    {
+      "category": "ambiguity",
+      "basis": "C",
+      "severity": "S3",
+      "title": "Drawdown due date may be counted in calendar days",
+      "explanation": "The quote below reads the drawdown period as calendar days counted from when the notice is sent, which would give investors less time than business days. Demo note: this finding was planted on purpose. Its quote paraphrases Section 3.1 and does not appear in the document, so the app keeps it as \"needs human review\" and will not let it reach the fund until a person has read Section 3.1.",
+      "evidence": [
+        {
+          "paragraph": 33,
+          "quote": "no earlier than ten (10) calendar days after the Drawdown Notice is sent"
+        }
+      ],
+      "suggestion": "Check Section 3.1 against the document before asking the fund anything.",
+      "counsel_question": "Is the drawdown period in Section 3.1 counted in Business Days or calendar days, and from which date?",
+      "confidence": 0.6
     }
   ]
 }
