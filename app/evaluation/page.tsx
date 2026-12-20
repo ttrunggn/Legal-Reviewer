@@ -70,11 +70,17 @@ export default function Evaluation() {
           disabled={busy || !cfg?.ai}
           title={cfg?.ai ? `Uses ${cfg.aiProvider} (${cfg.aiModel})` : "No AI key set"}
         >
-          Run with AI layer{cfg?.ai ? "" : " (no key)"}
+          {cfg?.aiSimulated ? "Run with AI findings file (not a live model)" : `Run with AI layer${cfg?.ai ? "" : " (no key)"}`}
         </button>
         {busy && <span className="muted">Running…</span>}
       </div>
       {error && <div className="error">{error}</div>}
+      {data?.results.some((r) => r.ai.source === "file") && (
+        <div className="note simulated">
+          These scores include AI findings read from a findings file written in advance, not from a live model. They show how the AI layer
+          and its safeguards fit into the review; they are not a measurement of gpt-6.2-sol or of any other model.
+        </div>
+      )}
       {data && (
         <table className="panel" style={{ padding: 0 }}>
           <thead>
@@ -95,6 +101,7 @@ export default function Evaluation() {
                   <b>{r.document}</b>
                   <div className="small muted">
                     {r.set} · {r.format} · AI {r.ai.status}
+                    {r.ai.source === "file" ? " (findings file)" : ""}
                   </div>
                 </td>
                 <td>

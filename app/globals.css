@@ -330,6 +330,12 @@ blockquote {
   margin: 10px 0;
   font-size: 14px;
 }
+/* The AI layer is reading a findings file, not a live model: make it impossible to miss. */
+.note.simulated {
+  background: var(--s3-bg);
+  color: var(--s3);
+  border: 2px dashed var(--s3);
+}
 .doc p {
   margin: 4px 0;
 }

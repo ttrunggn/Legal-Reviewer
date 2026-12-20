@@ -1,7 +1,8 @@
 // Prints detection quality for each sample against its answer key.
 //   npm run eval            rules only, DOCX
 //   npm run eval -- --pdf   also score the PDF versions
-//   npm run eval -- --ai    include the AI layer (needs OPENAI_API_KEY)
+//   npm run eval -- --ai    include the AI layer (needs OPENAI_API_KEY, or AI_PROVIDER=file for the
+//                           findings file; scores from the file are not a measurement of a model)
 //   npm test                same as eval, but fails if the dev sample drops below the agreed floor
 import { evaluateAll } from "@server/eval/run";
 
@@ -22,7 +23,9 @@ async function main() {
     console.log(
       `By expected layer: rule ${s.byLayer.rule.found}/${s.byLayer.rule.total}, ai ${s.byLayer.ai.found}/${s.byLayer.ai.total}, both ${s.byLayer.both.found}/${s.byLayer.both.total}`,
     );
-    console.log(`AI layer: ${r.ai.status}${r.ai.message ? ` (${r.ai.message})` : ""}`);
+    console.log(
+      `AI layer: ${r.ai.status}${r.ai.source === "file" ? " [FINDINGS FILE, not a live model]" : ""}${r.ai.message ? ` (${r.ai.message})` : ""}`,
+    );
     for (const it of s.items.filter((i) => !i.found)) console.log(`  MISSED ${it.item.id} [${it.item.layer}] ${it.item.description}`);
     for (const it of s.items.filter((i) => i.found && (!i.basisCorrect || !i.severityCorrect || i.thresholdPreserved === false)))
       console.log(

@@ -94,10 +94,10 @@ export default function ReviewPage({ params }: { params: Promise<{ id: string }>
           <div className="stat">{summary.counts.withFund}</div>
         </div>
         <div className="panel">
-          <div className="muted small">AI layer</div>
+          <div className="muted small">AI layer{ai.source === "file" ? " (findings file, not a live model)" : ""}</div>
           <div style={{ fontWeight: 600 }}>
             {ai.status === "ok"
-              ? `${ai.kept} added`
+              ? `${ai.kept} added${ai.source === "file" ? " from file" : ""}`
               : ai.status === "skipped-no-key"
                 ? "Off (no key)"
                 : ai.status === "not-run"

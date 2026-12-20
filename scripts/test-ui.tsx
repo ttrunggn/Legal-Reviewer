@@ -273,6 +273,38 @@ async function main() {
     await act(async () => r.unmount());
   }
 
+  // With AI_PROVIDER=file on the server: the AI layer runs without a key and every screen says the
+  // findings come from a file, not a live model.
+  const cfg = await (await fetch("/api/config")).json();
+  if (cfg.aiSimulated) {
+    const { ConfigNote } = await import("../app/components/config-note");
+    const rn = createRoot(document.getElementById("root")!);
+    await act(async () => {
+      rn.render(React.createElement(ConfigNote));
+    });
+    check(
+      await waitFor(() => text().includes("findings file, not a live model"), "config note"),
+      "the AI source is shown as a findings file",
+    );
+    await act(async () => rn.unmount());
+    const f3 = new FormData();
+    f3.set("actor", "UI Test");
+    f3.set("sample", "lanternfield-subscription-agreement");
+    f3.set("format", "docx");
+    f3.set("ai", "true");
+    const r3 = await (await fetch("/api/reviews", { method: "POST", body: f3 })).json();
+    const root3 = createRoot(document.getElementById("root")!);
+    await act(async () => {
+      root3.render(React.createElement(ReviewPage, { params: Promise.resolve({ id: r3.id }) }));
+    });
+    check(
+      await waitFor(() => text().includes("AI layer (findings file, not a live model)"), "review with AI from file"),
+      "the review page says its AI findings came from a file",
+    );
+    check(text().includes("AI layer (file, not a live model)"), "each AI finding is labelled as coming from the file");
+    await act(async () => root3.unmount());
+  } else console.log("(AI findings file not switched on: start the server with AI_PROVIDER=file to check its labels too)");
+
   if (failures) {
     console.error(`\n${failures} UI check(s) failed`);
     process.exit(1);

@@ -179,6 +179,9 @@ export interface AnalysisResult {
 
 export interface AiRunInfo {
   status: "skipped-no-key" | "ok" | "error" | "not-run";
+  // "file" = findings read from a file written in advance (AI_PROVIDER=file), not a live model.
+  // Missing on reviews saved before this field existed; those always used a model.
+  source?: "model" | "file";
   model?: string;
   message?: string;
   proposed?: number; // issues the model proposed

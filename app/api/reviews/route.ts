@@ -51,7 +51,7 @@ export async function POST(req: Request) {
       result,
       name,
       actor,
-      `Uploaded ${name}. ${result.issues.length} finding(s) from checks: ${result.checkPacks.join(", ")}. AI layer: ${result.ai.status}${result.ai.status === "ok" ? ` (${result.ai.kept} kept, ${result.ai.needsReview ?? 0} need human review because a quote was not found)` : ""}.`,
+      `Uploaded ${name}. ${result.issues.length} finding(s) from checks: ${result.checkPacks.join(", ")}. AI layer: ${result.ai.status}${result.ai.source === "file" ? " (findings file, not a live model)" : ""}${result.ai.status === "ok" ? ` (${result.ai.kept} kept, ${result.ai.needsReview ?? 0} need human review because a quote was not found)` : ""}.`,
     );
     await getStore().create(review);
     return NextResponse.json({ id: review.id });

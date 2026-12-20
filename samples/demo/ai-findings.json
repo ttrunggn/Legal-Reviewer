@@ -1,0 +1,103 @@
+{
+  "note": "Invented demo input for AI_PROVIDER=file: AI findings written in advance for the sample documents (copied from docs/test-runs/2026-12-20-claude-as-ai-findings.json, written by Claude acting as the AI layer on 20 Dec 2026). Not output of gpt-6.2-sol or of any live model; not a measurement.",
+  "kestrel-bay-subscription-booklet.docx": [
+    {
+      "category": "ambiguity",
+      "basis": "C",
+      "severity": "S2",
+      "title": "Investment Period can be extended with no limit",
+      "explanation": "Section 2.5 lets the General Partner extend the Investment Period 'for a reasonable period' when market conditions require, with no maximum length, no number of extensions and no consent. The management fee in Section 2.4 is charged on Commitments during the Investment Period, so the length matters to investors.",
+      "evidence": [
+        {
+          "paragraph": 19,
+          "quote": "extend the Investment Period for a reasonable period if market conditions require"
+        }
+      ],
+      "suggestion": "Ask the fund to state the maximum extension and who must approve it.",
+      "counsel_question": "What is the maximum extension of the Investment Period, and does it need investor or advisory committee consent?",
+      "confidence": 0.8
+    },
+    {
+      "category": "other",
+      "basis": "C",
+      "severity": "S2",
+      "title": "Signature page has no capacity line for entity or trust investors",
+      "explanation": "The questionnaire offers Individual, Entity and Trust investors, but the signature page only has a name and a signature line. An entity or trust signs through an authorised person, so the online form needs the signatory's name and title (or trustee capacity). There is also no date line.",
+      "evidence": [
+        {
+          "paragraph": 43,
+          "quote": "Signature: ____________________"
+        },
+        {
+          "paragraph": 45,
+          "quote": "[ ] Entity [ ] Trust"
+        }
+      ],
+      "suggestion": "Ask the fund to add 'By / Name / Title' lines for entity and trust investors, and a date line.",
+      "counsel_question": "For entity and trust investors, which signatory details (name, title, capacity) and which date should the signature page capture?",
+      "confidence": 0.7
+    },
+    {
+      "category": "inconsistency",
+      "basis": "C",
+      "severity": "S3",
+      "title": "Unconditional qualified purchaser representation vs questionnaire that allows 'No'",
+      "explanation": "Section 5.1 has every Subscriber represent that it is a qualified purchaser, while Question 2 asks whether it is one and allows 'No'. The form should make clear that answering 'No' means the subscription cannot proceed.",
+      "evidence": [
+        {
+          "paragraph": 29,
+          "quote": "The Subscriber represents that it is a qualified purchaser"
+        },
+        {
+          "paragraph": 46,
+          "quote": "Is the Subscriber a qualified purchaser?"
+        }
+      ],
+      "suggestion": "Confirm that a 'No' answer ends the subscription, and word Question 2 accordingly.",
+      "counsel_question": "Should a Subscriber who answers 'No' to Question 2 be stopped before signing, given the representation in Section 5.1?",
+      "confidence": 0.55
+    }
+  ],
+  "lanternfield-subscription-agreement.docx": [
+    {
+      "category": "inconsistency",
+      "basis": "B",
+      "severity": "S2",
+      "title": "Two different standards for consent to a Transfer",
+      "explanation": "Section 6.2 lets the General Partner withhold consent to a Transfer in its sole and absolute discretion, while Section 6.3 says consent shall not be unreasonably withheld. The two standards cannot both apply.",
+      "evidence": [
+        {
+          "paragraph": 56,
+          "quote": "which consent may be withheld in the General Partner's sole and absolute discretion"
+        },
+        {
+          "paragraph": 57,
+          "quote": "such consent shall not be unreasonably withheld"
+        }
+      ],
+      "suggestion": "Ask the fund which consent standard applies to Transfers.",
+      "counsel_question": "Which standard governs the General Partner's consent to a Transfer: sole and absolute discretion (Section 6.2) or not unreasonably withheld (Section 6.3)?",
+      "confidence": 0.9
+    },
+    {
+      "category": "other",
+      "basis": "C",
+      "severity": "S2",
+      "title": "Signature page has no capacity line for entity investors",
+      "explanation": "Entity investors are offered in Part A, but the signature page only has an investor name and a signature line. An entity signs through an authorised person, so the online form needs the signatory's name and title.",
+      "evidence": [
+        {
+          "paragraph": 73,
+          "quote": "Signature: ____________________"
+        },
+        {
+          "paragraph": 79,
+          "quote": "[ ] Individual [ ] Entity"
+        }
+      ],
+      "suggestion": "Ask the fund to add 'By / Name / Title' lines for entity investors.",
+      "counsel_question": "Which signatory details (name, title) should the signature page capture for entity investors?",
+      "confidence": 0.7
+    }
+  ]
+}

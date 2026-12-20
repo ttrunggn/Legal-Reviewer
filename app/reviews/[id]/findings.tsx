@@ -142,13 +142,19 @@ function IssueCard({
   const [mode, setMode] = useState<"" | "dismiss" | "check">("");
   const unchecked = needsHumanReview(review, i);
   const check = review.quoteChecks?.[i.id];
+  const fromFile = review.result.ai.source === "file";
   return (
     <div className={`panel issue ${i.severity}`}>
       <div className="row">
         {st === "open" && !unchecked && <input type="checkbox" checked={picked} onChange={onPick} title="Select to add to the checklist" />}
         <Sev s={i.severity} />
         <BasisBadge b={i.basis} />
-        <span className="badge layer">{i.layer === "ai" ? "AI layer" : `Rule ${i.ruleId}`}</span>
+        <span
+          className="badge layer"
+          title={i.layer === "ai" && fromFile ? "Read from a findings file written in advance, not from a live model" : undefined}
+        >
+          {i.layer === "ai" ? (fromFile ? "AI layer (file, not a live model)" : "AI layer") : `Rule ${i.ruleId}`}
+        </span>
         <StatusBadge s={st} />
         {i.needsReview && (
           <span className="badge review" title="The AI quoted text that was not found in the document">

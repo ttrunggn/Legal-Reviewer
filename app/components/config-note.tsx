@@ -6,6 +6,7 @@ export interface AppConfig {
   ai: boolean;
   aiProvider: string;
   aiModel: string;
+  aiSimulated?: boolean; // the AI layer reads a findings file instead of calling a model
   store: "supabase" | "file";
   durable: boolean;
 }
@@ -29,6 +30,13 @@ export function ConfigNote() {
       {!cfg.durable && (
         <div className="note">
           Demo storage: reviews are kept in temporary server storage and may disappear. Connect Supabase to keep them (see README).
+        </div>
+      )}
+      {cfg.ai && cfg.aiSimulated && (
+        <div className="note simulated">
+          <b>AI layer source: findings file, not a live model</b> ({cfg.aiModel}). These AI findings were written in advance for the sample
+          documents. They go through the same safeguards as a model&apos;s answer (exact quote check, &quot;needs human review&quot;), but
+          they are not a measurement of gpt-6.2-sol or of any other model.
         </div>
       )}
       {!cfg.ai && (

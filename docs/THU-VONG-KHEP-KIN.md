@@ -32,6 +32,17 @@ Mục tiêu: thấy câu trả lời của quỹ ở vòng 1 quay lại thành g
 13. Bảng **Fund-answer eval**: chạy lại các kiểm tra hiện tại trên những hồ sơ quỹ đã trả lời. Hôm nay hai cột đều đầy (15/15 và 3/3), vì các kiểm tra chưa đổi. Sau này mỗi lần sửa một kiểm tra, bấm **Re-run**. Nếu cột đầu giảm, nghĩa là bản sửa làm mất một lỗi quỹ từng xác nhận. Nếu cột hai giảm, nghĩa là đã bớt báo nhầm.
 14. **Download as golden set (JSON)** tải bộ đáp án dựng từ câu trả lời của quỹ, cùng định dạng với bộ đáp án mẫu trong `samples/ground-truth`.
 
+## Nạp lại demo vòng 1
+
+Bấm **Load demo round 1** lần nữa thì app thay bản demo vòng 1 cũ bằng bản mới (cùng một bản rà soát, cùng đường dẫn), không tạo bản thứ hai. Số câu trả lời của quỹ vẫn là 18, trang **Learning from funds** không bị nhân đôi. Tab **Audit trail** vẫn giữ lần nạp trước, sau đó là dòng `demo-reloaded` và các bước của lần nạp mới.
+
+## Trình bày lớp AI khi không có khóa
+
+1. Dừng app, chạy lại bằng `AI_PROVIDER=file npm run dev` (hoặc ghi `AI_PROVIDER=file` vào `.env.local`).
+2. Trang **New review** hiện khung viền đứt màu xanh: "AI layer source: findings file, not a live model". Ô **Also run the AI layer** bật được.
+3. Bấm **Review Word copy** ở một hồ sơ mẫu. Ô **AI layer** ở đầu trang ghi "findings file, not a live model", từng phát hiện AI có nhãn "AI layer (file, not a live model)", và Audit trail cũng ghi rõ nguồn file.
+4. Các phát hiện này viết sẵn trong `samples/demo/ai-findings.json`. Chúng vẫn đi qua các lớp chặn thật: trích dẫn được so với văn bản, câu không tìm thấy thành "cần người xem", trùng với lỗi của quy tắc thì gộp. Đây không phải số đo của gpt-6.2-sol.
+
 ## Muốn thử lại từ đầu
 
 Dừng app, xóa thư mục `.data`, rồi chạy lại `npm run dev`.

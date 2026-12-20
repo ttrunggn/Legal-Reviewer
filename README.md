@@ -95,7 +95,19 @@ See `.env.example`. All are optional.
 | `OPENAI_API_KEY`                            | The AI layer                                                                                                                                                             |
 | `OPENAI_MODEL`                              | Which GPT model to use (default `gpt-6.2-sol`, about US$0.12 per 50-page review at December 2026 prices; `gpt-6.3-astra` is stronger and costs about four times as much) |
 | `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`      | The AI layer with Claude, when `AI_PROVIDER=anthropic` (default model `claude-opus-5-5`)                                                                                 |
+| `AI_PROVIDER=file`, `AI_FINDINGS_FILE`      | The AI layer with no model and no key: findings written in advance are read from a file (default `samples/demo/ai-findings.json`). For demos; see below                  |
 | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` | Saving reviews in Supabase instead of local files                                                                                                                        |
+
+### Showing the AI layer without a key (`AI_PROVIDER=file`)
+
+With `AI_PROVIDER=file` the AI layer reads findings from a JSON file instead of calling a model. The
+default file, `samples/demo/ai-findings.json`, holds findings written in advance for the two sample
+documents (keyed by file name; the Word and PDF copies share an entry). They go through exactly the
+same safeguards as a model's answer: every quote is checked against the document, a finding whose
+quote is not found is marked "needs human review", and findings the rules already made are merged.
+The New review page, the review page, every AI finding, the audit trail and the Detection quality
+page all say the findings came from a file, not a live model. Scores with this source are not a
+measurement of any model.
 
 ### Setting up Supabase
 
@@ -126,7 +138,7 @@ src/core/                 the engine: plain TypeScript, no web framework, no net
   eval/                   scoring against answer keys
   index.ts                the engine's public API
 src/server/               Node-only adapters
-  ai/                     AI providers (OpenAI default, Anthropic Claude), chosen with AI_PROVIDER
+  ai/                     AI providers (OpenAI default, Anthropic Claude, findings file), chosen with AI_PROVIDER
   store/                  Supabase store and local file store behind one interface
   analyze.ts, eval/, demo.ts, samples.ts
 app/                      Next.js pages and API routes (the web interface)
