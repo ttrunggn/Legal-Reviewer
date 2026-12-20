@@ -1,0 +1,299 @@
+// Wording checks: spelling, repeated words, placeholders, words vs figures, vague wording.
+import type { Issue } from "../../../types";
+import { COMMON_MISSPELLINGS, getDictionary } from "../../lexicon";
+import { compact, makeIssue, sectionLabel, type CheckDef } from "../../util";
+
+const ALPHABET = "abcdefghijklmnopqrstuvwxyz";
+function edits1(word: string): string[] {
+  const out: string[] = [];
+  for (let i = 0; i <= word.length; i++) {
+    const a = word.slice(0, i);
+    const b = word.slice(i);
+    if (b) out.push(a + b.slice(1)); // deletion
+    if (b.length > 1) out.push(a + b[1] + b[0] + b.slice(2)); // transposition
+    for (const c of ALPHABET) {
+      if (b) out.push(a + c + b.slice(1)); // substitution
+      out.push(a + c + b); // insertion
+    }
+  }
+  return out;
+}
+
+export const spelling: CheckDef = {
+  id: "R-SPELL",
+  pack: "core",
+  name: "Spelling",
+  description:
+    "Flags known misspellings, and words that are not in an English dictionary but are one letter away from a word that is (or from a word used elsewhere in the document). Unknown words with no close match, such as names and jargon, are left alone.",
+  categories: ["typo"],
+  run: ({ doc }) => {
+    const dict = getDictionary();
+    const freq = new Map<string, number>();
+    for (const p of doc.paragraphs) for (const w of p.text.toLowerCase().match(/[a-z]+/g) ?? []) freq.set(w, (freq.get(w) ?? 0) + 1);
+    const issues: (Issue | null)[] = [];
+    const seen = new Set<string>();
+    for (const p of doc.paragraphs) {
+      for (const m of p.text.matchAll(/(?<![A-Za-z0-9\-'’])[A-Za-z]{4,}(?![A-Za-z0-9\-])/g)) {
+        const word = m[0];
+        const lower = word.toLowerCase();
+        if (seen.has(lower)) continue;
+        if (word === word.toUpperCase()) continue; // acronyms
+        let fix: string | undefined = COMMON_MISSPELLINGS[lower];
+        if (!fix) {
+          if (dict.has(lower) || (freq.get(lower) ?? 0) > 2) continue;
+          const capitalized = word[0] === word[0].toUpperCase();
+          const candidates = edits1(lower).filter(
+            (c) => c !== lower && c.length >= 4 && (capitalized ? (freq.get(c) ?? 0) >= 2 : dict.has(c)),
+          );
+          if (candidates.length === 0) continue;
+          candidates.sort((a, b) => (freq.get(b) ?? 0) - (freq.get(a) ?? 0));
+          fix = candidates[0];
+        }
+        seen.add(lower);
+        const replacement = word[0] === word[0].toUpperCase() ? fix[0].toUpperCase() + fix.slice(1) : fix;
+        issues.push(
+          makeIssue(doc, {
+            ruleId: "R-SPELL",
+            category: "typo",
+            basis: "A",
+            severity: "S3",
+            resolution: "auto-fix",
+            title: `Possible misspelling: "${word}"`,
+            description: `"${word}" in ${sectionLabel(doc, p.sectionId)} is probably a misspelling of "${replacement}".`,
+            evidence: [{ paraIdx: p.idx, quote: word }],
+            suggestion: `Replace "${word}" with "${replacement}".`,
+            fix: { paraIdx: p.idx, find: word, replace: replacement },
+            confidence: COMMON_MISSPELLINGS[lower] ? 0.95 : 0.7,
+          }),
+        );
+      }
+    }
+    return compact(issues);
+  },
+};
+
+export const repeatedWords: CheckDef = {
+  id: "R-REPEAT",
+  pack: "core",
+  name: "Repeated word",
+  description: "Finds the same word typed twice in a row ('the the').",
+  categories: ["typo"],
+  run: ({ doc }) =>
+    compact(
+      doc.paragraphs.flatMap((p) =>
+        Array.from(p.text.matchAll(/\b([A-Za-z]+)\s+\1\b/gi))
+          .filter((m) => !["that", "had"].includes(m[1].toLowerCase()))
+          .map((m) =>
+            makeIssue(doc, {
+              ruleId: "R-REPEAT",
+              category: "typo",
+              basis: "A",
+              severity: "S3",
+              resolution: "auto-fix",
+              title: `Repeated word: "${m[0]}"`,
+              description: `"${m[0]}" in ${sectionLabel(doc, p.sectionId)} repeats a word.`,
+              evidence: [{ paraIdx: p.idx, quote: m[0] }],
+              suggestion: `Replace "${m[0]}" with "${m[1]}".`,
+              fix: { paraIdx: p.idx, find: m[0], replace: m[1] },
+              confidence: 0.95,
+            }),
+          ),
+      ),
+    ),
+};
+
+const PLACEHOLDER_RE =
+  /\[(?:\s*[●•*]+\s*|\s*[●•*]*\s*(?:TBD|TBC|TBA)\s*|INSERT[^\]]{0,60}|NAME[^\]]{0,30}|DATE[^\]]{0,20}|AMOUNT[^\]]{0,20}|_{2,}|X{2,}|\?+|(?:Drafting )?Note:[^\]]{0,160})\]|\b(?:TBD|TBC)\b|<<[^>]{1,40}>>/gi;
+
+export const placeholders: CheckDef = {
+  id: "R-PLACEHOLDER",
+  pack: "core",
+  name: "Unfilled placeholder or drafting note",
+  description:
+    "Finds drafting placeholders left in the text, such as [●], [TBD], [INSERT DATE] or [Note: ...]. Fill-in blanks meant for the investor (Name: ____) and check boxes [ ] are form fields and are not flagged.",
+  categories: ["placeholder"],
+  run: ({ doc }) =>
+    compact(
+      doc.paragraphs.flatMap((p) =>
+        Array.from(p.text.matchAll(PLACEHOLDER_RE)).map((m) =>
+          makeIssue(doc, {
+            ruleId: "R-PLACEHOLDER",
+            category: "placeholder",
+            basis: "A",
+            severity: "S1",
+            resolution: "counsel",
+            title: `Unfilled placeholder "${m[0]}"`,
+            description: `${sectionLabel(doc, p.sectionId)} still contains "${m[0]}". The final value is needed before this clause can be digitized.`,
+            evidence: [{ paraIdx: p.idx, quote: m[0] }],
+            suggestion: "Obtain the final value from the fund or its counsel.",
+            counselQuestion: `${sectionLabel(doc, p.sectionId)} contains the placeholder "${m[0]}". What is the final text?`,
+            confidence: 0.95,
+          }),
+        ),
+      ),
+    ),
+};
+
+// ---------- amounts written in words and figures ----------
+
+const SMALL: Record<string, number> = {
+  zero: 0,
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+  eight: 8,
+  nine: 9,
+  ten: 10,
+  eleven: 11,
+  twelve: 12,
+  thirteen: 13,
+  fourteen: 14,
+  fifteen: 15,
+  sixteen: 16,
+  seventeen: 17,
+  eighteen: 18,
+  nineteen: 19,
+  twenty: 20,
+  thirty: 30,
+  forty: 40,
+  fifty: 50,
+  sixty: 60,
+  seventy: 70,
+  eighty: 80,
+  ninety: 90,
+};
+const SCALE: Record<string, number> = { hundred: 100, thousand: 1_000, million: 1_000_000, billion: 1_000_000_000 };
+const NUMBER_WORD = String.raw`(?:${[...Object.keys(SMALL), ...Object.keys(SCALE), "and", "point"].join("|")})`;
+
+export function wordsToNumber(words: string): number | null {
+  let total = 0;
+  let current = 0;
+  let any = false;
+  const tokens = words
+    .toLowerCase()
+    .split(/[\s-]+/)
+    .filter(Boolean);
+  for (let i = 0; i < tokens.length; i++) {
+    const t = tokens[i];
+    if (t === "and") continue;
+    if (t === "point") {
+      // "one point five million"
+      const d = SMALL[tokens[i + 1]];
+      if (d === undefined) return null;
+      current += d / 10;
+      i++;
+      continue;
+    }
+    if (t in SMALL) {
+      current += SMALL[t];
+      any = true;
+    } else if (t === "hundred") {
+      current = (current || 1) * 100;
+      any = true;
+    } else if (t in SCALE) {
+      total += (current || 1) * SCALE[t];
+      current = 0;
+      any = true;
+    } else return null;
+  }
+  return any ? Math.round((total + current) * 100) / 100 : null;
+}
+
+const WORDS_FIGURES_RE = new RegExp(
+  String.raw`\b((?:${NUMBER_WORD}[\s-]+){0,8}${NUMBER_WORD})\s+(?:(U\.S\.|US|United States)\s+)?(dollars|percent|per cent|days|business days|calendar days|months|years)?\s*\(\s*((?:US\$|U\.S\.\s?\$|\$|USD\s?)?\s?[\d,]+(?:\.\d+)?)\s*(%|percent)?\s*\)`,
+  "gi",
+);
+
+export const wordsVsFigures: CheckDef = {
+  id: "R-AMOUNT",
+  pack: "core",
+  name: "Amount in words does not match amount in figures",
+  description:
+    "Compares numbers written twice, such as 'five million U.S. dollars (US$500,000)' or 'ten (10) Business Days', and flags any mismatch. Which one is right is a question for counsel.",
+  categories: ["amount-mismatch"],
+  run: ({ doc }) =>
+    compact(
+      doc.paragraphs.flatMap((p) =>
+        Array.from(p.text.matchAll(WORDS_FIGURES_RE)).map((m) => {
+          const inWords = wordsToNumber(m[1]);
+          const inFigures = Number(m[4].replace(/[^\d.]/g, ""));
+          if (inWords === null || Number.isNaN(inFigures) || inWords === inFigures) return null;
+          return makeIssue(doc, {
+            ruleId: "R-AMOUNT",
+            category: "amount-mismatch",
+            basis: "B",
+            severity: "S1",
+            resolution: "counsel",
+            title: `Words and figures disagree: "${m[0].trim()}"`,
+            description: `In ${sectionLabel(doc, p.sectionId)} the words say ${inWords.toLocaleString("en-US")} but the figures say ${inFigures.toLocaleString("en-US")}. A form validation rule cannot be set until the correct value is confirmed.`,
+            evidence: [{ paraIdx: p.idx, quote: m[0].trim() }],
+            suggestion: "Ask counsel which amount is intended and correct the other.",
+            counselQuestion: `${sectionLabel(doc, p.sectionId)} reads "${m[0].trim()}". Is the intended amount ${inWords.toLocaleString("en-US")} or ${inFigures.toLocaleString("en-US")}?`,
+            confidence: 0.95,
+          });
+        }),
+      ),
+    ),
+};
+
+// ---------- vague wording ----------
+
+const VAGUE_TIME =
+  /\b(within a reasonable (?:time|period)(?: of time)?|promptly|as soon as (?:reasonably )?practicable|in a timely manner|without undue delay|forthwith)\b/i;
+const MONEY_OBLIGATION =
+  /\b(?:shall|must|will|agrees? to|is required to|fails? to)\b[^.;]{0,80}\b(?:pay|fund|contribute|wire|remit|make (?:any |each |a )?(?:payment|capital contribution))/i;
+
+export const vagueWording: CheckDef = {
+  id: "R-VAGUE",
+  pack: "core",
+  name: "Vague deadline or ambiguous connector",
+  description:
+    "Flags payment or funding obligations whose deadline is vague ('within a reasonable time', 'promptly'), and the connector 'and/or'. These are early signals for counsel, not errors.",
+  categories: ["ambiguity"],
+  run: ({ doc }) => {
+    const issues: (Issue | null)[] = [];
+    for (const p of doc.paragraphs) {
+      for (const sentence of p.text.split(/(?<=[.;])\s+/)) {
+        const v = sentence.match(VAGUE_TIME);
+        if (v && MONEY_OBLIGATION.test(sentence)) {
+          issues.push(
+            makeIssue(doc, {
+              ruleId: "R-VAGUE",
+              category: "ambiguity",
+              basis: "C",
+              severity: "S2",
+              resolution: "counsel",
+              title: `Vague deadline for a payment obligation: "${v[0]}"`,
+              description: `${sectionLabel(doc, p.sectionId)} ties a payment obligation to "${v[0]}". The form and any reminders need a concrete date or number of days.`,
+              evidence: [{ paraIdx: p.idx, quote: v[0] }],
+              suggestion: "Ask counsel whether a fixed period (for example, a number of Business Days) is intended.",
+              counselQuestion: `${sectionLabel(doc, p.sectionId)} uses "${v[0]}" for a payment obligation. Is a specific number of days intended?`,
+              confidence: 0.7,
+            }),
+          );
+        }
+      }
+      for (const m of p.text.matchAll(/\band\/or\b/gi)) {
+        issues.push(
+          makeIssue(doc, {
+            ruleId: "R-VAGUE",
+            category: "ambiguity",
+            basis: "C",
+            severity: "S3",
+            resolution: "reviewer",
+            title: `"and/or" in ${sectionLabel(doc, p.sectionId)}`,
+            description: `"and/or" can be read as either "and" or "or". Usually harmless, but worth a note where it allocates rights or obligations.`,
+            evidence: [{ paraIdx: p.idx, quote: m[0] }],
+            suggestion: 'Consider "A or B, or both" for clarity.',
+            confidence: 0.6,
+          }),
+        );
+      }
+    }
+    return compact(issues);
+  },
+};

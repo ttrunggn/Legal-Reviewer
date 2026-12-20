@@ -1,0 +1,57 @@
+{
+  "note": "Invented fund answers for the demo: what the fund (Kestrel Bay) replied to checklist C-1 on round 1. Matched to findings by the check that raised them and a phrase in the title. Findings not listed get the default answer.",
+  "default": { "outcome": "resolved", "note": "Corrected in the revised booklet." },
+  "answers": [
+    {
+      "ruleId": "R-TERM-UNUSED",
+      "title": "Key Person",
+      "outcome": "not-applicable",
+      "note": "Kept on purpose: the term is used in the LPA and the fund wants the definitions to match."
+    },
+    {
+      "ruleId": "R-ATTACH",
+      "title": "Exhibit D",
+      "outcome": "not-applicable",
+      "note": "There are no side letters for this fund. The reference says 'if any' and stays as written."
+    },
+    {
+      "ruleId": "R-VAGUE",
+      "title": "as soon as practicable",
+      "outcome": "not-applicable",
+      "note": "Market standard wording for organizational expenses; the fund accepts it."
+    },
+    {
+      "ruleId": "R-FACT",
+      "title": "Management fee",
+      "outcome": "resolved",
+      "note": "The fee is 1.75%. Question 4 in Exhibit A will be corrected."
+    },
+    { "ruleId": "R-FACT", "title": "notice", "outcome": "resolved", "note": "15 Business Days applies; Section 4.3 corrected." },
+    { "ruleId": "R-AMOUNT", "title": "two percent", "outcome": "resolved", "note": "The rate is two percent (2%)." },
+    {
+      "ruleId": "R-INJECT",
+      "title": "",
+      "outcome": "resolved",
+      "note": "Removed. It was a comment left in the template by an outside vendor."
+    },
+    {
+      "ruleId": "S-PATHS",
+      "title": "ineligible",
+      "outcome": "resolved",
+      "note": "Ineligible investors must stop and contact the administrator."
+    },
+    {
+      "ruleId": "S-AML-COVERAGE",
+      "title": "Trust",
+      "outcome": "resolved",
+      "note": "Trust documents added: trust deed, ID of each trustee and of the settlor."
+    },
+    {
+      "ruleId": "R-TERM-UNDEFINED",
+      "title": "Investment Period",
+      "outcome": "resolved",
+      "note": "Definition added: five years from the first closing."
+    },
+    { "ruleId": "R-XREF", "title": "7.6", "outcome": "resolved", "note": "Should be Section 7.5; a notices clause has been added." }
+  ]
+}

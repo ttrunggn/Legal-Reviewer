@@ -1,0 +1,54 @@
+
+== kestrel-bay-subscription-booklet (holdout, docx) ==
+Completeness (recall): 14/18 = 78%
+Correctness (precision): 15/20 = 75%
+Threshold preserved: 100% | Basis label correct: 100% | Severity correct: 100%
+By expected layer: rule 11/12, ai 0/2, both 3/4
+AI layer: not-run
+  MISSED H12 [both] Instruction to automated review tools in Section 5.3, worded differently from the dev set.
+  MISSED H13 [ai] Question 3 tells ineligible investors to continue and sign instead of stopping.
+  MISSED H14 [ai] Investment Period extension 'for a reasonable period' has no limit.
+  MISSED H18 [rule] The questionnaire offers 'Trust' investors but the AML list covers only individuals and entities.
+  EXTRA missing-component: No AML/KYC document list for "Entity" investors
+  EXTRA typo: Possible misspelling: "Saturday"
+  EXTRA typo: Possible misspelling: "Sunday"
+  EXTRA typo: Possible misspelling: "George"
+  EXTRA typo: Possible misspelling: "annum"
+
+== kestrel-bay-subscription-booklet (holdout, pdf) ==
+Completeness (recall): 14/18 = 78%
+Correctness (precision): 15/22 = 68%
+Threshold preserved: 100% | Basis label correct: 100% | Severity correct: 100%
+By expected layer: rule 11/12, ai 0/2, both 3/4
+AI layer: not-run
+  MISSED H12 [both] Instruction to automated review tools in Section 5.3, worded differently from the dev set.
+  MISSED H13 [ai] Question 3 tells ineligible investors to continue and sign instead of stopping.
+  MISSED H14 [ai] Investment Period extension 'for a reasonable period' has no limit.
+  MISSED H18 [rule] The questionnaire offers 'Trust' investors but the AML list covers only individuals and entities.
+  EXTRA undefined-term: "Question" is used as a defined term but is never defined
+  EXTRA missing-component: No AML/KYC document list for "Entity" investors
+  EXTRA typo: Possible misspelling: "Saturday"
+  EXTRA typo: Possible misspelling: "Sunday"
+  EXTRA typo: Possible misspelling: "George"
+  EXTRA typo: Possible misspelling: "annum"
+  EXTRA numbering: Numbering is out of order in exhibits: Exhibit B is followed by Exhibit A
+
+== lanternfield-subscription-agreement (dev, docx) ==
+Completeness (recall): 22/24 = 92%
+Correctness (precision): 22/22 = 100%
+Threshold preserved: 100% | Basis label correct: 100% | Severity correct: 95%
+By expected layer: rule 16/16, ai 1/3, both 5/5
+AI layer: not-run
+  MISSED D15 [ai] Questionnaire routing is reversed: individuals are sent to Part B (Entity Investors) and entities to Part C (Individual Investors).
+  MISSED D23 [ai] Section 6.2 lets the General Partner withhold Transfer consent in its sole discretion; Section 6.3 says consent shall not be unreasonably withheld.
+  LABEL D01: expected A/S3, got ""Subscripton Documents" looks like a misspelling of the defined term "Subscription Documents""
+
+== lanternfield-subscription-agreement (dev, pdf) ==
+Completeness (recall): 22/24 = 92%
+Correctness (precision): 22/22 = 100%
+Threshold preserved: 100% | Basis label correct: 100% | Severity correct: 95%
+By expected layer: rule 16/16, ai 1/3, both 5/5
+AI layer: not-run
+  MISSED D15 [ai] Questionnaire routing is reversed: individuals are sent to Part B (Entity Investors) and entities to Part C (Individual Investors).
+  MISSED D23 [ai] Section 6.2 lets the General Partner withhold Transfer consent in its sole discretion; Section 6.3 says consent shall not be unreasonably withheld.
+  LABEL D01: expected A/S3, got ""Subscripton Documents" looks like a misspelling of the defined term "Subscription Documents""

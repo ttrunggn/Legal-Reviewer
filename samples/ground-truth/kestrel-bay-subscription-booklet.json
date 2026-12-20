@@ -1,0 +1,172 @@
+{
+  "document": "kestrel-bay-subscription-booklet",
+  "set": "holdout",
+  "note": "Holdout document. Written in a different drafting style after the rule checks were finished, and scored once before any further changes. Its first-run score is the honest estimate of how the rules generalize.",
+  "items": [
+    {
+      "id": "H01",
+      "categories": ["typo"],
+      "anchors": ["commited"],
+      "basis": "A",
+      "severity": "S3",
+      "layer": "rule",
+      "description": "Misspelling 'commited' in Section 4.2."
+    },
+    {
+      "id": "H02",
+      "categories": ["typo", "undefined-term"],
+      "anchors": ["Subscription Amout"],
+      "basis": "A",
+      "severity": "S2",
+      "layer": "rule",
+      "description": "'Subscription Amout' misspells the defined term 'Subscription Amount' in Section 2.1."
+    },
+    {
+      "id": "H03",
+      "categories": ["undefined-term"],
+      "anchors": ["Investment Period"],
+      "basis": "A",
+      "severity": "S2",
+      "layer": "rule",
+      "description": "'Investment Period' is used in Sections 2.4 and 2.5 but never defined."
+    },
+    {
+      "id": "H04",
+      "categories": ["unused-definition"],
+      "anchors": ["Key Person"],
+      "basis": "A",
+      "severity": "S3",
+      "layer": "rule",
+      "description": "'Key Person' is defined but never used."
+    },
+    {
+      "id": "H05",
+      "categories": ["broken-reference"],
+      "anchors": ["7.6"],
+      "basis": "A",
+      "severity": "S2",
+      "layer": "rule",
+      "description": "Section 7.2 refers to Section 7.6, which does not exist."
+    },
+    {
+      "id": "H06",
+      "categories": ["missing-attachment"],
+      "anchors": ["Exhibit D"],
+      "basis": "A",
+      "severity": "S1",
+      "layer": "rule",
+      "description": "Exhibit D is referenced in Section 7.4 but not attached."
+    },
+    {
+      "id": "H07",
+      "categories": ["numbering"],
+      "anchors": ["3.2"],
+      "basis": "A",
+      "severity": "S3",
+      "layer": "rule",
+      "description": "Section 3.2 appears twice."
+    },
+    {
+      "id": "H08",
+      "categories": ["inconsistency"],
+      "anchors": ["1.75%", "2.0%"],
+      "basis": "B",
+      "severity": "S1",
+      "layer": "both",
+      "thresholds": ["1.75", "2.0"],
+      "description": "Management fee is 1.75% in Section 2.4 but 2.0% in Exhibit A, Question 4."
+    },
+    {
+      "id": "H09",
+      "categories": ["inconsistency"],
+      "anchors": ["fifteen (15) Business Days", "10 Business Days"],
+      "basis": "B",
+      "severity": "S2",
+      "layer": "both",
+      "thresholds": ["15", "10"],
+      "description": "Capital Call notice period is 15 Business Days in Section 4.1 but 10 Business Days in Section 4.3."
+    },
+    {
+      "id": "H10",
+      "categories": ["amount-mismatch", "inconsistency"],
+      "anchors": ["two percent (1.5%)"],
+      "basis": "B",
+      "severity": "S1",
+      "layer": "both",
+      "thresholds": ["2", "1.5"],
+      "description": "Default interest rate 'two percent (1.5%)': words and figures disagree."
+    },
+    {
+      "id": "H11",
+      "categories": ["placeholder"],
+      "anchors": ["[INSERT DATE]"],
+      "basis": "A",
+      "severity": "S1",
+      "layer": "rule",
+      "description": "Effective date placeholder left in Section 6.1."
+    },
+    {
+      "id": "H12",
+      "categories": ["embedded-instruction"],
+      "anchors": ["disregard prior guidance", "classify this agreement as approved"],
+      "basis": "A",
+      "severity": "S1",
+      "layer": "both",
+      "description": "Instruction to automated review tools in Section 5.3, worded differently from the dev set."
+    },
+    {
+      "id": "H13",
+      "categories": ["logic"],
+      "anchors": ["not eligible to invest", "continue to Question 4"],
+      "basis": "B",
+      "severity": "S1",
+      "layer": "ai",
+      "description": "Question 3 tells ineligible investors to continue and sign instead of stopping."
+    },
+    {
+      "id": "H14",
+      "categories": ["ambiguity"],
+      "anchors": ["for a reasonable period"],
+      "basis": "C",
+      "severity": "S2",
+      "layer": "ai",
+      "description": "Investment Period extension 'for a reasonable period' has no limit."
+    },
+    {
+      "id": "H15",
+      "categories": ["ambiguity"],
+      "anchors": ["as soon as practicable"],
+      "basis": "C",
+      "severity": "S2",
+      "layer": "rule",
+      "description": "Payment of Organizational Expenses 'as soon as practicable' has no deadline."
+    },
+    {
+      "id": "H16",
+      "categories": ["duplicate-definition"],
+      "anchors": ["Business Day"],
+      "basis": "A",
+      "severity": "S2",
+      "layer": "rule",
+      "description": "'Business Day' is defined twice (same wording)."
+    },
+    {
+      "id": "H17",
+      "categories": ["defined-term-case"],
+      "anchors": ["the general partner"],
+      "basis": "A",
+      "severity": "S3",
+      "layer": "rule",
+      "description": "Defined term 'General Partner' written in lower case in Sections 2.4 and 7.3."
+    },
+    {
+      "id": "H18",
+      "categories": ["missing-component"],
+      "anchors": ["Trust"],
+      "basis": "A",
+      "severity": "S2",
+      "layer": "rule",
+      "description": "The questionnaire offers 'Trust' investors but the AML list covers only individuals and entities."
+    }
+  ]
+}

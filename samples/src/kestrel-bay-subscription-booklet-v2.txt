@@ -1,0 +1,57 @@
+#TITLE KESTREL BAY INFRASTRUCTURE FUND I, L.P.
+#TITLE SUBSCRIPTION BOOKLET (REVISED AFTER CHECKLIST C-1)
+#CENTER FICTIONAL SAMPLE DOCUMENT. All names, parties and terms are invented for demonstration purposes.
+This subscription agreement (this "Agreement") is made between Kestrel Bay Infrastructure Fund I, L.P., a Cayman Islands exempted limited partnership (the "Fund"), Kestrel Bay Infrastructure GP Ltd., its general partner (the "General Partner"), and the person whose name appears on the signature page (the "Subscriber").
+#H 1. DEFINITIONS
+1.1 In this Agreement:
+"Business Day" means a day, other than a Saturday or Sunday, on which banks in George Town, Grand Cayman are open for business.
+"Capital Call" means a notice issued by the General Partner requiring the Subscriber to contribute capital to the Fund.
+"Commitment" means the amount the Subscriber agrees to contribute to the Fund, as stated on the signature page.
+"Investment Period" means the period of five years beginning on the date of the first closing.
+"Key Person" means each of the individuals named as key persons in the LPA.
+"LPA" means the amended and restated exempted limited partnership agreement of the Fund.
+"Organizational Expenses" means the legal and other costs of forming the Fund.
+"Subscription Amount" means the portion of the Commitment that is payable at the closing at which the Subscriber is admitted.
+#H 2. SUBSCRIPTION
+2.1 The Subscriber irrevocably subscribes for an interest in the Fund with a Commitment in the amount stated on the signature page and agrees to pay the Subscription Amount on the date specified by the General Partner.
+2.2 The General Partner may accept this subscription in whole or in part. The Subscriber will be notified of acceptance in writing.
+2.3 The minimum Commitment is US$2,000,000, unless the General Partner agrees to a lower amount.
+2.4 The Fund will pay the General Partner or its affiliate an annual management fee of 1.75% of the aggregate Commitments during the Investment Period.
+2.5 The General Partner may, in its discretion, extend the Investment Period by up to one year with the consent of the advisory committee.
+#H 3. PAYMENT
+3.1 The Subscriber shall pay the Subscription Amount by wire transfer to the account set out in Exhibit B.
+3.2 The Subscriber shall pay its share of Organizational Expenses as soon as practicable after the first closing.
+3.3 Interest at two percent (2%) per annum above the base rate will accrue on any amount not paid when due.
+#H 4. CAPITAL CALLS
+4.1 The General Partner will issue each Capital Call at least fifteen (15) Business Days before the due date.
+4.2 The Subscriber has committed to fund each Capital Call in full.
+4.3 Each Capital Call shall specify the amount payable and the due date, which shall be no less than fifteen (15) Business Days after the date of the Capital Call.
+4.4 The Subscriber shall promptly notify the general partner of any change to its bank details.
+#H 5. REPRESENTATIONS
+5.1 The Subscriber represents that it is a qualified purchaser and has completed the questionnaire in Exhibit A.
+5.2 The Subscriber will provide the documents listed in Exhibit C for anti-money laundering purposes and any tax forms (including IRS Form W-9 or W-8BEN-E) requested by the General Partner.
+#H 6. TERM
+6.1 This Agreement takes effect on the date the General Partner accepts it and continues until the Subscriber ceases to be a limited partner of the Fund.
+#H 7. GENERAL
+7.1 This Agreement is governed by the laws of the Cayman Islands.
+7.2 Any notice shall be given in accordance with Section 7.5.
+7.3 The Subscriber may not assign this Agreement without the consent of the General Partner.
+7.4 This Agreement, the LPA and the side letter (if any) listed in Exhibit D form the entire agreement.
+7.5 Notices shall be in writing and delivered by email to the address on the signature page.
+#PAGEBREAK
+#H SIGNATURE PAGE
+IN WITNESS WHEREOF the Subscriber has signed this Agreement.
+Commitment: US$____________________
+Name of Subscriber: ____________________
+Email for notices: ____________________
+Signature: ____________________
+#PAGEBREAK
+#H EXHIBIT A. INVESTOR QUESTIONNAIRE
+Question 1. Type of investor (check one): [ ] Individual [ ] Entity [ ] Trust
+Question 2. Is the Subscriber a qualified purchaser? [ ] Yes [ ] No
+Question 3. If you answered "No" to Question 2, you are not eligible to invest; please stop here and contact the administrator.
+Question 4. Summary of key terms acknowledged by the Subscriber: management fee of 2.0% per annum on Commitments; minimum Commitment of US$2,000,000.
+#H EXHIBIT B. WIRE INSTRUCTIONS
+Bank: Example Bank Ltd. Account name: Kestrel Bay Infrastructure Fund I, L.P. Account number: provided separately by the administrator.
+#H EXHIBIT C. AML DOCUMENTS
+Individuals: passport and proof of address. Entities: certificate of incorporation, register of directors and register of members. Trusts: trust deed, identification of each trustee and of the settlor.

@@ -1,0 +1,7 @@
+.next
+node_modules
+coverage
+.data
+package-lock.json
+samples/**/*.docx
+samples/**/*.pdf
