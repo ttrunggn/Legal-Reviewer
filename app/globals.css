@@ -275,7 +275,7 @@ textarea {
   align-items: center;
 }
 
-/* Panels, tables and notes */
+/* Panels and notes */
 .panel,
 .sheet {
   background: var(--panel);
@@ -294,41 +294,10 @@ textarea {
   display: grid;
   gap: 12px;
 }
-.grid.cols3 {
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-}
-.grid.cols4 {
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-}
-.grid > .panel {
-  margin: 0;
-}
-.grid + .panel {
-  margin-top: 12px;
-}
 .stat {
   font-size: 30px;
   font-weight: 700;
   line-height: 1.2;
-}
-table {
-  width: 100%;
-  border-collapse: collapse;
-}
-th,
-td {
-  text-align: left;
-  padding: 10px 14px;
-  border-bottom: 1px solid var(--line);
-  vertical-align: top;
-}
-tr:last-child > td {
-  border-bottom: 0;
-}
-th {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--muted);
 }
 .note,
 .error {
@@ -1067,6 +1036,245 @@ pre.email {
   overflow-wrap: anywhere;
 }
 
+/* Detection quality, Learning from funds, Checks, Governance, New review: the main point first, then
+   short rows, with the detail one click away. */
+.grid.cols2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 32px;
+  margin-bottom: 12px;
+}
+.grid.cols2 > .panel {
+  margin: 0;
+}
+.panel > h2,
+.panel h3 {
+  margin-top: 0;
+}
+.panel > h2 {
+  font-size: 18px;
+  margin-bottom: 4px;
+}
+.panel > p:last-child,
+.panel p.flush {
+  margin: 0;
+}
+.scores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 36px;
+}
+.tally {
+  height: 14px;
+  margin: 8px 0 6px;
+}
+.tally i.yes {
+  border-color: var(--ok);
+  background: var(--ok);
+}
+.tally i.other {
+  border-color: var(--s2);
+  background: var(--s2-mark);
+}
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+}
+.key span::before {
+  content: "";
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  margin-right: 7px;
+  border: 1.5px solid var(--ok);
+  border-radius: 2px;
+  background: var(--ok);
+  vertical-align: -1px;
+}
+.key .other::before {
+  border-color: var(--s2);
+  background: var(--s2-mark);
+}
+.stack {
+  margin: 14px 0;
+}
+.sample-score {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 12px 32px;
+}
+.sample-score p {
+  margin: 4px 0 0;
+}
+.sample-score .stat {
+  font-size: 22px;
+}
+.sample-score > .more {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.more {
+  margin-top: 14px;
+}
+.more.panel {
+  margin-top: 0;
+}
+.more > summary {
+  cursor: pointer;
+  width: fit-content;
+  font-weight: 600;
+}
+.more > summary:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.more ul:not(.lines),
+.fold ul:not(.lines) {
+  margin: 8px 0;
+  padding-left: 20px;
+}
+.more li + li {
+  margin-top: 4px;
+}
+.more h3 {
+  margin: 14px 0 0;
+  font-size: 15px;
+}
+.terms {
+  display: grid;
+  grid-template-columns: minmax(0, 230px) minmax(0, 1fr);
+  gap: 0 24px;
+  margin: 10px 0 0;
+}
+.terms dt,
+.terms dd {
+  margin: 0;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.terms dt {
+  font-weight: 600;
+}
+.panel > .terms:first-child {
+  margin-top: -9px;
+}
+.panel > .terms:first-child > :nth-child(-n + 2) {
+  border-top: 0;
+}
+.lines {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.lines > li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 4px 24px;
+  align-items: start;
+  margin: 0;
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+  overflow-wrap: anywhere;
+}
+.lines > li > .more {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.lines .tally {
+  height: 12px;
+  margin: 5px 0 0;
+}
+.lines.three > li {
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 1.1fr);
+}
+.lines.answers > li {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+}
+.lines.answers > li > .small {
+  grid-column: 1 / -1;
+}
+.panel > .lines:first-child {
+  margin-top: -10px;
+}
+.panel > .lines:first-child > li:first-child {
+  border-top: 0;
+}
+.folds {
+  padding: 4px 20px;
+}
+.fold + .fold {
+  border-top: 1px solid var(--line);
+}
+.fold > summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 0;
+  cursor: pointer;
+  list-style: none;
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary > :first-child {
+  flex: 1;
+}
+.fold > summary::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border: solid var(--muted);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) translate(-2px, -2px);
+}
+.fold[open] > summary::after {
+  transform: rotate(225deg) translate(-2px, -2px);
+}
+.fold > summary:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fold > p {
+  margin: 0 0 8px;
+  max-width: 80ch;
+}
+.fold > :last-child {
+  margin-bottom: 16px;
+}
+.question > summary b {
+  font-size: 17px;
+}
+.question .short {
+  display: block;
+  color: var(--muted);
+}
+.samples {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 4px 20px;
+}
+.samples li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  gap: 10px 32px;
+  padding: 16px 0;
+}
+.samples li + li {
+  border-top: 1px solid var(--line);
+}
+.samples p {
+  margin: 4px 0 0;
+}
+.steps {
+  counter-reset: step;
+}
+.steps h3::before {
+  counter-increment: step;
+  content: counter(step) ". ";
+}
+
 @media (max-width: 1100px) {
   .wb-nav {
     flex-direction: column-reverse;
@@ -1104,9 +1312,10 @@ pre.email {
 }
 
 @media (max-width: 900px) {
-  table.panel {
-    display: block;
-    overflow-x: auto;
+  .grid.cols2,
+  .samples li,
+  .sample-score {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1238,6 +1447,23 @@ pre.email {
   .item .answer {
     grid-column: 2;
     margin-top: 6px;
+  }
+  .panel .spacer {
+    display: none;
+  }
+  .scores,
+  .terms,
+  .lines > li,
+  .lines.three > li,
+  .lines.answers > li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .terms dd {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .terms dt {
+    padding-bottom: 2px;
   }
   .investor,
   .audit li {

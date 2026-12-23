@@ -361,8 +361,6 @@ async function main() {
   const pages: [string, string, string][] = [
     ["../app/checks/page", "Checks", "R-XREF"],
     ["../app/governance/page", "Governance", "What is the system allowed to do?"],
-    ["../app/evaluation/page", "Detection quality", "kestrel-bay-subscription-booklet"],
-    ["../app/learning/page", "Learning from funds", "How often funds confirmed each check"],
   ];
   for (const [mod, name, expect] of pages) {
     const { default: Page } = await import(mod);
@@ -374,20 +372,88 @@ async function main() {
     await act(async () => r.unmount());
   }
 
+  // Detection quality: the first blind run comes before today's scores, and each score says what it is.
+  const cfg = await (await fetch("/api/config")).json();
+  const { default: Quality } = await import("../app/evaluation/page");
+  const rq = createRoot(document.getElementById("root")!);
+  await act(async () => {
+    rq.render(React.createElement(Quality));
+  });
+  check(
+    await waitFor(() => document.querySelectorAll(".sample-score").length === 2, "Detection quality page"),
+    "Detection quality shows one card for each sample (Word and PDF copies score the same)",
+  );
+  check(document.querySelector("h1")?.textContent === "The first blind run found 14 of 18 planted problems", "it opens with the blind run");
+  check(
+    text().indexOf("15 of 20 real") > 0 && text().indexOf("15 of 20 real") < text().indexOf("Today's checks, no longer blind"),
+    "the blind figures come before today's scores",
+  );
+  check(
+    Array.from(document.querySelectorAll(".sample-score")).every((c) => /No longer blind|Optimistic/.test(c.textContent ?? "")),
+    "each of today's scores says why it is not a blind estimate",
+  );
+  check(text().includes("kestrel-bay-subscription-booklet") && text().includes("17 of 18 found"), "today's holdout score is shown");
+  check(document.querySelectorAll(".sample-score .tally").length === 4, "found and real findings are drawn for each sample");
+  await click(buttons("Re-run rule checks")[0], "Re-run rule checks");
+  check(document.querySelectorAll(".sample-score").length === 2, "the scores come back after a re-run");
+  if (cfg.aiSimulated) {
+    await click(buttons("Run with AI findings file (not a live model)")[0], "Run with AI findings file");
+    check(
+      text().includes("not a measurement of gpt-6.2-sol") && text().includes("AI findings file (not a live model)"),
+      "scores that include the findings file are labelled as such",
+    );
+  }
+  await act(async () => rq.unmount());
+
+  // Learning from funds: what funds confirmed, and the answers behind it.
+  const { default: Learning } = await import("../app/learning/page");
+  const rl = createRoot(document.getElementById("root")!);
+  await act(async () => {
+    rl.render(React.createElement(Learning));
+  });
+  check(
+    await waitFor(() => /^Funds confirmed \d+ of the \d+ findings/.test(document.querySelector("h1")?.textContent ?? ""), "Learning page"),
+    "Learning from funds opens with how many findings the funds confirmed",
+  );
+  check(text().includes("How often funds confirmed each check") && text().includes("Fund-answer eval"), "both parts of the loop are shown");
+  check(text().includes("The app never changes its own checks"), "it says that the app never changes its own checks");
+  const answerRows = () => document.querySelectorAll(".lines.answers > li").length;
+  const total = (learning.precedents as unknown[]).length;
+  const refused = (learning.precedents as { answer: { outcome: string } }[]).filter((p) => p.answer.outcome !== "resolved").length;
+  check(answerRows() === refused, `the answers start with the ones that need no change (${refused})`);
+  await click(buttons(/^All \d+$/)[0], "All answers");
+  check(answerRows() === total, `all fund answers can be read (${total})`);
+  await click(buttons("Re-run")[0], "Re-run");
+  check(answerRows() === total, "the page keeps its place after a re-run");
+  await act(async () => rl.unmount());
+
+  // New review: the reviewer's name is asked for first, then the demo opens its review.
+  const { default: NewReview } = await import("../app/new/page");
+  const { AppRouterContext } = await import("next/dist/shared/lib/app-router-context.shared-runtime");
+  const opened: string[] = [];
+  const router = { push: (to: string) => opened.push(to) } as unknown as React.ContextType<typeof AppRouterContext>;
+  const saved = localStorage.getItem("legal-reviewer-actor") ?? "";
+  localStorage.setItem("legal-reviewer-actor", "");
+  const rn = createRoot(document.getElementById("root")!);
+  await act(async () => {
+    rn.render(React.createElement(AppRouterContext.Provider, { value: router }, React.createElement(NewReview)));
+  });
+  await settle("New review page");
+  check(
+    buttons("Review Word copy").length === 3 && buttons("Review PDF copy").length === 3,
+    "New review offers the 3 samples in both formats",
+  );
+  if (cfg.aiSimulated) check(text().includes("findings file, not a live model"), "New review says the AI findings come from a file");
+  await click(buttons(/^Load demo round 1/)[0], "Load demo round 1");
+  check(text().includes("Enter your name") && opened.length === 0, "nothing starts without a reviewer name");
+  localStorage.setItem("legal-reviewer-actor", saved || "UI Test");
+  await click(buttons(/^Load demo round 1/)[0], "Load demo round 1 with a name");
+  check(opened.at(-1) === `/reviews/${demo.id}`, "the demo opens its review");
+  await act(async () => rn.unmount());
+
   // With AI_PROVIDER=file on the server: the AI layer runs without a key and every screen says the
   // findings come from a file, not a live model.
-  const cfg = await (await fetch("/api/config")).json();
   if (cfg.aiSimulated) {
-    const { ConfigNote } = await import("../app/components/config-note");
-    const rn = createRoot(document.getElementById("root")!);
-    await act(async () => {
-      rn.render(React.createElement(ConfigNote));
-    });
-    check(
-      await waitFor(() => text().includes("findings file, not a live model"), "config note"),
-      "the AI source is shown as a findings file",
-    );
-    await act(async () => rn.unmount());
     const f3 = new FormData();
     f3.set("actor", "UI Test");
     f3.set("sample", "lanternfield-subscription-agreement");

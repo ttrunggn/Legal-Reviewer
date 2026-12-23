@@ -54,13 +54,3 @@ export function AiNote({ cfg, open }: { cfg: AppConfig | null; open?: boolean })
     );
   return null;
 }
-
-export function ConfigNote() {
-  const cfg = useConfig();
-  return (
-    <>
-      <StorageNote cfg={cfg} />
-      <AiNote cfg={cfg} open />
-    </>
-  );
-}

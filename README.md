@@ -63,15 +63,15 @@ measured against an answer key).
 
 ## Pages
 
-| Page                                                                     | What it is for                                                                                   |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
-| Overview                                                                 | All documents, grouped by who has to act next, each with its next step                           |
-| New review                                                               | Upload a file or try a sample                                                                    |
-| Review: Findings / Checklist for the fund / Investor paths / Audit trail | Work through one document; the document, its defined terms and key facts are beside the findings |
-| Learning from funds                                                      | Fund answers, confirmation rate per check, fund-answer eval, golden-set download                 |
-| Detection quality                                                        | Recall, precision, threshold preserved and label accuracy on the answer keys                     |
-| Checks                                                                   | Every check, grouped into packs                                                                  |
-| Governance                                                               | The five Regulation-to-Eval questions answered for this tool                                     |
+| Page                                                                     | What it is for                                                                                                       |
+| ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| Overview                                                                 | All documents, grouped by who has to act next, each with its next step                                               |
+| New review                                                               | Upload a file, try a sample, or run the closed-loop demo in two steps                                                |
+| Review: Findings / Checklist for the fund / Investor paths / Audit trail | Work through one document; the document, its defined terms and key facts are beside the findings                     |
+| Learning from funds                                                      | Fund answers, confirmation rate per check, fund-answer eval, golden-set download                                     |
+| Detection quality                                                        | The first blind run, then today's scores on the answer keys (recall, precision, threshold preserved, label accuracy) |
+| Checks                                                                   | Every check, grouped into packs; open one to see what it does                                                        |
+| Governance                                                               | The five Regulation-to-Eval questions answered for this tool, short answers first                                    |
 
 The review page is built for a laptop. On a narrower window the finding and the document share one
 column, and on a phone the list, the finding and the document show one at a time.

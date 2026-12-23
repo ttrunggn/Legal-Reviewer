@@ -17,7 +17,7 @@ Goal: see the fund's round 1 answers come back as suggestions in round 2, and ru
 
 ## Round 2: the fund sends back a revised document
 
-8. Go back to **New review** and, on the **Kestrel Bay ... revised (round 2)** card, click **Review Word copy**.
+8. Go back to **New review** and, in step 2 of **Closed-loop demo** (**Kestrel Bay ... revised (round 2)**), click **Review Word copy**.
 9. Above the list of findings, a blue line says "5 open findings look like items this fund has answered before". Click it to see only those.
 10. Click a finding in the list to open it. In the list, each one carries a short mark: **Said resolved, still here** (red) or **Answered before** (blue). In the finding itself you will see:
     - **Management fee 1.75% vs 2.0%** with a **red** box: in round 1 the fund said this was fixed, but the revised document still says 2.0%. This is where the reviewer needs to go back to the fund.
@@ -27,10 +27,10 @@ Goal: see the fund's round 1 answers come back as suggestions in round 2, and ru
 
 ## The evaluation set built from the fund's answers
 
-11. Open **Learning from funds** in the menu bar.
-12. The **How often funds confirmed each check** table shows, for each check, how often funds confirmed the problem. For example, the "unused definition" check has a 0% confirmation rate, meaning the fund considers it normal.
-13. The **Fund-answer eval** table re-runs the current checks on the documents funds have answered. Both columns are full today (15/15 and 3/3) because the checks have not changed. After changing a check, click **Re-run**. If the first column drops, the change lost a problem that a fund had confirmed. If the second column drops, there are fewer false alarms.
-14. **Download as golden set (JSON)** downloads the answer key built from the fund's answers, in the same format as the sample answer keys in `samples/ground-truth`.
+11. Open **Learning from funds** in the menu bar. It opens with the result: the fund confirmed 15 of the 18 findings it answered, and said 3 need no change.
+12. **Fund-answer eval** re-runs the current checks on the documents funds have answered. Both counts are full today (15/15 confirmed problems still found, 3/3 false alarms still raised) because the checks have not changed. After changing a check, click **Re-run**. If the first count drops, the change lost a problem that a fund had confirmed. If the second count drops, there are fewer false alarms.
+13. **How often funds confirmed each check** starts with the checks that raised something the fund accepts as written. For example, "Defined term never used" has a 0% confirmation rate, meaning the fund considers it normal. Click **12 checks confirmed every time** to see the others. The app never changes a check because of these answers; a person decides.
+14. **Download as golden set (JSON)** downloads the answer key built from the fund's answers, in the same format as the sample answer keys in `samples/ground-truth`. **Fund answers**, at the bottom of the page, lists every answer.
 
 ## Loading demo round 1 again
 

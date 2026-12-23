@@ -1,11 +1,97 @@
 "use client";
 // Detection quality, measured the Regulation-to-Eval way against hand-made answer keys:
 // completeness (recall), correctness (precision), threshold preserved, label accuracy.
+// The first blind run comes first: it is the only number not improved after the answers were known.
 import { useEffect, useState } from "react";
+import { FIRST_RUN } from "@core/eval/first-run";
 import type { SampleEval } from "@server/eval/run";
+import { SAMPLES } from "@server/samples";
 import { useConfig } from "../components/config-note";
+import { ScoreBars } from "../components/tally";
 
 const pct = (x: number | null) => (x === null ? "n/a" : `${Math.round(x * 100)}%`);
+
+const SET_TEXT: Record<SampleEval["set"], string> = {
+  holdout: "Holdout sample. No longer blind: the checks were improved after seeing this document.",
+  dev: "Dev sample. Optimistic: the checks were written while looking at this document.",
+};
+const FORMAT_TEXT: Record<SampleEval["format"], string> = { docx: "Word", pdf: "PDF" };
+
+function aiText(r: SampleEval) {
+  if (r.ai.source === "file") return "Rule checks and AI findings file (not a live model)";
+  if (r.ai.status === "ok") return `Rule checks and AI layer${r.ai.model ? ` (${r.ai.model})` : ""}`;
+  if (r.ai.status === "error") return `Rule checks only: the AI layer failed${r.ai.message ? ` (${r.ai.message})` : ""}`;
+  return "Rule checks only";
+}
+
+// The Word and PDF copies of a sample share one card when they score the same.
+function groupCopies(results: SampleEval[]) {
+  const groups = new Map<string, SampleEval[]>();
+  for (const r of results) {
+    const s = r.score;
+    const missed = s.items.filter((i) => !i.found).map((i) => i.item.id);
+    const figures = [s.found, s.total, s.truePositives, s.reported, s.thresholdPreserved, s.basisAccuracy, s.severityAccuracy];
+    const key = JSON.stringify([r.document, r.ai.status, figures, missed, s.falsePositives.map((f) => f.title), s.needsReview]);
+    groups.set(key, [...(groups.get(key) ?? []), r]);
+  }
+  return [...groups.values()];
+}
+
+function SampleCard({ copies }: { copies: SampleEval[] }) {
+  const r = copies[0];
+  const missed = r.score.items.filter((i) => !i.found);
+  const extra = r.score.falsePositives;
+  const review = r.score.needsReview;
+  const title = SAMPLES.find((s) => s.name === r.document)?.title ?? r.document;
+  return (
+    <section className="panel sample-score">
+      <div>
+        <h3>{title}</h3>
+        <p className="small">{SET_TEXT[r.set]}</p>
+        <p className="small muted">
+          {copies.length > 1
+            ? `${copies.map((c) => FORMAT_TEXT[c.format]).join(" and ")} copies, same result`
+            : `${FORMAT_TEXT[r.format]} copy`}
+          . {aiText(r)}.
+        </p>
+      </div>
+      <ScoreBars found={r.score.found} total={r.score.total} real={r.score.truePositives} reported={r.score.reported} />
+      <details className="more">
+        <summary>
+          {missed.length} missed, {extra.length} extra, label accuracy
+        </summary>
+        <ul>
+          {missed.map((i) => (
+            <li key={i.item.id}>
+              <b>Missed:</b> {i.item.description}{" "}
+              <span className="muted">
+                ({i.item.id}, expected from {i.item.layer === "ai" ? "the AI layer" : i.item.layer === "both" ? "both layers" : "the rules"}
+                )
+              </span>
+            </li>
+          ))}
+          {extra.map((f) => (
+            <li key={f.id}>
+              <b className="warn-text">Extra:</b> {f.title}
+            </li>
+          ))}
+          {review.reported > 0 && (
+            <li>
+              <b>Needs human review (not scored):</b> {review.reported}, of which {review.matched} match a planted problem
+            </li>
+          )}
+          <li>
+            <b>On the problems found:</b> threshold preserved {pct(r.score.thresholdPreserved)}, basis label {pct(r.score.basisAccuracy)},
+            severity label {pct(r.score.severityAccuracy)}
+          </li>
+        </ul>
+        <p className="small muted">
+          Answer key: <code>{r.document}</code>
+        </p>
+      </details>
+    </section>
+  );
+}
 
 export default function Evaluation() {
   const cfg = useConfig();
@@ -50,18 +136,48 @@ export default function Evaluation() {
 
   return (
     <>
-      <h1>Detection quality</h1>
+      <h1>
+        The first blind run found {FIRST_RUN.found} of {FIRST_RUN.total} planted problems
+      </h1>
       <p className="lead">
-        Each sample document has an answer key: every problem planted in it, with the label it should get. The checks run on the sample and
-        are scored against the key. The <b>dev</b> sample was used while writing the checks (optimistic). The <b>holdout</b> sample was kept
-        aside and scored once, blind, before any change.
+        That is the number to quote. The Kestrel Bay booklet was kept aside while the checks were written, then scored once, with rule
+        checks only, before any change.
       </p>
-      <div className="panel">
-        <b>Honest first number (holdout, blind, rule checks only):</b> found 14 of 18 planted problems (78%); 15 of 20 findings were real
-        (75%). Later numbers are higher (now 17 of 18 with the investor path simulation), but they are no longer blind: the checks were
-        improved after seeing this document. Details in <code>docs/EVALUATION-LOG.md</code>.
-      </div>
-      <div className="row" style={{ margin: "10px 0" }}>
+      <section className="sheet">
+        <ScoreBars found={FIRST_RUN.found} total={FIRST_RUN.total} real={FIRST_RUN.real} reported={FIRST_RUN.reported} />
+        <details className="more">
+          <summary>What the first run missed and got wrong</summary>
+          <div className="grid cols2">
+            <div>
+              <h3>{FIRST_RUN.total - FIRST_RUN.found} planted problems missed</h3>
+              <ul>
+                {FIRST_RUN.missed.map((m) => (
+                  <li key={m}>{m}</li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h3>{FIRST_RUN.reported - FIRST_RUN.real} false alarms</h3>
+              <ul>
+                {FIRST_RUN.falseAlarms.map((m) => (
+                  <li key={m}>{m}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+          <p className="small muted">
+            These are the Word copy&apos;s figures. The PDF copy found the same 14 of 18, with 15 of 22 findings real (68%). Full record:{" "}
+            <code>docs/EVALUATION-LOG.md</code>.
+          </p>
+        </details>
+      </section>
+
+      <h2>Today&apos;s checks, no longer blind</h2>
+      <p className="lead">
+        These scores are higher because the checks were improved after seeing the answers. They show that nothing has slipped back, not how
+        the checks will do on a new contract.
+      </p>
+      <div className="row">
         <button onClick={() => run(false)} disabled={busy}>
           Re-run rule checks
         </button>
@@ -81,70 +197,29 @@ export default function Evaluation() {
           and its safeguards fit into the review; they are not a measurement of gpt-6.2-sol or of any other model.
         </div>
       )}
-      {data && (
-        <table className="panel" style={{ padding: 0 }}>
-          <thead>
-            <tr>
-              <th>Sample</th>
-              <th>Completeness (recall)</th>
-              <th>Correctness (precision)</th>
-              <th>Threshold preserved</th>
-              <th>Basis label</th>
-              <th>Severity label</th>
-              <th>Missed</th>
-            </tr>
-          </thead>
-          <tbody>
-            {data.results.map((r) => (
-              <tr key={r.document + r.format}>
-                <td>
-                  <b>{r.document}</b>
-                  <div className="small muted">
-                    {r.set} · {r.format} · AI {r.ai.status}
-                    {r.ai.source === "file" ? " (findings file)" : ""}
-                  </div>
-                </td>
-                <td>
-                  {r.score.found}/{r.score.total} = {pct(r.score.recall)}
-                </td>
-                <td>
-                  {r.score.truePositives}/{r.score.reported} = {pct(r.score.precision)}
-                </td>
-                <td>{pct(r.score.thresholdPreserved)}</td>
-                <td>{pct(r.score.basisAccuracy)}</td>
-                <td>{pct(r.score.severityAccuracy)}</td>
-                <td className="small">
-                  {r.score.items
-                    .filter((i) => !i.found)
-                    .map((i) => (
-                      <div key={i.item.id}>
-                        {i.item.id} <span className="muted">[{i.item.layer}]</span> {i.item.description}
-                      </div>
-                    ))}
-                  {r.score.falsePositives.map((f) => (
-                    <div key={f.id} style={{ color: "var(--s2)" }}>
-                      Extra: {f.title}
-                    </div>
-                  ))}
-                  {r.score.needsReview.reported > 0 && (
-                    <div className="muted">
-                      Needs human review (not scored): {r.score.needsReview.reported}, of which {r.score.needsReview.matched} match a
-                      planted problem
-                    </div>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-      <div className="panel small">
-        <b>What the metrics mean.</b> Completeness: share of planted problems found. Correctness: share of findings that are real planted
-        problems. Threshold preserved: when a problem involves a figure (an amount, a rate, a day count), whether the finding carries the
-        exact figures. Labels: whether the finding got the basis (A/B/C) and severity (S1/S2/S3) the answer key expects. Items marked [ai]
-        need the AI layer and are expected to be missed by rule checks alone. AI findings marked &quot;needs human review&quot; (quote not
-        found in the document) are listed but not scored until a person checks them.
+      <div className="stack">
+        {data && groupCopies(data.results).map((g) => <SampleCard key={g[0].document + g[0].format} copies={g} />)}
       </div>
+
+      <details className="more panel">
+        <summary>How the scoring works, and what each figure means</summary>
+        <dl className="terms">
+          <dt>Answer key</dt>
+          <dd>Every problem planted in a sample, with the label it should get. The checks run on the sample and are scored against it.</dd>
+          <dt>Planted problems found</dt>
+          <dd>Completeness, or recall: the share of planted problems the checks found.</dd>
+          <dt>Findings that were real</dt>
+          <dd>Correctness, or precision: the share of findings that are real planted problems.</dd>
+          <dt>Threshold preserved</dt>
+          <dd>When a problem involves a figure (an amount, a rate, a day count), whether the finding carries the exact figures.</dd>
+          <dt>Labels</dt>
+          <dd>Whether the finding got the basis (A/B/C) and severity (S1/S2/S3) the answer key expects.</dd>
+          <dt>Expected from the AI layer</dt>
+          <dd>These items need reading for meaning, and are expected to be missed by rule checks alone.</dd>
+          <dt>Needs human review</dt>
+          <dd>AI findings whose quote was not found in the document. They are listed but not scored until a person checks them.</dd>
+        </dl>
+      </details>
     </>
   );
 }
