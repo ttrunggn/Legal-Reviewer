@@ -1,9 +1,9 @@
 // Closed loop: the fund's answers become the source of truth.
 //
 // 1. Precedents. Every answer a fund gives on a checklist item ("resolved" or "no change needed",
-//    with its note) is kept as a precedent. When a later review raises a similar finding, the
-//    reviewer sees what the fund answered before. A precedent is a suggestion only: it never
-//    changes a status by itself.
+//    with its note) is kept as a precedent. When a later document of the same fund raises the same
+//    issue, the reviewer sees what the fund answered before. One fund's answers are never shown on
+//    another fund's document. A precedent is a suggestion only: it never changes a status by itself.
 // 2. Fund-answer eval. The answers form a golden set built from real decisions: findings the fund
 //    resolved are confirmed problems, findings the fund said need no change are false alarms.
 //    Re-running the current checks on the documents already answered shows whether the checks
@@ -11,6 +11,7 @@
 // Precedents are read from saved reviews, so they need no extra table or storage.
 import type { FundResponse, Issue, Review } from "../types";
 import { runRuleChecks } from "../checks/engine";
+import { fundKeyOf } from "../parse/fund";
 import { needsHumanReview } from "../review/workflow";
 
 export interface Precedent {
@@ -22,6 +23,8 @@ export interface Precedent {
   category: string;
   title: string;
   quotes: string[];
+  fund: string | null; // whose answer it is, read from the document (see parse/fund.ts)
+  clause: string; // the text of the clause the finding was about
   answer: FundResponse;
 }
 
@@ -78,10 +81,15 @@ export const familyOf = (fileName: string) =>
     .replace(/[\s_-]*(v\d+|rev(ision)?\s*\d*|revised|final|draft|clean|redline)$/g, "")
     .replace(/[\s_]+/g, "-");
 
+const clauseOf = (issue: Issue, review: Review) =>
+  review.result.doc.paragraphs.find((p) => p.idx === issue.evidence[0]?.paraIdx)?.text ?? "";
+
 export function collectPrecedents(reviews: Review[]): Precedent[] {
   const out: Precedent[] = [];
   for (const r of reviews) {
-    for (const c of r.checklists ?? []) {
+    if (!r.checklists?.some((c) => Object.keys(c.responses).length > 0)) continue;
+    const fund = fundKeyOf(r.result.doc);
+    for (const c of r.checklists) {
       for (const [issueId, answer] of Object.entries(c.responses)) {
         const i = r.result.issues.find((x) => x.id === issueId);
         if (!i) continue;
@@ -94,6 +102,8 @@ export function collectPrecedents(reviews: Review[]): Precedent[] {
           category: i.category,
           title: i.title,
           quotes: i.evidence.map((e) => e.quote),
+          fund,
+          clause: clauseOf(i, r),
           answer,
         });
       }
@@ -102,19 +112,42 @@ export function collectPrecedents(reviews: Review[]): Precedent[] {
   return out;
 }
 
-// Earlier fund answers that look like this finding: same check (or same AI category), and similar
-// wording. Answers on an earlier version of the same document come first.
-export function matchPrecedents(issue: Issue, fileName: string, precedents: Precedent[], excludeReviewId: string): PrecedentMatch[] {
-  const me = tokens(`${issue.title} ${issue.evidence.map((e) => e.quote).join(" ")}`);
-  const fam = familyOf(fileName);
+// What a rule finding is about: the term, word or phrase it names (the first quoted text in its
+// title), otherwise the title without the values after the colon. "Exhibit D is referenced but not
+// attached" and "Annex C is referenced but not attached" are about different things.
+const subjectOf = (title: string) =>
+  (title.match(/["“]([^"”]+)["”]/)?.[1] ?? title.split(": ")[0]).toLowerCase().replace(/\s+/g, " ").trim();
+
+// These checks can flag the same words in unrelated clauses ("[●]", "as soon as practicable"), so an
+// answer applies only to the clause it was given for. For amounts, blanks and hidden instructions
+// the flagged words may change between versions, and the clause alone identifies the issue.
+const SAME_CLAUSE_AND_WORDS = new Set(["R-VAGUE", "R-REPEAT"]);
+const SAME_CLAUSE = new Set(["R-PLACEHOLDER", "R-AMOUNT", "R-INJECT"]);
+const CLAUSE_SIMILARITY = 0.5;
+
+function sameIssue(issue: Issue, clause: string, p: Precedent): boolean {
+  if (p.ruleId !== issue.ruleId || p.category !== issue.category) return false;
+  const inSameClause = jaccard(tokens(clause), tokens(p.clause)) >= CLAUSE_SIMILARITY;
+  if (SAME_CLAUSE.has(issue.ruleId)) return inSameClause;
+  // The AI layer words its titles freely, so its findings are compared by clause and wording.
+  if (issue.ruleId === "AI") return inSameClause && similarityOf(issue, p) >= CLAUSE_SIMILARITY;
+  if (subjectOf(issue.title) !== subjectOf(p.title)) return false;
+  return SAME_CLAUSE_AND_WORDS.has(issue.ruleId) ? inSameClause : true;
+}
+
+const similarityOf = (issue: Issue, p: Precedent) =>
+  jaccard(tokens(`${issue.title} ${issue.evidence.map((e) => e.quote).join(" ")}`), tokens(`${p.title} ${p.quotes.join(" ")}`));
+
+// Earlier answers from the same fund on the same issue. When either document does not name its
+// fund, nothing is shown. Answers on an earlier version of the same document come first.
+export function matchPrecedents(issue: Issue, review: Review, precedents: Precedent[]): PrecedentMatch[] {
+  const fund = fundKeyOf(review.result.doc);
+  if (!fund) return [];
+  const clause = clauseOf(issue, review);
+  const fam = familyOf(review.fileName);
   return precedents
-    .filter((p) => p.reviewId !== excludeReviewId && p.ruleId === issue.ruleId && p.category === issue.category)
-    .map((p) => {
-      const sameDocument = familyOf(p.fileName) === fam;
-      const similarity = jaccard(me, tokens(`${p.title} ${p.quotes.join(" ")}`));
-      return { ...p, sameDocument, similarity };
-    })
-    .filter((m) => m.similarity >= (m.sameDocument ? 0.35 : 0.5))
+    .filter((p) => p.reviewId !== review.id && p.fund === fund && sameIssue(issue, clause, p))
+    .map((p) => ({ ...p, sameDocument: familyOf(p.fileName) === fam, similarity: similarityOf(issue, p) }))
     .sort(
       (a, b) => Number(b.sameDocument) - Number(a.sameDocument) || b.similarity - a.similarity || b.answer.at.localeCompare(a.answer.at),
     )
@@ -127,7 +160,7 @@ export function precedentsFor(review: Review, all: Review[]): Record<string, Pre
   if (precedents.length === 0) return out;
   for (const i of review.result.issues) {
     if (needsHumanReview(review, i)) continue;
-    const m = matchPrecedents(i, review.fileName, precedents, review.id);
+    const m = matchPrecedents(i, review, precedents);
     if (m.length) out[i.id] = m;
   }
   return out;

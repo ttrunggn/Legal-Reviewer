@@ -47,12 +47,13 @@ measured against an answer key).
    Ready with conditions (an S2 is unresolved) or Ready to digitize. Every decision is in the audit trail.
 
 7. **Learn from the fund's answers (closed loop).** Every answer a fund gives is kept as a precedent.
-   On a later review (the fund's revised document, or another fund's), a similar finding shows the
-   earlier answer: "the fund said no change is needed" (the reviewer can reuse it as the dismissal
-   reason) or "the fund said this was resolved, but it is still here". Precedents are suggestions; they
-   never change a status. The answers also form a golden set built from real decisions, and the
-   **Learning from funds** page re-runs the current checks against it, so a change to a check can be
-   tested against what funds actually confirmed. Step-by-step test guide:
+   When a later document of the same fund (its revised booklet, for example) raises the same issue, the
+   finding shows the earlier answer: "the fund said no change is needed" (the reviewer can reuse it as
+   the dismissal reason) or "the fund said this was resolved, but it is still here". The app reads the
+   fund's name from the document, and one fund's answers are never shown on another fund's document.
+   Precedents are suggestions; they never change a status. The answers also form a golden set built from
+   real decisions, and the **Learning from funds** page re-runs the current checks against it, so a
+   change to a check can be tested against what funds actually confirmed. Step-by-step test guide:
    `docs/CLOSED-LOOP-TEST.md`.
 
 ## Pages
