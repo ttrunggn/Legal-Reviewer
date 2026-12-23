@@ -115,28 +115,58 @@ export const repeatedWords: CheckDef = {
 const PLACEHOLDER_RE =
   /\[(?:\s*[●•*]+\s*|\s*[●•*]*\s*(?:TBD|TBC|TBA)\s*|INSERT[^\]]{0,60}|NAME[^\]]{0,30}|DATE[^\]]{0,20}|AMOUNT[^\]]{0,20}|_{2,}|X{2,}|\?+|(?:Drafting )?Note:[^\]]{0,160})\]|\b(?:TBD|TBC)\b|<<[^>]{1,40}>>/gi;
 
+// Other blanks are written as a bare description in brackets: [RATE], [FUND NAME], [percentage], [$●].
+// Bracketed text is also normal in these documents ([Signature page follows], [Reserved], [LPA], [ ] Yes),
+// so only two shapes count: words in capitals with at least one ordinary English word, or a single
+// word that names a value to fill in.
+const BRACKET_RE = /\[([^[\]]{2,60})\]/g;
+const MARK_BLANK_RE = /^(?:US|C|A)?[$€£]?\s*(?:[●•*]+|_{2,}|X{2,}|\?+)\s*%?$/;
+const VALUE_WORD_RE =
+  /^(?:rate|percentage|percent|number|amount|price|fee|address|jurisdiction|state|country|currency|period|day|month|year|e-?mail|phone)$/i;
+// Page notes, form instructions and references, and fields the investor fills in.
+const NORMAL_BRACKET_RE =
+  /^(?:intentionally|reserved|omitted|deleted|redacted|signature|remainder|rest of|end of|page|balance|space|seal|logo|execution|conformed|copy|confidential|draft|yes|no|check|tick|select|circle|choose|please|print|initial|if|optional|see|attach|continued|schedule|exhibit|annex|appendix|section|article|part)\b|\b(?:follows?|blank|omitted|investor|subscriber|signatory|signature)\b/i;
+
+export function isBracketedBlank(inner: string): boolean {
+  const text = inner.trim();
+  if (MARK_BLANK_RE.test(text)) return true;
+  if (NORMAL_BRACKET_RE.test(text)) return false;
+  if (VALUE_WORD_RE.test(text)) return true;
+  if (!/^[A-Z][A-Z0-9 ,/&'’.-]*$/.test(text)) return false;
+  const dict = getDictionary();
+  return (text.match(/[A-Z]{4,}/g) ?? []).some((w) => dict.has(w.toLowerCase()));
+}
+
+// Placeholders in a paragraph, in order. The two patterns can both match [DATE]; it counts once.
+function findPlaceholders(text: string): string[] {
+  const at = new Map<number, string>();
+  for (const m of text.matchAll(BRACKET_RE)) if (isBracketedBlank(m[1])) at.set(m.index, m[0]);
+  for (const m of text.matchAll(PLACEHOLDER_RE)) at.set(m.index, m[0]);
+  return [...at].sort((a, b) => a[0] - b[0]).map(([, found]) => found);
+}
+
 export const placeholders: CheckDef = {
   id: "R-PLACEHOLDER",
   pack: "core",
   name: "Unfilled placeholder or drafting note",
   description:
-    "Finds drafting placeholders left in the text, such as [●], [TBD], [INSERT DATE] or [Note: ...]. Fill-in blanks meant for the investor (Name: ____) and check boxes [ ] are form fields and are not flagged.",
+    "Finds drafting placeholders left in the text, such as [●], [TBD], [INSERT DATE], [RATE] or [Note: ...]. Fill-in blanks meant for the investor (Name: ____) and check boxes [ ] are form fields and are not flagged.",
   categories: ["placeholder"],
   run: ({ doc }) =>
     compact(
       doc.paragraphs.flatMap((p) =>
-        Array.from(p.text.matchAll(PLACEHOLDER_RE)).map((m) =>
+        findPlaceholders(p.text).map((found) =>
           makeIssue(doc, {
             ruleId: "R-PLACEHOLDER",
             category: "placeholder",
             basis: "A",
             severity: "S1",
             resolution: "counsel",
-            title: `Unfilled placeholder "${m[0]}"`,
-            description: `${sectionLabel(doc, p.sectionId)} still contains "${m[0]}". The final value is needed before this clause can be digitized.`,
-            evidence: [{ paraIdx: p.idx, quote: m[0] }],
+            title: `Unfilled placeholder "${found}"`,
+            description: `${sectionLabel(doc, p.sectionId)} still contains "${found}". The final value is needed before this clause can be digitized.`,
+            evidence: [{ paraIdx: p.idx, quote: found }],
             suggestion: "Obtain the final value from the fund or its counsel.",
-            counselQuestion: `${sectionLabel(doc, p.sectionId)} contains the placeholder "${m[0]}". What is the final text?`,
+            counselQuestion: `${sectionLabel(doc, p.sectionId)} contains the placeholder "${found}". What is the final text?`,
             confidence: 0.95,
           }),
         ),
