@@ -33,3 +33,8 @@ create trigger audit_events_append_only before update or delete on public.audit_
 
 alter table public.reviews enable row level security;
 alter table public.audit_events enable row level security;
+
+-- New Supabase projects may not give the service role access to new tables by itself, so grant it here.
+-- audit_events gets no update or delete: it is append-only.
+grant select, insert, update on public.reviews to service_role;
+grant select, insert on public.audit_events to service_role;

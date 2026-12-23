@@ -19,6 +19,17 @@ function edits1(word: string): string[] {
   return out;
 }
 
+// Best suggestion first. A dropped or added double letter is the most likely slip ("commited" is "committed",
+// not "commuted"), then a word this document uses more often, then a word that starts with the same letter.
+const undouble = (word: string) => word.replace(/(.)\1+/g, "$1");
+function rankCandidates(word: string, candidates: string[], freq: Map<string, number>): string[] {
+  const doubling = (c: string) => Number(undouble(c) === undouble(word));
+  const sameStart = (c: string) => Number(c[0] === word[0]);
+  return [...candidates].sort(
+    (a, b) => doubling(b) - doubling(a) || (freq.get(b) ?? 0) - (freq.get(a) ?? 0) || sameStart(b) - sameStart(a),
+  );
+}
+
 export const spelling: CheckDef = {
   id: "R-SPELL",
   pack: "core",
@@ -46,8 +57,7 @@ export const spelling: CheckDef = {
             (c) => c !== lower && c.length >= 4 && (capitalized ? (freq.get(c) ?? 0) >= 2 : dict.has(c)),
           );
           if (candidates.length === 0) continue;
-          candidates.sort((a, b) => (freq.get(b) ?? 0) - (freq.get(a) ?? 0));
-          fix = candidates[0];
+          fix = rankCandidates(lower, candidates, freq)[0];
         }
         seen.add(lower);
         const replacement = word[0] === word[0].toUpperCase() ? fix[0].toUpperCase() + fix.slice(1) : fix;

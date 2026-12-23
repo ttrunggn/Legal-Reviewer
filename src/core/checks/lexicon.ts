@@ -110,6 +110,8 @@ export const COMMON_MISSPELLINGS: Record<string, string> = {
   aggrement: "agreement",
   arbitation: "arbitration",
   benefical: "beneficial",
+  commited: "committed",
+  commiting: "committing",
   committment: "commitment",
   commitement: "commitment",
   comittee: "committee",
