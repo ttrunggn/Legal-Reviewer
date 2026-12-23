@@ -52,8 +52,8 @@ measured against an answer key).
    reason) or "the fund said this was resolved, but it is still here". Precedents are suggestions; they
    never change a status. The answers also form a golden set built from real decisions, and the
    **Learning from funds** page re-runs the current checks against it, so a change to a check can be
-   tested against what funds actually confirmed. Step-by-step test (in Vietnamese):
-   `docs/THU-VONG-KHEP-KIN.md`.
+   tested against what funds actually confirmed. Step-by-step test guide:
+   `docs/CLOSED-LOOP-TEST.md`.
 
 ## Pages
 

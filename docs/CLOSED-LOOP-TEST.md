@@ -1,0 +1,49 @@
+# Closed-loop test guide
+
+Goal: see the fund's round 1 answers come back as suggestions in round 2, and run the evaluation set built from those same answers.
+
+## Setup (once)
+
+1. Install Node.js 20 or later.
+2. Open the `legal-reviewer` folder in a terminal, run `npm install`, then `npm run dev`.
+3. Open http://localhost:3000 in a browser.
+4. Type your name in the **Reviewer** box at the top right. Every decision is recorded under this name.
+
+## Round 1: the original document, already answered by the fund
+
+5. Go to **New review**, scroll down to **Closed-loop demo** and click **Load demo round 1 (fund already answered)**.
+6. The app opens the review of the Kestrel Bay booklet (original version). Open the **Checklist for the fund** tab: checklist C-1 has been sent, and all 18 items have an answer from the fund. These answers are invented for the demo and are marked "demo setup" in the **Audit trail** tab.
+7. Note the three items the fund answered with **"No change needed"**: Key Person, Exhibit D, and "as soon as practicable". The fund answered **"Resolved"** to all the others. On the management fee, the fund said the fee is 1.75% and that Question 4 will be corrected.
+
+## Round 2: the fund sends back a revised document
+
+8. Go back to **New review** and, on the **Kestrel Bay ... revised (round 2)** card, click **Review Word copy**.
+9. A green line at the top of the page says "... open finding(s) look like items a fund has answered before".
+10. In the **Findings** tab you will see:
+    - **Management fee 1.75% vs 2.0%** in a **red** box: in round 1 the fund said this was fixed, but the revised document still says 2.0%. This is where the reviewer needs to go back to the fund.
+    - **Key Person**, **Exhibit D** and **as soon as practicable** in a **green** box: the fund said earlier that no change is needed. Click **Use this answer to dismiss…** and the app copies the earlier answer into the reason box. It only counts once you click **Dismiss with this reason** yourself. The app never decides for you.
+    - **General Partner in lower case** in Section 4.4 (a newly introduced error): a red box, because the fund corrected this same kind of error last time.
+    - The errors the fund really fixed (spelling, Investment Period, Section 7.6, the text aimed at automated tools, the question for ineligible investors, the AML list for trusts) **no longer appear**.
+
+## The evaluation set built from the fund's answers
+
+11. Open **Learning from funds** in the menu bar.
+12. The **How often funds confirmed each check** table shows, for each check, how often funds confirmed the problem. For example, the "unused definition" check has a 0% confirmation rate, meaning the fund considers it normal.
+13. The **Fund-answer eval** table re-runs the current checks on the documents funds have answered. Both columns are full today (15/15 and 3/3) because the checks have not changed. After changing a check, click **Re-run**. If the first column drops, the change lost a problem that a fund had confirmed. If the second column drops, there are fewer false alarms.
+14. **Download as golden set (JSON)** downloads the answer key built from the fund's answers, in the same format as the sample answer keys in `samples/ground-truth`.
+
+## Loading demo round 1 again
+
+If you click **Load demo round 1** again, the app replaces the earlier demo round 1 with a fresh one (same review, same link) instead of creating a second copy. The number of fund answers stays at 18, and nothing on the **Learning from funds** page is counted twice. The **Audit trail** tab keeps the earlier load, followed by a `demo-reloaded` line and the steps of the new load.
+
+## Showing the AI layer without a key
+
+1. Stop the app and start it again with `AI_PROVIDER=file npm run dev` (or put `AI_PROVIDER=file` in `.env.local`).
+2. The **New review** page shows a box with a blue dashed border: "AI layer source: findings file, not a live model". **Also run the AI layer** can now be switched on.
+3. Click **Review Word copy** on a sample document. The **AI layer** box at the top of the page says "findings file, not a live model", every AI finding carries the label "AI layer (file, not a live model)", and the audit trail also names the file as the source.
+4. On the **Lanternfield** document, the finding "Drawdown due date may be counted in calendar days" is marked **Needs human review**: its quote is a paraphrase of Section 3.1 and does not appear in the document. This finding is planted on purpose to show the safeguard working. The app will not let it into the checklist for the fund until a person has read Section 3.1 and recorded where the problem is, or dismissed it.
+5. These findings are written in advance in `samples/demo/ai-findings.json`. They still go through the real safeguards: each quote is compared with the document, a finding whose quote is not found is marked "needs human review", and findings the rules already made are merged. This is not a measurement of gpt-6.2-sol.
+
+## Starting over
+
+Stop the app, delete the `.data` folder, and run `npm run dev` again.
