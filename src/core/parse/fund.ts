@@ -61,6 +61,12 @@ function find(paragraphs: Paragraph[]): string | null {
   return null;
 }
 
+// The fund's name as written, without its legal form ("Kestrel Bay Infrastructure Fund I"), or null.
+export function fundNameOf(doc: Pick<DocModel, "paragraphs">): string | null {
+  const name = find(doc.paragraphs);
+  return name ? name.replace(/,?\s*(?:L\.\s?P\.|LP|L\.L\.C\.|LLC|LLP|Ltd\.?|Limited|LIMITED|Inc\.?|SCSp|S\.C\.Sp\.|PLC|plc)$/, "") : null;
+}
+
 // A comparable form of the fund's name ("kestrel bay infrastructure fund i lp"), or null when the
 // document does not say. "Fund I" and "Fund II" are different funds.
 export function fundKeyOf(doc: Pick<DocModel, "paragraphs">): string | null {

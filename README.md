@@ -32,19 +32,24 @@ measured against an answer key).
      errors and ambiguous wording. Every AI finding must quote the document exactly. A finding whose quote
      cannot be found is kept but marked "needs human review"; it cannot go to the fund until a person has
      read the document and recorded where the problem is, or dismissed it.
-4. **Decide on each finding.** Each finding shows the exact clause, its severity (S1 blocks digitization,
-   S2 proceed with conditions, S3 note only), its basis (A literal, B needs interpretation, C early
-   signal) and what the fund would be asked to do. A person either adds it to the checklist for the fund
-   or dismisses it with a reason. Anduin never changes the fund's documents, so even a literal correction
-   (a typo, a wrong reference) goes back to the fund.
+4. **Decide on each finding.** The findings are a list on the left, grouped by what they mean for the
+   document: _blocks digitization_ (severity S1), _can go ahead with a condition_ (S2), _notes only_ (S3).
+   The chosen finding is in the middle, with the exact clause and what the fund would be asked. The
+   document is on the right, scrolled to that clause. A person either adds the finding to the checklist for
+   the fund or dismisses it with a reason; the next finding then opens by itself, and Undo takes the
+   decision back. Each finding also says how it was found, its severity code and its basis (A literal,
+   B needs interpretation, C early signal). Anduin never changes the fund's documents, so even a literal
+   correction (a typo, a wrong reference) goes back to the fund.
 5. **Send the checklist to the fund.** The checklist has three groups: _to add or complete_ (missing
    annexes, blanks, AML/KYC lists), _to clarify_ (contradictions, ambiguity; the fund may need its legal
    counsel) and _to correct_ (wording, references, terms), with S1 items first. A person approves it,
    downloads it as an email draft or a printable page, sends it, marks it as sent, then records the fund's
    answer for each item (resolved, or no change needed). A second round starts a new checklist.
 6. **Know what is ready.** An item counts as done only when the fund has answered it (or a reviewer
-   dismissed it). The Overview shows each document as Blocked (an S1 is unresolved),
-   Ready with conditions (an S2 is unresolved) or Ready to digitize. Every decision is in the audit trail.
+   dismissed it). Each document is Blocked (an S1 is unresolved), Ready with conditions (an S2 is
+   unresolved) or Ready to digitize, with a bar that fills as the blocking findings are cleared. The
+   Overview groups the documents by who has to act (you, or the fund) and gives each one its next step.
+   Every decision is in the audit trail.
 
 7. **Learn from the fund's answers (closed loop).** Every answer a fund gives is kept as a precedent.
    When a later document of the same fund (its revised booklet, for example) raises the same issue, the
@@ -58,15 +63,18 @@ measured against an answer key).
 
 ## Pages
 
-| Page                                                                                | What it is for                                                                   |
-| ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Overview                                                                            | All documents and whether each is ready to digitize                              |
-| New review                                                                          | Upload a file or try a sample                                                    |
-| Review: Findings / Checklist for the fund / Investor paths / Document / Audit trail | Work through one document                                                        |
-| Learning from funds                                                                 | Fund answers, confirmation rate per check, fund-answer eval, golden-set download |
-| Detection quality                                                                   | Recall, precision, threshold preserved and label accuracy on the answer keys     |
-| Checks                                                                              | Every check, grouped into packs                                                  |
-| Governance                                                                          | The five Regulation-to-Eval questions answered for this tool                     |
+| Page                                                                     | What it is for                                                                                   |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| Overview                                                                 | All documents, grouped by who has to act next, each with its next step                           |
+| New review                                                               | Upload a file or try a sample                                                                    |
+| Review: Findings / Checklist for the fund / Investor paths / Audit trail | Work through one document; the document, its defined terms and key facts are beside the findings |
+| Learning from funds                                                      | Fund answers, confirmation rate per check, fund-answer eval, golden-set download                 |
+| Detection quality                                                        | Recall, precision, threshold preserved and label accuracy on the answer keys                     |
+| Checks                                                                   | Every check, grouped into packs                                                                  |
+| Governance                                                               | The five Regulation-to-Eval questions answered for this tool                                     |
+
+The review page is built for a laptop. On a narrower window the finding and the document share one
+column, and on a phone the list, the finding and the document show one at a time.
 
 ## Run it on your computer
 
@@ -136,7 +144,8 @@ src/core/                 the engine: plain TypeScript, no web framework, no net
   checks/                 engine, registry, shared helpers, AI prompt and safeguards (ai-layer.ts)
   checks/packs/core/      checks that run on every contract
   checks/packs/subscription/  subscription pack, including the investor path simulation
-  review/                 workflow rules (statuses, readiness gate, fund checklists, audit), export, data migration
+  review/                 workflow rules (statuses, readiness gate, fund checklists, audit), next step and
+                          wording shared by the screens (present.ts), export, data migration
   learning/               closed loop: precedents from fund answers, fund-answer eval
   eval/                   scoring against answer keys
   index.ts                the engine's public API

@@ -1,12 +1,22 @@
 "use client";
-// Overview: every reviewed document and whether it is ready to digitize (no unresolved S1).
+// Overview: every reviewed document, grouped by who has to act next, each with one next step.
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { ReviewSummary } from "@core/types";
-import { ReadyBadge } from "./components/badges";
-import { ConfigNote } from "./components/config-note";
+import { nextStep } from "@core/review/present";
+import { BlockerBar, Headline, plural, when } from "./components/badges";
+import { AiNote, StorageNote, useConfig } from "./components/config-note";
+
+const groupOf = (r: ReviewSummary) =>
+  r.readiness === "ready" ? "ready" : r.counts.undecided > 0 || r.checklist?.status !== "sent" ? "you" : "fund";
+const GROUPS = [
+  ["you", "Needs you"],
+  ["fund", "Waiting on the fund"],
+  ["ready", "Ready to digitize"],
+] as const;
 
 export default function Overview() {
+  const cfg = useConfig();
   const [rows, setRows] = useState<ReviewSummary[] | null>(null);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -18,81 +28,85 @@ export default function Overview() {
       })
       .catch((e) => setError(e.message));
   }, []);
-  const count = (r: ReviewSummary["readiness"]) => rows?.filter((x) => x.readiness === r).length ?? 0;
+  const blocked = rows?.filter((r) => r.readiness === "blocked").length ?? 0;
+  const withFund = rows?.reduce((n, r) => n + r.counts.withFund, 0) ?? 0;
   return (
     <>
-      <h1>Documents under review</h1>
-      <p className="lead">
-        Each document a fund sends is checked before digitization. Anything missing or unclear goes back to the fund on a checklist. A
-        document is <b>ready</b> only when no S1 item is left unresolved; open S2 items mean it can go ahead with conditions.
-      </p>
-      <ConfigNote />
-      {error && <div className="error">{error}</div>}
-      <div className="grid cols4" style={{ marginBottom: 18 }}>
-        <div className="panel">
-          <div className="muted small">Blocked</div>
-          <div className="stat" style={{ color: "var(--s1)" }}>
-            {count("blocked")}
-          </div>
+      <div className="row top-line">
+        <div className="spacer">
+          <h1>
+            {!rows
+              ? "Documents under review"
+              : rows.length === 0
+                ? "No documents yet"
+                : blocked > 0
+                  ? `${plural(blocked, "document")} ${blocked === 1 ? "is" : "are"} blocked`
+                  : "Nothing is blocked"}
+          </h1>
+          <p className="lead">
+            Each document a fund sends is checked before it becomes an online form. Anything missing or unclear goes back to the fund on a
+            checklist.{withFund > 0 && ` ${plural(withFund, "item")} waiting on funds.`}
+          </p>
         </div>
-        <div className="panel">
-          <div className="muted small">Ready with conditions</div>
-          <div className="stat" style={{ color: "var(--s2)" }}>
-            {count("conditional")}
-          </div>
-        </div>
-        <div className="panel">
-          <div className="muted small">Ready to digitize</div>
-          <div className="stat" style={{ color: "var(--ok)" }}>
-            {count("ready")}
-          </div>
-        </div>
-        <div className="panel">
-          <div className="muted small">Items waiting on funds</div>
-          <div className="stat">{rows?.reduce((n, r) => n + r.counts.withFund, 0) ?? 0}</div>
-        </div>
+        <Link className="btn primary" href="/new">
+          New review
+        </Link>
       </div>
+      <StorageNote cfg={cfg} />
+      {error && <div className="error">{error}</div>}
+      {!rows && !error && <p className="muted">Loading…</p>}
       {rows && rows.length === 0 && (
         <div className="panel">
-          No reviews yet. <Link href="/new">Start one</Link> with your own PDF or Word file, or with one of the sample documents.
+          <Link href="/new">Start a review</Link> with your own PDF or Word file, or with one of the sample documents.
         </div>
       )}
-      {rows && rows.length > 0 && (
-        <table className="panel" style={{ padding: 0 }}>
-          <thead>
-            <tr>
-              <th>Document</th>
-              <th>Status</th>
-              <th>Open S1</th>
-              <th>Open S2</th>
-              <th>Waiting on fund</th>
-              <th>Findings</th>
-              <th>Started</th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.id}>
-                <td>
-                  <Link href={`/reviews/${r.id}`}>{r.fileName}</Link>
-                  <div className="small muted">{r.docType}</div>
-                </td>
-                <td>
-                  <ReadyBadge r={r.readiness} />
-                </td>
-                <td>{r.counts.openS1}</td>
-                <td>{r.counts.openS2}</td>
-                <td>{r.counts.withFund}</td>
-                <td>{r.counts.total}</td>
-                <td className="small">
-                  {new Date(r.createdAt).toLocaleString()}
-                  <div className="muted">{r.createdBy}</div>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
+      {rows &&
+        GROUPS.map(([key, title]) => {
+          const list = rows.filter((r) => groupOf(r) === key);
+          if (list.length === 0) return null;
+          return (
+            <section key={key}>
+              <h2>{title}</h2>
+              {list.map((r) => (
+                <DocumentCard key={r.id} r={r} />
+              ))}
+            </section>
+          );
+        })}
+      <div style={{ marginTop: 24 }}>
+        <AiNote cfg={cfg} />
+      </div>
     </>
+  );
+}
+
+function DocumentCard({ r }: { r: ReviewSummary }) {
+  const step = nextStep(r);
+  const c = r.counts;
+  const facts = [
+    c.undecided > 0 ? `${c.total - c.undecided} of ${plural(c.total, "finding")} decided` : `All ${plural(c.total, "finding")} decided`,
+    c.openS1 > 0 && c.openS2 > 0 && `${plural(c.openS2, "condition")} open`,
+    c.withFund > 0 && `${c.withFund} with the fund`,
+  ].filter(Boolean);
+  return (
+    <article className="doc-card">
+      <div>
+        <h3>
+          <Link href={`/reviews/${r.id}`}>{r.title}</Link>
+        </h3>
+        <div className="small">{r.fileName}</div>
+        <div className="small muted">
+          Started {when(r.createdAt)} by {r.createdBy}
+        </div>
+      </div>
+      <div>
+        <Headline s={r} />
+        <BlockerBar s={r} />
+        <div className="small muted">{facts.join(" · ")}</div>
+      </div>
+      <Link className={`btn ${step.label === "Open the record" ? "" : "primary"}`} href={`/reviews/${r.id}#${step.tab}`}>
+        {step.label}
+      </Link>
+    </article>
   );
 }

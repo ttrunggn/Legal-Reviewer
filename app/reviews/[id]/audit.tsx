@@ -1,28 +1,24 @@
 "use client";
 // Who did what, and when. Stored append-only (in Supabase a database trigger blocks edits and deletes).
 import type { Review } from "@core/types";
+import { when } from "../../components/badges";
 
 export function AuditTrail({ review }: { review: Review }) {
   return (
-    <table className="panel" style={{ padding: 0 }}>
-      <thead>
-        <tr>
-          <th style={{ width: 190 }}>When</th>
-          <th style={{ width: 140 }}>Who</th>
-          <th style={{ width: 150 }}>Action</th>
-          <th>Detail</th>
-        </tr>
-      </thead>
-      <tbody>
+    <section className="sheet">
+      <h2>Audit trail</h2>
+      <p className="muted">Who did what, and when. Newest first.</p>
+      <ul className="audit">
         {[...review.audit].reverse().map((e) => (
-          <tr key={e.id}>
-            <td className="small">{new Date(e.at).toLocaleString()}</td>
-            <td>{e.actor}</td>
-            <td className="small">{e.action}</td>
-            <td className="small">{e.detail}</td>
-          </tr>
+          <li key={e.id}>
+            <span className="small muted">{when(e.at)}</span>
+            <div>
+              <b>{e.actor}</b> <code>{e.action}</code>
+              <div>{e.detail}</div>
+            </div>
+          </li>
         ))}
-      </tbody>
-    </table>
+      </ul>
+    </section>
   );
 }

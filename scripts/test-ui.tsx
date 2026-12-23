@@ -127,18 +127,88 @@ async function main() {
   await act(async () => {
     root.render(React.createElement(ReviewPage, { params: Promise.resolve({ id: created.id }) }));
   });
+  const rows = () => document.querySelectorAll(".finding-row").length;
+  const title = () => document.querySelector(".finding h2")?.textContent ?? "";
   check(await waitFor(() => text().includes("lanternfield-subscription-agreement.docx"), "review page"), "review page shows the file name");
-  check(text().includes("Blocked"), "review starts blocked (open S1 findings)");
-  const openBefore = document.querySelectorAll(".issue").length;
+  check(
+    document.querySelector("h1")?.textContent === "Lanternfield Growth Partners II",
+    "the page is titled with the fund's name, read from the document",
+  );
+  check(text().includes("Blocked by 9 findings"), "review starts blocked, and says by how many findings");
+  check(document.querySelectorAll(".bar i").length === 9, "the progress bar has one cell for each blocking finding");
+  const openBefore = rows();
   check(openBefore > 10, `findings list renders (${openBefore} open)`);
+  check(
+    document.querySelectorAll(".doc p").length > 30 && document.querySelectorAll(".doc mark").length > 5,
+    "the document is beside the findings, with quoted passages marked",
+  );
+  const marked = () => Array.from(document.querySelectorAll(".doc mark.on")).map((m) => m.textContent ?? "");
+  check(
+    title().startsWith("Minimum commitment differs") && marked().length === 2,
+    "the first finding is open and both its clauses are marked",
+  );
 
-  // Put one finding on the checklist.
+  // Moving through the list: the next button, the J key, a click on a row, a click on a mark.
+  await click(document.querySelector('[aria-label="Next finding"]') ?? undefined, "Next finding");
+  const second = title();
+  check(second !== "" && !second.startsWith("Minimum commitment"), `the next finding opens (${second})`);
+  await act(async () => {
+    dom.window.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "k" }));
+  });
+  check(title().startsWith("Minimum commitment"), "the K key goes back one finding");
+  await click(document.querySelectorAll(".finding-row button")[4], "fifth finding in the list");
+  const fifth = document.querySelectorAll(".finding-row .t")[4]?.textContent;
+  check(title() === fifth, "a click in the list opens that finding");
+  await click(
+    Array.from(document.querySelectorAll(".doc mark")).find((m) => m.textContent === "within a reasonable time"),
+    "marked words in the document",
+  );
+  check(title().includes("within a reasonable time"), "a click on marked words opens their finding");
+  await click(buttons(/^Defined terms/)[0], "Defined terms");
+  check(document.querySelectorAll(".facts li").length === 23, "the defined terms found in the document are listed");
+  await click(buttons("Key facts")[0], "Key facts");
+  check(text().includes("Minimum commitment: $1,000,000"), "the key facts found in the document are listed");
+  await click(buttons("Document")[0], "Document");
+
+  // Filters.
+  const choose = async (label: string, value: string) => {
+    const el = document.querySelector(`select[aria-label="${label}"]`) as HTMLSelectElement | null;
+    check(!!el, `found filter "${label}"`);
+    await act(async () => {
+      if (!el) return;
+      el.value = value;
+      el.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
+    });
+  };
+  await click(buttons("Filter")[0], "Filter");
+  await choose("Severity", "S1");
+  check(rows() === 9, "the severity filter leaves the 9 blocking findings");
+  await choose("Severity", "all");
+  await choose("Basis", "C");
+  check(rows() > 0 && rows() < openBefore, "the basis filter works");
+  await choose("Basis", "all");
+  await choose("Source", "ai");
+  check(text().includes("Nothing matches these filters"), "the source filter works (the AI layer did not run here)");
+  await choose("Source", "all");
+  await click(buttons("Hide filters")[0], "Hide filters");
+  await click(document.querySelectorAll(".finding-row button")[0], "first finding");
+
+  // Put one finding on the checklist, take it back with Undo, and add it again.
   await click(buttons("Add to checklist")[0], "Add to checklist");
+  check(rows() === openBefore - 1, "the finding leaves the open list");
+  check(title() === second, "the next finding opens by itself after a decision");
+  await click(buttons("Undo")[0], "Undo");
+  check(rows() === openBefore && title().startsWith("Minimum commitment"), "Undo puts the finding back and opens it");
+  await click(buttons("Add to checklist")[0], "Add to checklist again");
   await click(buttons(/^Checklist for the fund/)[0], "Checklist tab");
   check(text().includes("Checklist C-1") && text().includes("Draft (not approved)"), "the finding starts draft checklist C-1");
-  check(buttons(/Download email|Printable/).length === 0, "a draft cannot be exported before approval");
+  check(dom.window.location.hash === "#checklist", "the open tab is kept in the address");
+  check(
+    buttons(/Preview email/).length === 0 && !text().includes("Download email draft") && !text().includes("Printable checklist"),
+    "a draft cannot be exported before approval",
+  );
   await click(buttons(/^Findings/)[0], "Findings tab");
-  check(document.querySelectorAll(".issue").length === openBefore - 1, "the finding leaves the open list");
+  check(rows() === openBefore - 1, "the finding is not back in the open list");
 
   // Dismiss needs a reason; an empty reason is refused and the refusal is shown.
   await click(buttons("Not an issue…")[0], "Not an issue…");
@@ -146,7 +216,14 @@ async function main() {
   check(text().includes("Say why this is not an issue"), "empty dismissal reason is refused with a message");
   await type(document.querySelector("textarea") as HTMLTextAreaElement, "Wording is intended.");
   await click(buttons("Dismiss with this reason")[0], "Dismiss with reason");
-  check(document.querySelectorAll(".issue").length === openBefore - 2, "dismissed finding leaves the open list");
+  check(rows() === openBefore - 2, "dismissed finding leaves the open list");
+  check(!text().includes("Say why this is not an issue"), "the refusal message is gone");
+  await click(buttons(/^Decided/)[0], "Decided");
+  check(rows() === 2 && text().includes("On draft checklist"), "decided findings are listed with where they stand");
+  await click(document.querySelectorAll(".finding-row button")[1], "the dismissed finding");
+  check(text().includes("Wording is intended."), "a dismissed finding shows who dismissed it and why");
+  check(buttons("Reopen").length === 1, "a dismissed finding can be reopened");
+  await click(buttons(/^To decide/)[0], "To decide");
 
   // Everything else goes on the same draft checklist.
   await click(buttons("Select all shown")[0], "Select all shown");
@@ -161,6 +238,7 @@ async function main() {
   await click(buttons("Remove from checklist")[0], "Remove from checklist");
   await click(buttons("Approve for sending")[0], "Approve for sending");
   check(text().includes("Approved, ready to send"), "checklist approved");
+  check(text().includes("Download email draft (.eml)") && text().includes("Printable checklist"), "an approved checklist can be exported");
   await click(buttons("Preview email")[0], "Preview email");
   const email = document.querySelector("pre.email")?.textContent ?? "";
   check(
@@ -175,8 +253,9 @@ async function main() {
   check(html.includes("Print or save as PDF") && html.includes("To clarify"), "printable checklist page is served");
   await click(buttons("Mark as sent")[0], "Mark as sent");
   check(text().includes("Sent, waiting for the fund"), "checklist marked as sent");
+  check(document.querySelectorAll(".bar i.sent-to-fund").length > 0, "the progress bar shows what is with the fund");
   await click(buttons(/^Findings/)[0], "Findings tab");
-  check(text().includes("Blocked"), "still blocked while the fund has not answered");
+  check(text().includes("Blocked by"), "still blocked while the fund has not answered");
   await click(buttons(/^Checklist for the fund/)[0], "Checklist tab");
 
   // Record the fund's answers on every item.
@@ -190,19 +269,15 @@ async function main() {
 
   // The removed item is still open, so it can go on a second checklist.
   await click(buttons(/^Findings/)[0], "Findings tab");
-  check(document.querySelectorAll(".issue").length === 1, "the removed item is open again");
+  check(rows() === 1, "the removed item is open again");
   await click(buttons("Add to checklist")[0], "Add the last item");
-  await click(buttons(/^Checklist for the fund/)[0], "Checklist tab");
+  check(text().includes("Every finding is decided."), "the list says when nothing is left to decide");
+  await click(buttons("Approve checklist C-2")[0], "the next step offered in the empty list");
   check(text().includes("Checklist C-2"), "a second round starts checklist C-2");
   await click(buttons(/^Investor paths/)[0], "Investor paths tab");
   check(
     text().includes("simulated investors hit a problem") && document.querySelectorAll(".step.bad").length > 0,
     "investor paths tab shows paths with problems marked",
-  );
-  await click(buttons(/^Document/)[0], "Document tab");
-  check(
-    document.querySelectorAll(".doc p").length > 30 && document.querySelectorAll(".doc .hl").length > 5,
-    "document tab shows paragraphs with cited ones highlighted",
   );
   await click(buttons(/^Audit trail/)[0], "Audit trail tab");
   check(
@@ -210,6 +285,26 @@ async function main() {
     "audit trail lists the decisions with the reviewer's name",
   );
   await act(async () => root.unmount());
+
+  // The Overview groups documents by who has to act, each with one next step.
+  const { default: Overview } = await import("../app/page");
+  const rootO = createRoot(document.getElementById("root")!);
+  await act(async () => {
+    rootO.render(React.createElement(Overview));
+  });
+  check(
+    await waitFor(() => text().includes("Lanternfield Growth Partners II"), "Overview page"),
+    "Overview lists the document by fund name",
+  );
+  check(
+    text().includes("Needs you") &&
+      Array.from(document.querySelectorAll("a")).some(
+        (a) => a.textContent === "Approve checklist C-2" && a.getAttribute("href") === `/reviews/${created.id}#checklist`,
+      ),
+    "Overview gives the document's next step and links to the right tab",
+  );
+  await act(async () => rootO.unmount());
+  dom.window.location.hash = "";
 
   // Closed loop: load the demo round 1, then review round 2 and see the fund's earlier answers.
   const demo = await (
@@ -242,12 +337,18 @@ async function main() {
     root2.render(React.createElement(ReviewPage, { params: Promise.resolve({ id: r2.id }) }));
   });
   check(
-    await waitFor(() => text().includes("look like items a fund has answered before"), "round 2 page"),
+    await waitFor(() => text().includes("like items this fund has answered before"), "round 2 page"),
     "round 2 shows that some findings have earlier fund answers",
   );
   check(
     document.querySelectorAll(".precedent.recurring").length >= 1,
     "a problem the fund said was resolved but is still there is highlighted",
+  );
+  await click(buttons(/like items this fund has answered before/)[0], "line about earlier answers");
+  check(rows() === 5, "the line about earlier answers filters the list to those findings");
+  await click(
+    Array.from(document.querySelectorAll(".finding-row button")).find((b) => b.textContent?.startsWith("Exhibit D")),
+    "Exhibit D in the list",
   );
   await click(buttons("Use this answer to dismiss…")[0], "Use this answer to dismiss");
   check(
@@ -301,10 +402,29 @@ async function main() {
       await waitFor(() => text().includes("AI layer (findings file, not a live model)"), "review with AI from file"),
       "the review page says its AI findings came from a file",
     );
-    check(text().includes("AI layer (file, not a live model)"), "each AI finding is labelled as coming from the file");
+    const openRow = (start: string) =>
+      click(
+        Array.from(document.querySelectorAll(".finding-row button")).find((b) => b.textContent?.startsWith(start)),
+        `${start} in the list`,
+      );
+    await openRow("Two different standards for consent");
+    check(text().includes("AI layer (file, not a live model)"), "an AI finding is labelled as coming from the file");
     check(
-      text().includes("Drawdown due date may be counted in calendar days") && text().includes("Needs human review"),
+      Array.from(document.querySelectorAll(".finding-row .m")).filter((m) => m.textContent?.includes("AI, from file")).length === 3,
+      "the 3 AI findings are labelled in the list too",
+    );
+    await openRow("Drawdown due date may be counted in calendar days");
+    check(
+      document.querySelector(".finding")?.textContent?.includes("Needs human review"),
       "the planted finding with a quote not in the document is marked needs human review",
+    );
+    check(buttons("Add to checklist").length === 0, "it cannot go on the checklist before a person has checked it");
+    await click(buttons("I checked the document…")[0], "I checked the document…");
+    await type(document.querySelector("textarea") as HTMLTextAreaElement, "Section 3.1, last sentence.");
+    await click(buttons("The problem is real")[0], "The problem is real");
+    check(
+      buttons("Add to checklist").length === 1 && text().includes("Section 3.1, last sentence."),
+      "after a person has checked it, it can go on the checklist",
     );
     await act(async () => root3.unmount());
   } else console.log("(AI findings file not switched on: start the server with AI_PROVIDER=file to check its labels too)");

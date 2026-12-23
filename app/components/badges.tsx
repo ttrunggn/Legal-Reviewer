@@ -1,15 +1,22 @@
-import type { IssueStatus, Readiness, Severity, Basis } from "@core/types";
+// The words used for every label, in one place. The short codes (S1, A...) come from the
+// Regulation-to-Eval method and are explained on the Governance page; on the review screens the
+// plain words come first and the code is kept in the "found by" line of each finding.
+import type { Basis, ChecklistStatus, FactConcept, IssueStatus, ReviewSummary, Severity } from "@core/types";
 
 export const SEVERITY_TEXT: Record<Severity, string> = {
-  S1: "S1 Blocks digitization",
-  S2: "S2 Proceed with conditions",
-  S3: "S3 Note only",
+  S1: "Blocks digitization",
+  S2: "Needs a condition",
+  S3: "Note only",
 };
-export const BASIS_TEXT: Record<Basis, string> = { A: "A Literal", B: "B Needs interpretation", C: "C Early signal" };
-export const READINESS_TEXT: Record<Readiness, string> = {
-  blocked: "Blocked",
-  conditional: "Ready with conditions",
-  ready: "Ready to digitize",
+export const SEVERITY_GROUP: Record<Severity, string> = {
+  S1: "Blocks digitization",
+  S2: "Can go ahead with a condition",
+  S3: "Notes only",
+};
+export const BASIS_TEXT: Record<Basis, string> = {
+  A: "plain from the text",
+  B: "depends on what the parties meant",
+  C: "early warning",
 };
 export const STATUS_TEXT: Record<IssueStatus, string> = {
   open: "Open",
@@ -19,16 +26,53 @@ export const STATUS_TEXT: Record<IssueStatus, string> = {
   "fund-not-applicable": "Fund: no change needed",
   dismissed: "Dismissed",
 };
+export const CHECKLIST_TEXT: Record<ChecklistStatus, string> = {
+  draft: "Draft (not approved)",
+  approved: "Approved, ready to send",
+  sent: "Sent, waiting for the fund",
+  answered: "All items answered",
+};
+export const FACT_TEXT: Record<FactConcept, string> = {
+  "minimum-commitment": "Minimum commitment",
+  "final-closing-date": "Final closing date",
+  "management-fee": "Management fee",
+  "governing-law": "Governing law",
+  "drawdown-notice-days": "Drawdown notice",
+  "fiscal-year-end": "Fiscal year end",
+};
 
-export const Sev = ({ s, long }: { s: Severity; long?: boolean }) => (
-  <span className={`badge sev-${s}`} title={SEVERITY_TEXT[s]}>
-    {long ? SEVERITY_TEXT[s] : s}
+export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+export const when = (iso: string) => new Date(iso).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" });
+
+export const Sev = ({ s }: { s: Severity }) => (
+  <span className={`pill sev-${s}`} title={`Severity ${s}`}>
+    {SEVERITY_TEXT[s]}
   </span>
 );
-export const BasisBadge = ({ b }: { b: Basis }) => (
-  <span className="badge basis" title={BASIS_TEXT[b]}>
-    {BASIS_TEXT[b]}
-  </span>
-);
-export const ReadyBadge = ({ r }: { r: Readiness }) => <span className={`badge ready-${r}`}>{READINESS_TEXT[r]}</span>;
-export const StatusBadge = ({ s }: { s: IssueStatus }) => <span className={`badge st-${s}`}>{STATUS_TEXT[s]}</span>;
+export const StatusBadge = ({ s }: { s: IssueStatus }) => <span className={`pill st-${s}`}>{STATUS_TEXT[s]}</span>;
+
+// Where the document stands, in one line.
+export function Headline({ s }: { s: ReviewSummary }) {
+  return (
+    <span className={`headline ${s.readiness}`}>
+      {s.readiness === "blocked"
+        ? `Blocked by ${plural(s.counts.openS1, "finding")}`
+        : s.readiness === "conditional"
+          ? `Ready with conditions: ${s.counts.openS2} open`
+          : "Ready to digitize"}
+    </span>
+  );
+}
+
+// One cell for each finding that blocks digitization, filled as it is cleared.
+export function BlockerBar({ s }: { s: ReviewSummary }) {
+  if (s.blockers.length === 0) return null;
+  const cleared = s.blockers.length - s.counts.openS1;
+  return (
+    <span className="bar" role="img" aria-label={`${cleared} of ${plural(s.blockers.length, "blocking finding")} cleared`}>
+      {s.blockers.map((b, n) => (
+        <i key={n} className={b} title={STATUS_TEXT[b]} />
+      ))}
+    </span>
+  );
+}

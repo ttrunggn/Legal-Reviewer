@@ -18,11 +18,11 @@ Goal: see the fund's round 1 answers come back as suggestions in round 2, and ru
 ## Round 2: the fund sends back a revised document
 
 8. Go back to **New review** and, on the **Kestrel Bay ... revised (round 2)** card, click **Review Word copy**.
-9. A green line at the top of the page says "... open finding(s) look like items a fund has answered before".
-10. In the **Findings** tab you will see:
-    - **Management fee 1.75% vs 2.0%** in a **red** box: in round 1 the fund said this was fixed, but the revised document still says 2.0%. This is where the reviewer needs to go back to the fund.
-    - **Key Person**, **Exhibit D** and **as soon as practicable** in a **green** box: the fund said earlier that no change is needed. Click **Use this answer to dismiss…** and the app copies the earlier answer into the reason box. It only counts once you click **Dismiss with this reason** yourself. The app never decides for you.
-    - **General Partner in lower case** in Section 4.4 (a newly introduced error): a red box, because the fund corrected this same kind of error last time.
+9. Above the list of findings, a blue line says "5 open findings look like items this fund has answered before". Click it to see only those.
+10. Click a finding in the list to open it. In the list, each one carries a short mark: **Said resolved, still here** (red) or **Answered before** (blue). In the finding itself you will see:
+    - **Management fee 1.75% vs 2.0%** with a **red** box: in round 1 the fund said this was fixed, but the revised document still says 2.0%. This is where the reviewer needs to go back to the fund.
+    - **Key Person**, **Exhibit D** and **as soon as practicable** with a **blue** box: the fund said earlier that no change is needed. Click **Use this answer to dismiss…** and the app copies the earlier answer into the reason box. It only counts once you click **Dismiss with this reason** yourself. The app never decides for you.
+    - **General Partner in lower case** in Section 4.4 (a newly introduced error): a red box too, because the fund corrected this same kind of error last time.
     - The errors the fund really fixed (spelling, Investment Period, Section 7.6, the text aimed at automated tools, the question for ineligible investors, the AML list for trusts) **no longer appear**.
 
 ## The evaluation set built from the fund's answers
@@ -39,8 +39,8 @@ If you click **Load demo round 1** again, the app replaces the earlier demo roun
 ## Showing the AI layer without a key
 
 1. Stop the app and start it again with `AI_PROVIDER=file npm run dev` (or put `AI_PROVIDER=file` in `.env.local`).
-2. The **New review** page shows a box with a blue dashed border: "AI layer source: findings file, not a live model". **Also run the AI layer** can now be switched on.
-3. Click **Review Word copy** on a sample document. The **AI layer** box at the top of the page says "findings file, not a live model", every AI finding carries the label "AI layer (file, not a live model)", and the audit trail also names the file as the source.
+2. The **New review** page shows a box with a dashed border: "AI layer source: findings file, not a live model". **Also run the AI layer** can now be switched on.
+3. Click **Review Word copy** on a sample document. The label at the top of the page says "AI layer (findings file, not a live model)" (click it for the details), the AI findings are marked "AI, from file" in the list and "AI layer (file, not a live model)" in the finding itself, and the audit trail also names the file as the source.
 4. On the **Lanternfield** document, the finding "Drawdown due date may be counted in calendar days" is marked **Needs human review**: its quote is a paraphrase of Section 3.1 and does not appear in the document. This finding is planted on purpose to show the safeguard working. The app will not let it into the checklist for the fund until a person has read Section 3.1 and recorded where the problem is, or dismissed it.
 5. These findings are written in advance in `samples/demo/ai-findings.json`. They still go through the real safeguards: each quote is compared with the document, a finding whose quote is not found is marked "needs human review", and findings the rules already made are merged. This is not a measurement of gpt-6.2-sol.
 

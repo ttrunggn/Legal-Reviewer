@@ -29,9 +29,10 @@ export function ActorBox() {
   const actor = useActor();
   return (
     <label className="who">
-      Reviewer:
+      <span>Reviewer</span>
       <input
         type="text"
+        aria-label="Reviewer"
         placeholder="Your name"
         value={actor}
         onChange={(e) => {

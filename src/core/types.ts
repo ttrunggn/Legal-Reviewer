@@ -260,7 +260,21 @@ export interface ReviewSummary {
   createdAt: string;
   createdBy: string;
   fileName: string;
+  title: string; // the fund's name as the document states it, otherwise a readable file name
   docType: string;
   readiness: Readiness;
-  counts: { S1: number; S2: number; S3: number; openS1: number; openS2: number; withFund: number; total: number };
+  counts: {
+    S1: number;
+    S2: number;
+    S3: number;
+    openS1: number;
+    openS2: number;
+    withFund: number;
+    undecided: number; // findings nobody has decided on yet
+    total: number;
+  };
+  blockers: IssueStatus[]; // where each S1 finding stands, in document order of the findings list
+  // The checklist that needs the next step (a draft, then one to send, then one waiting for the
+  // fund), otherwise the newest one.
+  checklist: { number: number; status: ChecklistStatus; answered: number; total: number } | null;
 }

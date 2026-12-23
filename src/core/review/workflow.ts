@@ -16,6 +16,8 @@ import type {
   Review,
   ReviewSummary,
 } from "../types";
+import { fundNameOf } from "../parse/fund";
+import { readableName } from "./present";
 
 export const RESOLVED: IssueStatus[] = ["fund-resolved", "fund-not-applicable", "dismissed"];
 
@@ -86,11 +88,18 @@ export function readiness(review: Review): Readiness {
 export function summarize(review: Review): ReviewSummary {
   const issues = review.result.issues;
   const open = (s: string) => issues.filter((i) => i.severity === s && !isResolved(review, i.id)).length;
+  const lists = review.checklists;
+  const current =
+    lists.find((c) => c.status === "draft") ??
+    lists.find((c) => c.status === "approved") ??
+    lists.find((c) => c.status === "sent") ??
+    lists[lists.length - 1];
   return {
     id: review.id,
     createdAt: review.createdAt,
     createdBy: review.createdBy,
     fileName: review.fileName,
+    title: fundNameOf(review.result.doc) ?? readableName(review.fileName),
     docType: review.result.doc.docType,
     readiness: readiness(review),
     counts: {
@@ -100,8 +109,18 @@ export function summarize(review: Review): ReviewSummary {
       openS1: open("S1"),
       openS2: open("S2"),
       withFund: issues.filter((i) => statusOf(review, i.id) === "sent-to-fund").length,
+      undecided: issues.filter((i) => statusOf(review, i.id) === "open").length,
       total: issues.length,
     },
+    blockers: issues.filter((i) => i.severity === "S1").map((i) => statusOf(review, i.id)),
+    checklist: current
+      ? {
+          number: current.number,
+          status: current.status,
+          answered: Object.keys(current.responses).length,
+          total: current.issueIds.length,
+        }
+      : null,
   };
 }
 

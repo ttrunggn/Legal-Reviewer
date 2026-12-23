@@ -51,7 +51,17 @@ export default function NewReview() {
         terms, cross-references and key facts, then runs the checks. It does not change your file.
       </p>
       <ConfigNote />
-      {error && <div className="error">{error}</div>}
+      <div className="panel">
+        <label className="chk">
+          <input type="checkbox" checked={useAi} disabled={!cfg?.ai} onChange={(e) => setUseAi(e.target.checked)} /> Also run the AI layer
+          {cfg?.ai ? ` (${cfg.aiProvider}, ${cfg.aiModel})` : " (off: no AI key set)"}
+        </label>
+        <p className="small muted" style={{ marginBottom: 0 }}>
+          The AI layer looks for contradictions, questionnaire logic errors and ambiguous wording. Every AI finding must quote the document
+          exactly; a finding whose quote cannot be found is kept but marked &quot;needs human review&quot;. Decisions will be recorded as:{" "}
+          {actor || "(enter your name at the top)"}
+        </p>
+      </div>
       <div className="grid cols3">
         <div className="panel">
           <h3 style={{ marginTop: 0 }}>Your document</h3>
@@ -116,18 +126,9 @@ export default function NewReview() {
           Load demo round 1 (fund already answered)
         </button>
       </div>
-      <div className="panel">
-        <label className="chk">
-          <input type="checkbox" checked={useAi} disabled={!cfg?.ai} onChange={(e) => setUseAi(e.target.checked)} /> Also run the AI layer
-          {cfg?.ai ? ` (${cfg.aiProvider}, ${cfg.aiModel})` : " (off: no AI key set)"}
-        </label>
-        <p className="small muted" style={{ marginBottom: 0 }}>
-          The AI layer looks for contradictions, questionnaire logic errors and ambiguous wording. Every AI finding must quote the document
-          exactly; a finding whose quote cannot be found is kept but marked &quot;needs human review&quot;. Decisions will be recorded as:{" "}
-          {actor || "(enter your name at the top)"}
-        </p>
-      </div>
-      {busy && <div className="note">{busy}</div>}
+      {/* Stays in view at the bottom of the window, whichever button was pressed. */}
+      {error && <div className="error float">{error}</div>}
+      {busy && <div className="note float">{busy}</div>}
     </>
   );
 }

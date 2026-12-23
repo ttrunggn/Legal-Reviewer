@@ -1,313 +1,415 @@
 "use client";
-// Screen 3: the issue list. Each finding shows the exact clause it cites, its labels (severity,
-// basis, layer), what the fund would be asked to do, and the two decisions a reviewer can make:
-// put it on the checklist for the fund, or dismiss it with a reason.
-import { useMemo, useState } from "react";
-import type { Issue, Review } from "@core/types";
-import { GROUP_TITLE, fundAction, groupOf, needsHumanReview, statusOf } from "@core/review/workflow";
+// The work screen: the list of findings, the chosen finding with its two decisions, and the
+// document at the clause it cites. After a decision the next finding opens by itself. On a laptop
+// the finding and the document share one column; on a phone one of the three shows at a time.
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { Issue, Review, ReviewSummary, Severity } from "@core/types";
+import { needsHumanReview, statusOf, type ReviewAction } from "@core/review/workflow";
+import { nextStep, type ReviewTab } from "@core/review/present";
 import { where } from "@core/review/export";
-import { BasisBadge, Sev, StatusBadge } from "../../components/badges";
-import type { Act } from "./page";
 import type { PrecedentMatch } from "@core/learning/precedents";
+import { SEVERITY_GROUP, STATUS_TEXT } from "../../components/badges";
+import { DocumentPane } from "./document";
+import { FindingDetail } from "./finding";
+import type { Act } from "./page";
 
-const RESOLUTION_TEXT = {
-  "auto-fix": "Exact correction proposed",
-  reviewer: "Fund can answer directly",
-  counsel: "Fund's legal counsel should confirm",
-} as const;
+const SEVERITIES: Severity[] = ["S1", "S2", "S3"];
+type Pane = "list" | "finding" | "document";
 
 export function Findings({
   review,
+  summary,
   precedents,
   act,
-  onShow,
-  goChecklist,
+  error,
+  clearError,
+  selected,
+  onSelect,
+  goTo,
 }: {
   review: Review;
+  summary: ReviewSummary;
   precedents: Record<string, PrecedentMatch[]>;
   act: Act;
-  onShow: (para: number) => void;
-  goChecklist: () => void;
+  error: string;
+  clearError: () => void;
+  selected: string | null;
+  onSelect: (id: string | null) => void;
+  goTo: (tab: ReviewTab) => void;
 }) {
   const issues = review.result.issues;
+  const [status, setStatus] = useState<"open" | "done" | "all">(summary.counts.undecided > 0 ? "open" : "all");
   const [sev, setSev] = useState("all");
   const [basis, setBasis] = useState("all");
-  const [status, setStatus] = useState("open");
-  const [layer, setLayer] = useState("all");
+  const [source, setSource] = useState("all");
+  const [showFilters, setShowFilters] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [place, setPlace] = useState(0); // which of the finding's quotes the document shows
+  const [pane, setPane] = useState<Pane>("list");
+  const [toast, setToast] = useState<{ text: string; issueId: string; undo: ReviewAction } | null>(null);
+  const detail = useRef<HTMLElement | null>(null);
 
   const shown = useMemo(
     () =>
       issues.filter((i) => {
-        const st = statusOf(review, i.id);
+        const open = statusOf(review, i.id) === "open";
         return (
+          (status === "all" || (status === "open") === open) &&
           (sev === "all" || i.severity === sev) &&
           (basis === "all" || i.basis === basis) &&
-          (layer === "all" || i.layer === layer) &&
-          (status === "all" || (status === "open" ? st === "open" : st !== "open"))
+          (source === "all" ||
+            (source === "review" ? needsHumanReview(review, i) : source === "earlier" ? !!precedents[i.id]?.length : i.layer === source))
         );
       }),
-    [issues, review, sev, basis, status, layer],
+    [issues, review, precedents, status, sev, basis, source],
   );
+  const current = shown.find((i) => i.id === selected) ?? shown[0] ?? null;
+  const at = current ? shown.indexOf(current) : -1;
+  const canPick = (i: Issue) => statusOf(review, i.id) === "open" && !needsHumanReview(review, i);
+  const chosen = issues.filter((i) => picked.has(i.id) && canPick(i));
 
-  const toggle = (id: string) =>
+  const select = (id: string | null, toPlace = 0) => {
+    clearError();
+    onSelect(id);
+    setPlace(toPlace);
+  };
+  const open = (id: string, toPlace = 0) => {
+    select(id, toPlace);
+    setPane("finding");
+  };
+  const step = (by: number) => {
+    const next = shown[at + by];
+    if (next) select(next.id);
+  };
+
+  // J and K move through the list, as in most review tools.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (e.metaKey || e.ctrlKey || e.altKey || (el && /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      if (e.key === "j") step(1);
+      if (e.key === "k") step(-1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  // Applies a decision, then opens the next finding in the list.
+  const decide = async (i: Issue, action: ReviewAction) => {
+    const next = shown[shown.indexOf(i) + 1] ?? shown[shown.indexOf(i) - 1] ?? null;
+    const after = await act(action);
+    if (!after) return false;
+    if (action.type === "add-to-checklist" || action.type === "dismiss") {
+      const checklistId = after.decisions[i.id]?.checklistId;
+      setToast({
+        text:
+          action.type === "dismiss" ? "Dismissed." : `Added to checklist C-${after.checklists.find((c) => c.id === checklistId)?.number}.`,
+        issueId: i.id,
+        undo:
+          action.type === "dismiss"
+            ? { type: "reopen", issueId: i.id }
+            : { type: "remove-from-checklist", checklistId: checklistId!, issueId: i.id },
+      });
+      onSelect(next?.id ?? null);
+      setPlace(0);
+      if (!next) setPane("list");
+      detail.current?.focus({ preventScroll: true });
+    } else setToast(null);
+    return true;
+  };
+  const undo = async () => {
+    if (!toast) return;
+    const { issueId, undo: action } = toast;
+    setToast(null);
+    if (await act(action)) open(issueId);
+  };
+
+  const toggle = (ids: string[], on: boolean) =>
     setPicked((p) => {
       const n = new Set(p);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
+      for (const id of ids)
+        if (on) n.add(id);
+        else n.delete(id);
       return n;
     });
-  const pickAllShown = () =>
-    setPicked(new Set(shown.filter((i) => statusOf(review, i.id) === "open" && !needsHumanReview(review, i)).map((i) => i.id)));
   const addPicked = async () => {
-    if (await act({ type: "add-to-checklist", issueIds: Array.from(picked) })) {
+    if (await act({ type: "add-to-checklist", issueIds: chosen.map((i) => i.id) })) {
       setPicked(new Set());
-      goChecklist();
+      goTo("checklist");
     }
   };
 
+  const filtersOn = [sev, basis, source].filter((x) => x !== "all").length;
+  const earlier = issues.filter((i) => statusOf(review, i.id) === "open" && precedents[i.id]?.length).length;
+  const then = nextStep(summary);
+
   return (
-    <>
-      <div className="filters">
-        <select value={sev} onChange={(e) => setSev(e.target.value)}>
-          <option value="all">All severities</option>
-          <option>S1</option>
-          <option>S2</option>
-          <option>S3</option>
-        </select>
-        <select value={basis} onChange={(e) => setBasis(e.target.value)}>
-          <option value="all">All bases</option>
-          <option value="A">A Literal</option>
-          <option value="B">B Needs interpretation</option>
-          <option value="C">C Early signal</option>
-        </select>
-        <select value={status} onChange={(e) => setStatus(e.target.value)}>
-          <option value="open">Open</option>
-          <option value="done">Decided</option>
-          <option value="all">All statuses</option>
-        </select>
-        <select value={layer} onChange={(e) => setLayer(e.target.value)}>
-          <option value="all">Rules and AI</option>
-          <option value="rule">Rule checks</option>
-          <option value="ai">AI layer</option>
-        </select>
-        <span className="muted small">{shown.length} shown</span>
-        <span className="spacer" />
-        <button onClick={pickAllShown}>Select all shown</button>
-        <button className="primary" disabled={picked.size === 0} onClick={addPicked}>
-          Add selected to checklist ({picked.size})
-        </button>
-      </div>
-      <p className="small muted" style={{ marginTop: 0 }}>
-        Anduin does not change the fund&apos;s documents. Each finding either goes on the checklist sent back to the fund, or is dismissed
-        with a reason. It counts as done when the fund has answered it.
-      </p>
-      {shown.length === 0 && <div className="panel muted">Nothing matches these filters.</div>}
-      {shown.map((i) => (
-        <IssueCard
-          key={i.id}
-          issue={i}
-          review={review}
-          precedents={precedents[i.id] ?? []}
-          act={act}
-          picked={picked.has(i.id)}
-          onPick={() => toggle(i.id)}
-          onShow={onShow}
-        />
-      ))}
-    </>
+    <div className="panes" data-pane={pane}>
+      <section className="pane pane-list" aria-label="List of findings">
+        <div className="pane-head">
+          <div className="row">
+            <div className="seg">
+              {(
+                [
+                  ["open", `To decide ${summary.counts.undecided}`],
+                  ["done", `Decided ${summary.counts.total - summary.counts.undecided}`],
+                  ["all", "All"],
+                ] as const
+              ).map(([k, label]) => (
+                <button key={k} aria-pressed={status === k} onClick={() => setStatus(k)}>
+                  {label}
+                </button>
+              ))}
+            </div>
+            <span className="spacer" />
+            <button className="link" aria-expanded={showFilters} onClick={() => setShowFilters(!showFilters)}>
+              {showFilters ? "Hide filters" : "Filter"}
+              {filtersOn > 0 && ` (${filtersOn})`}
+            </button>
+          </div>
+          {showFilters && (
+            <div className="filters">
+              <select aria-label="Severity" value={sev} onChange={(e) => setSev(e.target.value)}>
+                <option value="all">Any severity</option>
+                <option value="S1">Blocks digitization</option>
+                <option value="S2">Needs a condition</option>
+                <option value="S3">Note only</option>
+              </select>
+              <select aria-label="Basis" value={basis} onChange={(e) => setBasis(e.target.value)}>
+                <option value="all">Any basis</option>
+                <option value="A">Plain from the text</option>
+                <option value="B">Depends on intent</option>
+                <option value="C">Early warning</option>
+              </select>
+              <select aria-label="Source" value={source} onChange={(e) => setSource(e.target.value)}>
+                <option value="all">Rules and AI</option>
+                <option value="rule">Rule checks</option>
+                <option value="ai">AI layer</option>
+                <option value="review">Needs human review</option>
+                <option value="earlier">Answered before</option>
+              </select>
+            </div>
+          )}
+          {earlier > 0 && source !== "earlier" && (
+            <button
+              className="earlier-line"
+              onClick={() => {
+                setSource("earlier");
+                setStatus("open");
+                setShowFilters(true);
+              }}
+            >
+              {earlier} open {earlier === 1 ? "finding looks" : "findings look"} like items this fund has answered before
+            </button>
+          )}
+          <div className="row small">
+            <span className="muted">{shown.length} shown</span>
+            <span className="spacer" />
+            {shown.some(canPick) && (
+              <button
+                className="link"
+                onClick={() =>
+                  toggle(
+                    shown.filter(canPick).map((i) => i.id),
+                    true,
+                  )
+                }
+              >
+                Select all shown
+              </button>
+            )}
+          </div>
+        </div>
+        <div className="pane-scroll">
+          {shown.length === 0 &&
+            (status === "open" && summary.counts.undecided === 0 ? (
+              <div className="empty">
+                <p className="headline ready">Every finding is decided.</p>
+                {then.tab !== "findings" && (
+                  <button className="primary" onClick={() => goTo(then.tab)}>
+                    {then.label}
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="empty muted">Nothing matches these filters.</div>
+            ))}
+          {SEVERITIES.map((s) => {
+            const list = shown.filter((i) => i.severity === s);
+            if (list.length === 0) return null;
+            const pickable = list.filter(canPick).map((i) => i.id);
+            return (
+              <div key={s}>
+                <div className={`list-group sev-text-${s}`}>
+                  {pickable.length > 0 && (
+                    <input
+                      type="checkbox"
+                      aria-label={`Select all: ${SEVERITY_GROUP[s]}`}
+                      checked={pickable.every((id) => picked.has(id))}
+                      onChange={(e) => toggle(pickable, e.target.checked)}
+                    />
+                  )}
+                  <span>{SEVERITY_GROUP[s]}</span>
+                  <span className="spacer" />
+                  <span>{list.length}</span>
+                </div>
+                {s === "S1" && summary.counts.openS1 > 0 && (
+                  <p className="list-hint">Cleared when the fund answers it, or you dismiss it with a reason.</p>
+                )}
+                {list.map((i) => (
+                  <Row
+                    key={i.id}
+                    issue={i}
+                    review={review}
+                    precedents={precedents[i.id] ?? []}
+                    on={i.id === current?.id}
+                    pickable={canPick(i)}
+                    picked={picked.has(i.id)}
+                    onPick={(on) => toggle([i.id], on)}
+                    onOpen={() => open(i.id)}
+                  />
+                ))}
+              </div>
+            );
+          })}
+        </div>
+        {chosen.length > 0 && (
+          <div className="bulk">
+            <button className="link" onClick={() => setPicked(new Set())}>
+              Clear
+            </button>
+            <span className="spacer" />
+            <button onClick={addPicked}>Add selected to checklist ({chosen.length})</button>
+          </div>
+        )}
+      </section>
+
+      <section className="pane pane-finding" aria-label="Finding" tabIndex={-1} ref={detail}>
+        {current ? (
+          <>
+            <div className="pane-bar">
+              <button className="link only-phone" onClick={() => setPane("list")}>
+                ‹ List
+              </button>
+              <button className="small-btn only-narrow" onClick={() => setPane("document")}>
+                See in document
+              </button>
+              <span className="spacer" />
+              <button className="small-btn" disabled={at <= 0} onClick={() => step(-1)} aria-label="Previous finding" title="Previous (K)">
+                ↑
+              </button>
+              <span className="small">
+                {at + 1} of {shown.length}
+              </span>
+              <button
+                className="small-btn"
+                disabled={at >= shown.length - 1}
+                onClick={() => step(1)}
+                aria-label="Next finding"
+                title="Next (J)"
+              >
+                ↓
+              </button>
+            </div>
+            <FindingDetail
+              key={current.id}
+              issue={current}
+              review={review}
+              precedents={precedents[current.id] ?? []}
+              error={error}
+              clearError={clearError}
+              place={place}
+              onPlace={(n) => {
+                setPlace(n);
+                // On a narrow screen the document is not beside the finding, so go to it.
+                setPane("document");
+              }}
+              decide={(a) => decide(current, a)}
+              goToChecklist={() => goTo("checklist")}
+            />
+          </>
+        ) : (
+          <div className="empty muted">Pick a finding from the list.</div>
+        )}
+      </section>
+
+      <DocumentPane
+        review={review}
+        current={current}
+        place={place}
+        visible={pane}
+        onPlace={setPlace}
+        onBack={() => setPane("finding")}
+        onOpen={(id, n) => {
+          if (!shown.some((i) => i.id === id)) {
+            setStatus("all");
+            setSev("all");
+            setBasis("all");
+            setSource("all");
+          }
+          open(id, n);
+        }}
+      />
+
+      {toast && (
+        <div className="toast" role="status">
+          <span>{toast.text}</span>
+          <button className="link" onClick={undo}>
+            Undo
+          </button>
+          <button className="link" onClick={() => setToast(null)} aria-label="Close this message">
+            ×
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 
-function IssueCard({
+function Row({
   issue: i,
   review,
   precedents,
-  act,
+  on,
+  pickable,
   picked,
   onPick,
-  onShow,
+  onOpen,
 }: {
   issue: Issue;
   review: Review;
   precedents: PrecedentMatch[];
-  act: Act;
+  on: boolean;
+  pickable: boolean;
   picked: boolean;
-  onPick: () => void;
-  onShow: (p: number) => void;
+  onPick: (on: boolean) => void;
+  onOpen: () => void;
 }) {
   const st = statusOf(review, i.id);
-  const decision = review.decisions[i.id];
-  const [note, setNote] = useState("");
-  const [mode, setMode] = useState<"" | "dismiss" | "check">("");
-  const unchecked = needsHumanReview(review, i);
-  const check = review.quoteChecks?.[i.id];
-  const fromFile = review.result.ai.source === "file";
+  const again = precedents.some((p) => p.sameDocument && p.answer.outcome === "resolved");
+  const ref = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (on) ref.current?.scrollIntoView({ block: "nearest" });
+  }, [on]);
   return (
-    <div className={`panel issue ${i.severity}`}>
-      <div className="row">
-        {st === "open" && !unchecked && <input type="checkbox" checked={picked} onChange={onPick} title="Select to add to the checklist" />}
-        <Sev s={i.severity} />
-        <BasisBadge b={i.basis} />
-        <span
-          className="badge layer"
-          title={i.layer === "ai" && fromFile ? "Read from a findings file written in advance, not from a live model" : undefined}
-        >
-          {i.layer === "ai" ? (fromFile ? "AI layer (file, not a live model)" : "AI layer") : `Rule ${i.ruleId}`}
+    <div ref={ref} className={`finding-row ${on ? "on" : ""}`}>
+      {pickable ? (
+        <input type="checkbox" checked={picked} onChange={(e) => onPick(e.target.checked)} aria-label={`Select: ${i.title}`} />
+      ) : (
+        <span className="no-check" />
+      )}
+      <button onClick={onOpen} aria-current={on ? "true" : undefined}>
+        <span className="t">{i.title}</span>
+        <span className="m">
+          {Array.from(new Set(i.evidence.map((e) => where(e.sectionId)))).join(", ")}
+          {i.layer === "ai" && <> · {review.result.ai.source === "file" ? "AI, from file" : "AI"}</>}
+          {st !== "open" && <b> · {STATUS_TEXT[st]}</b>}
+          {i.needsReview && <b className="warn-text"> · {needsHumanReview(review, i) ? "Needs human review" : "Checked by a person"}</b>}
+          {st === "open" && precedents.length > 0 && (
+            <b className={again ? "sev-text-S1" : "fund-text"}> · {again ? "Said resolved, still here" : "Answered before"}</b>
+          )}
         </span>
-        <StatusBadge s={st} />
-        {i.needsReview && (
-          <span className="badge review" title="The AI quoted text that was not found in the document">
-            {check ? "Checked by a person" : "Needs human review"}
-          </span>
-        )}
-        <b>{i.title}</b>
-      </div>
-      {unchecked && (
-        <div className="note small">
-          The AI layer quoted text that is <b>not in the document</b>. It may be a paraphrase or an invented clause. Read the document; if
-          the problem is real, record where it is. Otherwise dismiss it.
-        </div>
-      )}
-      <p style={{ margin: "8px 0" }}>{i.description}</p>
-      {i.evidence.map((e, n) => (
-        <blockquote key={n} className={e.found === false ? "unverified" : undefined}>
-          <span className="small muted">
-            {e.found === false ? "Quote claimed by the AI, not found in the document" : where(e.sectionId)}
-            {e.paraIdx >= 0 && (
-              <>
-                {" "}
-                ·{" "}
-                <a
-                  href="#"
-                  onClick={(ev) => {
-                    ev.preventDefault();
-                    onShow(e.paraIdx);
-                  }}
-                >
-                  {e.found === false ? "show the paragraph it cited" : "show in document"}
-                </a>
-              </>
-            )}
-          </span>
-          <div>&ldquo;{e.quote}&rdquo;</div>
-        </blockquote>
-      ))}
-      {check && (
-        <p className="small" style={{ margin: "6px 0" }}>
-          <b>Checked by {check.by}</b>, {new Date(check.at).toLocaleString()}: {check.note}
-        </p>
-      )}
-      {i.fix && (
-        <div className="fix">
-          Proposed correction: <del>{i.fix.find}</del> → <ins>{i.fix.replace}</ins>
-        </div>
-      )}
-      <p className="small" style={{ margin: "6px 0" }}>
-        <b>Ask of the fund ({GROUP_TITLE[groupOf(i)].toLowerCase()}):</b> {fundAction(i)}
-      </p>
-      <div className="row small muted" style={{ marginTop: 6 }}>
-        <span>{RESOLUTION_TEXT[i.resolution]}</span>
-        {i.layer === "ai" && <span>· model confidence {Math.round(i.confidence * 100)}%</span>}
-      </div>
-      {st === "open" &&
-        precedents.map((p, n) => (
-          <div key={n} className={`precedent ${p.answer.outcome === "resolved" && p.sameDocument ? "recurring" : ""}`}>
-            <div className="small">
-              <b>
-                {p.sameDocument ? `Earlier version of this document (${p.checklist})` : `Similar finding in ${p.fileName} (${p.checklist})`}
-                :
-              </b>{" "}
-              {p.answer.outcome === "resolved"
-                ? p.sameDocument
-                  ? "the fund said this was resolved, but it is still in this version."
-                  : "the fund resolved it."
-                : "the fund said no change is needed."}
-            </div>
-            <div className="small">
-              Fund&apos;s answer: &ldquo;{p.answer.note}&rdquo;{" "}
-              <span className="muted">
-                (recorded by {p.answer.by}, {new Date(p.answer.at).toLocaleDateString()})
-              </span>
-            </div>
-            {p.answer.outcome === "not-applicable" && mode === "" && (
-              <button
-                className="small-btn"
-                onClick={() => {
-                  setNote(`Fund answered in ${p.fileName} (${p.checklist}): ${p.answer.note}`);
-                  setMode("dismiss");
-                }}
-              >
-                Use this answer to dismiss…
-              </button>
-            )}
-          </div>
-        ))}
-      {decision && (
-        <p className="small" style={{ marginBottom: 0 }}>
-          <StatusBadge s={decision.status} /> by {decision.by}, {new Date(decision.at).toLocaleString()}
-          {decision.note ? `: ${decision.note}` : ""}
-        </p>
-      )}
-      <div className="row" style={{ marginTop: 10 }}>
-        {st === "open" && unchecked && mode === "" && (
-          <button className="primary" onClick={() => setMode("check")}>
-            I checked the document…
-          </button>
-        )}
-        {st === "open" && !unchecked && (
-          <button className="primary" onClick={() => act({ type: "add-to-checklist", issueIds: [i.id] })}>
-            Add to checklist
-          </button>
-        )}
-        {st === "open" && mode === "" && <button onClick={() => setMode("dismiss")}>Not an issue…</button>}
-        {(st === "dismissed" || st === "fund-resolved" || st === "fund-not-applicable") && (
-          <button onClick={() => act({ type: "reopen", issueId: i.id })}>Reopen</button>
-        )}
-      </div>
-      {mode === "check" && (
-        <div style={{ marginTop: 8 }}>
-          <textarea
-            placeholder="Where in the document is the problem? (e.g. Section 6.2, second sentence)"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-          />
-          <div className="row">
-            <button
-              className="primary"
-              onClick={async () => {
-                if (await act({ type: "check-quote", issueId: i.id, note })) {
-                  setMode("");
-                  setNote("");
-                }
-              }}
-            >
-              The problem is real
-            </button>
-            <button onClick={() => setMode("")}>Cancel</button>
-          </div>
-        </div>
-      )}
-      {mode === "dismiss" && (
-        <div style={{ marginTop: 8 }}>
-          <textarea
-            placeholder="Why is this not an issue? (kept in the audit trail)"
-            value={note}
-            onChange={(e) => setNote(e.target.value)}
-          />
-          <div className="row">
-            <button
-              className="danger"
-              onClick={async () => {
-                if (await act({ type: "dismiss", issueId: i.id, note })) setMode("");
-              }}
-            >
-              Dismiss with this reason
-            </button>
-            <button onClick={() => setMode("")}>Cancel</button>
-          </div>
-        </div>
-      )}
+      </button>
     </div>
   );
 }
