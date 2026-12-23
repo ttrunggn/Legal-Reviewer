@@ -68,6 +68,10 @@ describe("earlier fund answers", () => {
       expect(outcome(/Exhibit D/)).toBe("not-applicable");
       expect(outcome(/as soon as practicable/)).toBe("not-applicable");
       expect(outcome(/Key Person/)).toBe("not-applicable");
+      // The lower-case term is in a clause the fund was not asked about: similar, not "said resolved".
+      const newPlace = (title: RegExp) => pm[r2.result.issues.find((i) => title.test(i.title))!.id][0].newPlace;
+      expect(newPlace(/General Partner/)).toBe(true);
+      for (const same of [/Management fee/, /Exhibit D/, /as soon as practicable/, /Key Person/]) expect(newPlace(same)).toBe(false);
     }
   });
   it("the same finding in another fund's document gets nothing, even with the same file name", () => {
@@ -94,6 +98,13 @@ describe("earlier fund answers", () => {
     const found = next.result.issues.filter((i) => i.ruleId === "R-VAGUE");
     expect(found).toHaveLength(2);
     expect(found.map((i) => Boolean(pm[i.id]))).toEqual([true, false]);
+  });
+  it("a wording error left in its clause is the same error, not a similar one", () => {
+    const clause = "4.2 The Subscriber has commited to pay each Drawdown within ten Business Days of the notice.";
+    const first = answered(review("a", "Beta Credit Fund I, L.P.", [clause]), "resolved");
+    const next = review("b", "Beta Credit Fund I, L.P.", [clause]);
+    const typo = next.result.issues.find((i) => i.ruleId === "R-SPELL")!;
+    expect(precedentsFor(next, [first, next])[typo.id][0].newPlace).toBe(false);
   });
   it("a document that does not name its fund gets nothing", () => {
     const first = answered(review("a", "the parties", exhibitD, "x.docx"));

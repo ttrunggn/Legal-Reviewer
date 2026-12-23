@@ -7,12 +7,15 @@ import { nextStep } from "@core/review/present";
 import { BlockerBar, Headline, plural, when } from "./components/badges";
 import { AiNote, StorageNote, useConfig } from "./components/config-note";
 
-const groupOf = (r: ReviewSummary) =>
-  r.readiness === "ready" ? "ready" : r.counts.undecided > 0 || r.checklist?.status !== "sent" ? "you" : "fund";
+const groupOf = (r: ReviewSummary) => {
+  if (r.readiness === "ready") return r.correctedFile === "waiting" ? "fund" : r.correctedFile === "received" ? "earlier" : "ready";
+  return r.counts.undecided > 0 || r.checklist?.status !== "sent" ? "you" : "fund";
+};
 const GROUPS = [
   ["you", "Needs you"],
   ["fund", "Waiting on the fund"],
   ["ready", "Ready to digitize"],
+  ["earlier", "Earlier versions"],
 ] as const;
 
 export default function Overview() {
@@ -85,7 +88,7 @@ function DocumentCard({ r }: { r: ReviewSummary }) {
   const c = r.counts;
   const facts = [
     c.undecided > 0 ? `${c.total - c.undecided} of ${plural(c.total, "finding")} decided` : `All ${plural(c.total, "finding")} decided`,
-    c.openS1 > 0 && c.openS2 > 0 && `${plural(c.openS2, "condition")} open`,
+    c.openS2 > 0 && (c.openS1 > 0 || r.correctedFile !== "not-needed") && `${plural(c.openS2, "condition")} open`,
     c.withFund > 0 && `${c.withFund} with the fund`,
   ].filter(Boolean);
   return (

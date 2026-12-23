@@ -17,8 +17,9 @@ export async function POST(req: Request, ctx: { params: Promise<{ id: string }> 
     if (!current) return NextResponse.json({ error: "Review not found." }, { status: 404 });
     const { review, events } = applyAction(current, String(body.actor ?? ""), body.action);
     await store.update(review, events);
-    const precedents = precedentsFor(review, await store.list());
-    return NextResponse.json({ review, readiness: readiness(review), summary: summarize(review), precedents });
+    const all = await store.list();
+    const precedents = precedentsFor(review, all);
+    return NextResponse.json({ review, readiness: readiness(review), summary: summarize(review, all), precedents });
   } catch (e) {
     const status = e instanceof ActionError ? 400 : 500;
     return NextResponse.json({ error: (e as Error).message }, { status });

@@ -17,7 +17,7 @@ const MAX_BYTES = 15 * 1024 * 1024;
 export async function GET() {
   try {
     const reviews = await getStore().list();
-    return NextResponse.json(reviews.map(summarize));
+    return NextResponse.json(reviews.map((r) => summarize(r, reviews)));
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }

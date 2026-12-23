@@ -51,15 +51,20 @@ export const Sev = ({ s }: { s: Severity }) => (
 );
 export const StatusBadge = ({ s }: { s: IssueStatus }) => <span className={`pill st-${s}`}>{STATUS_TEXT[s]}</span>;
 
-// Where the document stands, in one line.
+// Where the document stands, in one line. A file whose errors the fund has only promised to correct
+// is not ready, even when every question has been answered.
 export function Headline({ s }: { s: ReviewSummary }) {
   return (
-    <span className={`headline ${s.readiness}`}>
+    <span className={`headline ${s.readiness !== "blocked" && s.correctedFile !== "not-needed" ? "with-fund" : s.readiness}`}>
       {s.readiness === "blocked"
         ? `Blocked by ${plural(s.counts.openS1, "finding")}`
-        : s.readiness === "conditional"
-          ? `Ready with conditions: ${s.counts.openS2} open`
-          : "Ready to digitize"}
+        : s.correctedFile === "waiting"
+          ? "Waiting for the corrected file"
+          : s.correctedFile === "received"
+            ? "Corrected file received"
+            : s.readiness === "conditional"
+              ? `Ready with conditions: ${s.counts.openS2} open`
+              : "Ready to digitize"}
     </span>
   );
 }

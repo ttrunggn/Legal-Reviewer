@@ -22,7 +22,7 @@ Goal: see the fund's round 1 answers come back as suggestions in round 2, and ru
 10. Click a finding in the list to open it. In the list, each one carries a short mark: **Said resolved, still here** (red) or **Answered before** (blue). In the finding itself you will see:
     - **Management fee 1.75% vs 2.0%** with a **red** box: in round 1 the fund said this was fixed, but the revised document still says 2.0%. This is where the reviewer needs to go back to the fund.
     - **Key Person**, **Exhibit D** and **as soon as practicable** with a **blue** box: the fund said earlier that no change is needed. Click **Use this answer to dismiss…** and the app copies the earlier answer into the reason box. It only counts once you click **Dismiss with this reason** yourself. The app never decides for you.
-    - **General Partner in lower case** in Section 4.4 (a newly introduced error): a red box too, because the fund corrected this same kind of error last time.
+    - **General Partner in lower case** in Section 4.4 (a newly introduced error): a **blue** box and the mark **Similar to one answered before**, because the fund resolved this kind of error in another clause last time. It never said this one was fixed.
     - The errors the fund really fixed (spelling, Investment Period, Section 7.6, the text aimed at automated tools, the question for ineligible investors, the AML list for trusts) **no longer appear**.
 
 ## The evaluation set built from the fund's answers

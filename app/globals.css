@@ -388,6 +388,9 @@ textarea {
 .headline.conditional {
   color: var(--s2);
 }
+.headline.with-fund {
+  color: var(--fund);
+}
 .headline.ready {
   color: var(--ok);
 }

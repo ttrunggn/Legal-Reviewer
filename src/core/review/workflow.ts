@@ -18,6 +18,7 @@ import type {
 } from "../types";
 import { fundNameOf } from "../parse/fund";
 import { readableName } from "./present";
+import { correctedFile } from "./versions";
 
 export const RESOLVED: IssueStatus[] = ["fund-resolved", "fund-not-applicable", "dismissed"];
 
@@ -85,7 +86,8 @@ export function readiness(review: Review): Readiness {
   return "ready";
 }
 
-export function summarize(review: Review): ReviewSummary {
+// `all` holds the saved reviews, to see whether the fund has sent a newer version of this document.
+export function summarize(review: Review, all: Review[] = []): ReviewSummary {
   const issues = review.result.issues;
   const open = (s: string) => issues.filter((i) => i.severity === s && !isResolved(review, i.id)).length;
   const lists = review.checklists;
@@ -102,6 +104,7 @@ export function summarize(review: Review): ReviewSummary {
     title: fundNameOf(review.result.doc) ?? readableName(review.fileName),
     docType: review.result.doc.docType,
     readiness: readiness(review),
+    correctedFile: correctedFile(review, all),
     counts: {
       S1: issues.filter((i) => i.severity === "S1").length,
       S2: issues.filter((i) => i.severity === "S2").length,

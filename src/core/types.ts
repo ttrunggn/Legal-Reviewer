@@ -254,6 +254,9 @@ export interface Review {
 }
 
 export type Readiness = "blocked" | "conditional" | "ready";
+// Whether this file still needs the fund's corrections: a fund that answers "resolved" has not
+// changed the file already reviewed. "received" means a newer version has been reviewed since.
+export type CorrectedFile = "not-needed" | "waiting" | "received";
 
 export interface ReviewSummary {
   id: string;
@@ -263,6 +266,7 @@ export interface ReviewSummary {
   title: string; // the fund's name as the document states it, otherwise a readable file name
   docType: string;
   readiness: Readiness;
+  correctedFile: CorrectedFile;
   counts: {
     S1: number;
     S2: number;

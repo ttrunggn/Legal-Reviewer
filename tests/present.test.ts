@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { excerpt, leadText, nextStep, readableName } from "@core/review/present";
 import { applyAction, fundAction, summarize } from "@core/review/workflow";
 import { newReview } from "@core/review/migrate";
+import type { Review } from "@core/types";
 import { analyzeSample } from "./helpers";
 
 const fresh = async () => newReview(await analyzeSample("lanternfield-subscription-agreement.docx"), "lanternfield.docx", "Tester", "test");
@@ -32,6 +33,7 @@ describe("summary and next step", () => {
       r = applyAction(r, "Tester", { type: "record-response", checklistId: id, issueId, outcome: "resolved", note: "Fixed." }).review;
     s = summarize(r);
     expect(s.readiness).toBe("ready");
+    expect(s.correctedFile).toBe("waiting"); // every answer is in, but this file was not corrected
     expect(s.checklist).toMatchObject({ status: "answered", answered: rest.length, total: rest.length });
     expect(nextStep(s)).toEqual({ label: "Open the record", tab: "findings" });
   });
@@ -45,6 +47,44 @@ describe("summary and next step", () => {
     r = applyAction(r, "Tester", { type: "mark-sent", checklistId: id }).review;
     r = applyAction(r, "Tester", { type: "add-to-checklist", issueIds: [b] }).review;
     expect(summarize(r).checklist).toMatchObject({ number: 2, status: "draft" });
+  });
+});
+
+describe("the corrected file", () => {
+  const V1 = "kestrel-bay-subscription-booklet.docx";
+  const V2 = "kestrel-bay-subscription-booklet-v2.docx";
+  const review = async (name: string, createdAt: string) => ({
+    ...newReview(await analyzeSample(name), name, "Tester", "test"),
+    createdAt,
+  });
+  const answered = async (outcome: "resolved" | "not-applicable") => {
+    let r: Review = await review(V1, "2026-12-20T00:00:00.000Z");
+    const ids = r.result.issues.map((i) => i.id);
+    r = applyAction(r, "Tester", { type: "add-to-checklist", issueIds: ids }).review;
+    const checklistId = r.checklists[0].id;
+    r = applyAction(r, "Tester", { type: "approve-checklist", checklistId }).review;
+    r = applyAction(r, "Tester", { type: "mark-sent", checklistId }).review;
+    for (const issueId of ids)
+      r = applyAction(r, "Tester", { type: "record-response", checklistId, issueId, outcome, note: "Answer." }).review;
+    return r;
+  };
+
+  it("is waited for until a newer version is reviewed", async () => {
+    const r = await answered("resolved");
+    expect(summarize(r, [r]).correctedFile).toBe("waiting");
+    const later = "2026-12-21T00:00:00.000Z";
+    expect(summarize(r, [r, await review(V2, later)]).correctedFile).toBe("received");
+    // The same file reviewed again, as Word or as PDF, is not a corrected one, and neither is an older review.
+    expect(summarize(r, [r, await review(V1, later)]).correctedFile).toBe("waiting");
+    expect(summarize(r, [r, await review(V1.replace("docx", "pdf"), later)]).correctedFile).toBe("waiting");
+    expect(summarize(r, [r, await review(V2, "2026-12-19T00:00:00.000Z")]).correctedFile).toBe("waiting");
+    const other = await review("lanternfield-subscription-agreement.docx", later);
+    expect(summarize(r, [r, other]).correctedFile).toBe("waiting");
+  });
+
+  it("is not needed when the fund changes nothing", async () => {
+    const r = await answered("not-applicable");
+    expect(summarize(r, [r])).toMatchObject({ readiness: "ready", correctedFile: "not-needed" });
   });
 });
 

@@ -101,7 +101,7 @@ export default function Governance() {
             </li>
             <li>
               <b>Treat a document as ready to digitize</b>
-              <span>Follows from the decisions above: no unresolved S1</span>
+              <span>Follows from the decisions above: no unresolved S1, and no correction the fund still has to make in the file</span>
               <span className="muted">Visible on the Overview</span>
             </li>
           </ul>

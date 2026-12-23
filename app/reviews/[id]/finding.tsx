@@ -18,7 +18,14 @@ const RESOLUTION_TEXT = {
 } as const;
 
 // The fund said it was resolved, and it is still in a later version of the same document.
-const isRepeat = (p: PrecedentMatch) => p.sameDocument && p.answer.outcome === "resolved";
+const isRepeat = (p: PrecedentMatch) => p.sameDocument && !p.newPlace && p.answer.outcome === "resolved";
+// What the fund answered, in words. The same kind of error in a clause the fund was not asked about
+// is only similar: the fund never said that one was resolved.
+function answerText(p: PrecedentMatch) {
+  if (isRepeat(p)) return "the fund said this was resolved, but it is still in this version.";
+  if (p.answer.outcome === "resolved") return p.newPlace ? "the fund resolved a similar error in another clause." : "the fund resolved it.";
+  return p.newPlace ? "the fund said no change is needed on a similar item in another clause." : "the fund said no change is needed.";
+}
 
 export function FindingDetail({
   issue: i,
@@ -64,11 +71,7 @@ export function FindingDetail({
     <div key={n} className={`precedent ${isRepeat(p) ? "recurring" : ""}`}>
       <b>
         {p.sameDocument ? `Earlier version of this document (${p.checklist})` : `Similar finding in ${p.fileName} (${p.checklist})`}:{" "}
-        {isRepeat(p)
-          ? "the fund said this was resolved, but it is still in this version."
-          : p.answer.outcome === "resolved"
-            ? "the fund resolved it."
-            : "the fund said no change is needed."}
+        {answerText(p)}
       </b>
       <blockquote>&ldquo;{p.answer.note}&rdquo;</blockquote>
       <p className="small muted">

@@ -109,6 +109,9 @@ export default function NewReview() {
             aria-label="Document to review"
             onChange={(e) => setFile(e.target.files?.[0] ?? null)}
           />
+          <p>
+            <b>Anyone with the link to this app can read what you upload here.</b>
+          </p>
           <p className="small muted">PDF with a text layer, or Word .docx. Scanned PDFs (images) are not read in this version.</p>
           <button className="primary" disabled={!file || !!busy} onClick={() => start({})}>
             Run review

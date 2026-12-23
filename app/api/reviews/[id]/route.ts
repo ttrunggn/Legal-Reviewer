@@ -11,8 +11,9 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
     const store = getStore();
     const review = await store.get(id);
     if (!review) return NextResponse.json({ error: "Review not found." }, { status: 404 });
-    const precedents = precedentsFor(review, await store.list());
-    return NextResponse.json({ review, readiness: readiness(review), summary: summarize(review), precedents });
+    const all = await store.list();
+    const precedents = precedentsFor(review, all);
+    return NextResponse.json({ review, readiness: readiness(review), summary: summarize(review, all), precedents });
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }

@@ -386,7 +386,8 @@ function Row({
   onOpen: () => void;
 }) {
   const st = statusOf(review, i.id);
-  const again = precedents.some((p) => p.sameDocument && p.answer.outcome === "resolved");
+  const again = precedents.some((p) => p.sameDocument && !p.newPlace && p.answer.outcome === "resolved");
+  const similar = precedents.every((p) => p.newPlace);
   const ref = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
     if (on) ref.current?.scrollIntoView({ block: "nearest" });
@@ -406,7 +407,10 @@ function Row({
           {st !== "open" && <b> · {STATUS_TEXT[st]}</b>}
           {i.needsReview && <b className="warn-text"> · {needsHumanReview(review, i) ? "Needs human review" : "Checked by a person"}</b>}
           {st === "open" && precedents.length > 0 && (
-            <b className={again ? "sev-text-S1" : "fund-text"}> · {again ? "Said resolved, still here" : "Answered before"}</b>
+            <b className={again ? "sev-text-S1" : "fund-text"}>
+              {" "}
+              · {again ? "Said resolved, still here" : similar ? "Similar to one answered before" : "Answered before"}
+            </b>
           )}
         </span>
       </button>

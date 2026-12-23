@@ -47,14 +47,17 @@ measured against an answer key).
    answer for each item (resolved, or no change needed). A second round starts a new checklist.
 6. **Know what is ready.** An item counts as done only when the fund has answered it (or a reviewer
    dismissed it). Each document is Blocked (an S1 is unresolved), Ready with conditions (an S2 is
-   unresolved) or Ready to digitize, with a bar that fills as the blocking findings are cleared. The
+   unresolved) or Ready to digitize, with a bar that fills as the blocking findings are cleared. When
+   the fund has answered that something is resolved, the file already reviewed still holds the error, so
+   it says "Waiting for the corrected file" until a newer version is reviewed. The
    Overview groups the documents by who has to act (you, or the fund) and gives each one its next step.
    Every decision is in the audit trail.
 
 7. **Learn from the fund's answers (closed loop).** Every answer a fund gives is kept as a precedent.
    When a later document of the same fund (its revised booklet, for example) raises the same issue, the
    finding shows the earlier answer: "the fund said no change is needed" (the reviewer can reuse it as
-   the dismissal reason) or "the fund said this was resolved, but it is still here". The app reads the
+   the dismissal reason) or "the fund said this was resolved, but it is still here". The same kind of
+   error in a clause the fund was not asked about is only called similar. The app reads the
    fund's name from the document, and one fund's answers are never shown on another fund's document.
    Precedents are suggestions; they never change a status. The answers also form a golden set built from
    real decisions, and the **Learning from funds** page re-runs the current checks against it, so a

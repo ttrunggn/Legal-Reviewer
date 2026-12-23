@@ -326,12 +326,38 @@ async function main() {
   const learning = await (await fetch("/api/learning")).json();
   const demoAnswers = (learning.precedents as { reviewId: string }[]).filter((p) => p.reviewId === demo.id).length;
   check(demoAnswers === 18, `the demo's 18 fund answers are counted once (${demoAnswers})`);
+  // Where the demo's round 1 stands on the Overview: the card's group, and the card itself.
+  const round1Card = async () => {
+    const r = createRoot(document.getElementById("root")!);
+    await act(async () => {
+      r.render(React.createElement(Overview));
+    });
+    const link = () => document.querySelector(`.doc-card a[href^="/reviews/${demo.id}"]`);
+    await waitFor(() => !!link(), "Overview with round 1");
+    const seen = {
+      group: link()?.closest("section")?.querySelector("h2")?.textContent,
+      card: link()?.closest(".doc-card")?.textContent ?? "",
+    };
+    await act(async () => r.unmount());
+    return seen;
+  };
+  let round1 = await round1Card();
+  check(
+    round1.group === "Waiting on the fund" && round1.card.includes("Waiting for the corrected file"),
+    "an answered file that still holds its errors waits for the corrected file",
+  );
+  check(!round1.card.includes("Ready to digitize"), "it is not called ready to digitize");
   const f2 = new FormData();
   f2.set("actor", "UI Test");
   f2.set("sample", "kestrel-bay-subscription-booklet-v2");
   f2.set("format", "docx");
   f2.set("ai", "false");
   const r2 = await (await fetch("/api/reviews", { method: "POST", body: f2 })).json();
+  round1 = await round1Card();
+  check(
+    round1.group === "Earlier versions" && round1.card.includes("Corrected file received"),
+    "once the revised booklet is reviewed, round 1 moves to the earlier versions",
+  );
   const root2 = createRoot(document.getElementById("root")!);
   await act(async () => {
     root2.render(React.createElement(ReviewPage, { params: Promise.resolve({ id: r2.id }) }));
@@ -343,6 +369,15 @@ async function main() {
   check(
     document.querySelectorAll(".precedent.recurring").length >= 1,
     "a problem the fund said was resolved but is still there is highlighted",
+  );
+  const mark = (start: string) =>
+    Array.from(document.querySelectorAll(".finding-row button"))
+      .find((b) => b.textContent?.startsWith(start))
+      ?.querySelector(".m")?.textContent ?? "";
+  check(mark("Management fee rate differs").includes("Said resolved, still here"), "the fee error is marked as said resolved, still here");
+  check(
+    mark('Defined term "General Partner"').includes("Similar to one answered before"),
+    "the error in a new clause is only called similar to one answered before",
   );
   await click(buttons(/like items this fund has answered before/)[0], "line about earlier answers");
   check(rows() === 5, "the line about earlier answers filters the list to those findings");
@@ -443,6 +478,7 @@ async function main() {
     buttons("Review Word copy").length === 3 && buttons("Review PDF copy").length === 3,
     "New review offers the 3 samples in both formats",
   );
+  check(text().includes("Anyone with the link to this app can read what you upload here."), "New review says who can read an upload");
   if (cfg.aiSimulated) check(text().includes("findings file, not a live model"), "New review says the AI findings come from a file");
   await click(buttons(/^Load demo round 1/)[0], "Load demo round 1");
   check(text().includes("Enter your name") && opened.length === 0, "nothing starts without a reviewer name");

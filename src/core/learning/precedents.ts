@@ -12,6 +12,7 @@
 import type { FundResponse, Issue, Review } from "../types";
 import { runRuleChecks } from "../checks/engine";
 import { fundKeyOf } from "../parse/fund";
+import { familyOf } from "../review/versions";
 import { needsHumanReview } from "../review/workflow";
 
 export interface Precedent {
@@ -30,6 +31,7 @@ export interface Precedent {
 
 export interface PrecedentMatch extends Precedent {
   sameDocument: boolean; // an earlier version of the same document
+  newPlace: boolean; // the same kind of error, in a clause the earlier answer was not about
   similarity: number; // 0..1
 }
 
@@ -73,14 +75,6 @@ function jaccard(a: Set<string>, b: Set<string>) {
   for (const x of a) if (b.has(x)) inter++;
   return inter / Math.max(1, a.size + b.size - inter);
 }
-// "kestrel-bay-subscription-booklet-v2.docx" and "...booklet.pdf" are the same document.
-export const familyOf = (fileName: string) =>
-  fileName
-    .toLowerCase()
-    .replace(/\.(docx|pdf|txt|md)$/, "")
-    .replace(/[\s_-]*(v\d+|rev(ision)?\s*\d*|revised|final|draft|clean|redline)$/g, "")
-    .replace(/[\s_]+/g, "-");
-
 const clauseOf = (issue: Issue, review: Review) =>
   review.result.doc.paragraphs.find((p) => p.idx === issue.evidence[0]?.paraIdx)?.text ?? "";
 
@@ -123,6 +117,9 @@ const subjectOf = (title: string) =>
 // the flagged words may change between versions, and the clause alone identifies the issue.
 const SAME_CLAUSE_AND_WORDS = new Set(["R-VAGUE", "R-REPEAT"]);
 const SAME_CLAUSE = new Set(["R-PLACEHOLDER", "R-AMOUNT", "R-INJECT"]);
+// These find each place an error occurs, so the same words in another clause are a new error, not
+// one the fund has already dealt with.
+const PER_PLACE = new Set(["R-TERM-CASE", "R-SPELL", "R-XREF"]);
 const CLAUSE_SIMILARITY = 0.5;
 
 function sameIssue(issue: Issue, clause: string, p: Precedent): boolean {
@@ -133,6 +130,12 @@ function sameIssue(issue: Issue, clause: string, p: Precedent): boolean {
   if (issue.ruleId === "AI") return inSameClause && similarityOf(issue, p) >= CLAUSE_SIMILARITY;
   if (subjectOf(issue.title) !== subjectOf(p.title)) return false;
   return SAME_CLAUSE_AND_WORDS.has(issue.ruleId) ? inSameClause : true;
+}
+
+function inNewPlace(issue: Issue, review: Review, p: Precedent): boolean {
+  if (!PER_PLACE.has(issue.ruleId)) return false;
+  const texts = issue.evidence.map((e) => review.result.doc.paragraphs.find((x) => x.idx === e.paraIdx)?.text ?? "");
+  return !texts.some((t) => jaccard(tokens(t), tokens(p.clause)) >= CLAUSE_SIMILARITY);
 }
 
 const similarityOf = (issue: Issue, p: Precedent) =>
@@ -147,7 +150,12 @@ export function matchPrecedents(issue: Issue, review: Review, precedents: Preced
   const fam = familyOf(review.fileName);
   return precedents
     .filter((p) => p.reviewId !== review.id && p.fund === fund && sameIssue(issue, clause, p))
-    .map((p) => ({ ...p, sameDocument: familyOf(p.fileName) === fam, similarity: similarityOf(issue, p) }))
+    .map((p) => ({
+      ...p,
+      sameDocument: familyOf(p.fileName) === fam,
+      newPlace: inNewPlace(issue, review, p),
+      similarity: similarityOf(issue, p),
+    }))
     .sort(
       (a, b) => Number(b.sameDocument) - Number(a.sameDocument) || b.similarity - a.similarity || b.answer.at.localeCompare(a.answer.at),
     )
