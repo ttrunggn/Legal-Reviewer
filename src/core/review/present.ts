@@ -2,7 +2,7 @@
 // without saying the same thing twice. No decisions are made here (see workflow.ts).
 import type { Issue, ReviewSummary } from "../types";
 
-export type ReviewTab = "sections" | "package" | "findings" | "checklist" | "paths" | "audit";
+export type ReviewTab = "sections" | "package" | "checklist" | "paths" | "audit";
 type Where = Pick<ReviewSummary, "counts" | "checklist" | "sections" | "packageSigned" | "correctedFile" | "aiUnread">;
 
 // Where a contract is on its way to the form:
@@ -49,31 +49,4 @@ export function readableName(fileName: string): string {
 export function leadText(i: Pick<Issue, "description">, ask: string): string {
   const kept = i.description.split(/(?<=\.)\s+(?=[A-Z"“])/).filter((s) => !ask.startsWith(s.replace(/\.$/, "")));
   return kept.join(" ");
-}
-
-const BEFORE = 110; // characters kept before and after a short quote inside a very long sentence
-const AFTER = 140;
-
-// A short quote ("Annex C", "9.4") means little on its own: this returns the sentence around it, cut
-// in three so the quote can be marked. Long sentences are shortened at a word, with an ellipsis.
-export function excerpt(text: string, quote: string): { before: string; quote: string; after: string } {
-  const at = text.indexOf(quote);
-  if (at < 0) return { before: "", quote, after: "" };
-  const end = at + quote.length;
-  let from = 0;
-  let to = text.length;
-  for (const m of text.matchAll(/[.;:]\s+(?=[A-Z("“[])/g)) {
-    // "U.S. dollars" and "No. 4" do not end a sentence.
-    if (/(?:\b[A-Z]|\bNo|\bInc)\.$/.test(text.slice(Math.max(0, m.index - 3), m.index + 1))) continue;
-    if (m.index + 1 <= at) from = m.index + m[0].length;
-    else if (m.index + 1 >= end) {
-      to = m.index + 1;
-      break;
-    }
-  }
-  let before = text.slice(from, at);
-  let after = text.slice(end, to);
-  if (before.length > BEFORE) before = `… ${before.slice(before.indexOf(" ", before.length - BEFORE) + 1)}`;
-  if (after.length > AFTER) after = `${after.slice(0, after.lastIndexOf(" ", AFTER))} …`;
-  return { before, quote, after };
 }

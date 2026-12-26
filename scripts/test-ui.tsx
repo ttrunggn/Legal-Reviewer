@@ -132,6 +132,16 @@ async function main() {
   const sectionButton = (start: string) =>
     Array.from(document.querySelectorAll(".section-row")).find((b) => b.textContent?.startsWith(start));
   const sectionRow = (start: string) => sectionButton(start)?.textContent ?? "";
+  // The notes beside the contract, by their words, and the buttons of the one that is open.
+  const notes = (re: RegExp) => Array.from(document.querySelectorAll(".side-note")).filter((x) => re.test(x.textContent ?? ""));
+  const openNote = (re: RegExp, what: string) => click(notes(re)[0]?.querySelector(".note-head") ?? undefined, what);
+  const noteText = () => document.querySelector(".side-note.on")?.textContent ?? "";
+  const inNote = (label: string | RegExp) =>
+    Array.from(document.querySelectorAll(".side-note.on button")).find((x) =>
+      typeof label === "string" ? x.textContent === label : label.test(x.textContent ?? ""),
+    );
+  const noteBox = () => document.querySelector(".side-note.on textarea") as HTMLTextAreaElement;
+  const problems = () => Number(/marked (\d+) possible problem/.exec(text())?.[1] ?? 0);
 
   // Reading and signing a small package with nothing wrong in it, until the gate opens, and closing it again.
   async function readAndSign() {
@@ -219,12 +229,15 @@ async function main() {
     };
     let r = await show(React.createElement(Page, { params: Promise.resolve({ id: v1.id }) }));
     check(
-      await waitFor(() => text().includes("The rules found 24 possible problems"), "main view"),
+      await waitFor(() => text().includes("Read the contract. The rules marked 24 possible problems in it"), "main view"),
       "a contract opens on what the Legal team has to do",
     );
     check(document.querySelectorAll(".tabs").length === 0, "without tabs");
-    // View 1: the full contract with a note beside every problem.
-    const notes = (re: RegExp) => Array.from(document.querySelectorAll(".side-note")).filter((x) => re.test(x.textContent ?? ""));
+    check(
+      buttons(/^Only the problems/).length === 0 && text().includes("read the whole contract, not only what is marked"),
+      "and on reading it",
+    );
+    // The full contract with a note beside every problem.
     const marked = () => document.querySelector("mark.here, .gap.here")?.textContent ?? "";
     check(document.querySelectorAll(".paper > .para").length > 90, "it opens on the full contract");
     check(
@@ -246,32 +259,31 @@ async function main() {
       "Decide beside the text",
     );
     check(notes(/^\d+Minimum commitment differs.*Will be asked/).length === 2, "the decision shows at both places");
-    // View 2: only the problems. The same list, so the decision is there already.
-    await click(buttons(/^Only the problems/)[0], "Only the problems");
-    check(
-      /Minimum commitment differs.*Will be asked/.test(document.querySelector(".q-line.done")?.textContent ?? ""),
-      "and in the list of problems",
-    );
-    await click(
-      Array.from(document.querySelectorAll(".q-line.done button")).find((b) => b.textContent === "Undo"),
-      "Undo in the list",
-    );
-    await click(buttons("Annex A / Part E: see it in the contract")[0], "See a quote in the contract");
-    check(marked().startsWith("Cayman Islands"), "a quote in the list opens the same words in the full contract");
-    await click(buttons("See it in the list")[0], "Back to the list");
-    const go = () => document.querySelector(".legal-go button") as HTMLButtonElement;
+    await click(inNote("Undo"), "Undo in the note");
+    check(notes(/^\d+Minimum commitment differs.*Will be asked/).length === 0, "and can be taken back there");
+    const go = () => document.querySelector(".legal-go button.big") as HTMLButtonElement;
     check(go().disabled && text().includes("9 problems to decide"), "nothing can go to the fund while something is undecided");
-    for (let i = 0; i < 9; i++)
-      await click(
-        Array.from(document.querySelectorAll(".legal section > .q-line button")).find((b) => b.textContent === "Ask the fund"),
-        `ask about blocking problem ${i + 1}`,
-      );
-    await click(buttons(/^Set all 6 aside$/)[0], "Set the defined terms aside");
-    while (buttons(/^Set (all \d+|it) aside$/).length > 0) await click(buttons(/^Set (all \d+|it) aside$/)[0], "Set the next kind aside");
+    // Everything is decided from the notes, one undecided problem after the other. A small thing brings the others
+    // of its kind along.
+    let [asked, kinds] = [0, 0];
+    for (let n = 0; n < 30 && buttons("Go to the next one").length > 0; n++) {
+      await click(buttons("Go to the next one")[0], "Go to the next one");
+      const together = inNote(/^Set all \d+ aside$/);
+      if (together || inNote("Set it aside")) {
+        kinds++;
+        await click(together ?? inNote("Set it aside"), `Decide small things: ${together?.textContent ?? "one alone"}`);
+      } else {
+        asked++;
+        await click(inNote("Ask the fund"), `Ask about problem ${asked}`);
+      }
+    }
+    check(asked === 9 && kinds === 3, `9 problems and 3 kinds of small things, each decided once (${asked}, ${kinds})`);
     check(!go().disabled && /Approve 13 questions/.test(go().textContent ?? ""), `everything is decided: ${go().textContent}`);
     await click(go(), "Approve the questions");
     const link = (document.querySelector('input[aria-label="Link for the fund"]') as HTMLInputElement)?.value ?? "";
     check(/\/fund\/[0-9a-f]{64}$/.test(link), "the Legal team gets one link for the fund");
+    await openNote(/Set aside$/, "A small thing set aside");
+    check(!!inNote("Open it again"), "what was closed can still be opened again while the fund answers");
     await act(async () => r.unmount());
 
     r = await show(React.createElement(FundPage, { params: Promise.resolve({ token: link.split("/fund/")[1] }) }));
@@ -297,12 +309,13 @@ async function main() {
       "the app says it checked the file against the answers",
     );
     check(text().includes("12 settled. 1 back to the Legal team."), "what matches closes by itself, and one question comes back");
-    await click(buttons(/^Only the problems/)[0], "Only the problems, again");
+    check(text().includes("1 problem not settled by the fund's answer"), "and it is counted by itself");
+    await click(buttons("Go to the next one")[0], "Go to what came back");
     check(
-      document.querySelectorAll(".legal section > .q-line").length === 1 && text().includes("The fund said: Annex C is attached"),
-      "with what the fund said about it",
+      notes(/Not settled by the fund's answer/).length > 0 && text().includes("The fund said: Annex C is attached"),
+      "its note says so, with what the fund said about it",
     );
-    await click(buttons("Ask again")[0], "Ask again");
+    await click(inNote("Ask again"), "Ask again");
     await click(go(), "Approve the question");
     check(text().includes("Send this link to the fund"), "and it can go to the fund again");
     await act(async () => r.unmount());
@@ -329,116 +342,85 @@ async function main() {
   check(created.id, "review created from sample");
 
   const { default: ReviewPage } = await import("../app/reviews/[id]/page");
-  dom.window.location.hash = "#findings"; // the list of findings first; reading and signing comes further down
+  dom.window.location.hash = "#findings"; // the address of a page that is gone: a list of only the problems
   const root = createRoot(document.getElementById("root")!);
   await act(async () => {
     root.render(React.createElement(ReviewPage, { params: Promise.resolve({ id: created.id }) }));
   });
-  const rows = () => document.querySelectorAll(".finding-row").length;
-  const title = () => document.querySelector(".finding h2")?.textContent ?? "";
   check(await waitFor(() => text().includes("lanternfield-subscription-agreement.docx"), "review page"), "review page shows the file name");
   check(
     document.querySelector("h1")?.textContent === "Lanternfield Growth Partners II",
     "the page is titled with the fund's name, read from the document",
   );
-  check(text().includes("9 problems to settle first"), "review starts blocked, and says by how many findings");
-  const openBefore = rows();
-  check(openBefore > 10, `findings list renders (${openBefore} open)`);
+  check(document.querySelectorAll(".paper > .para").length > 90, "an old address opens the full contract");
   check(
-    document.querySelectorAll(".doc p").length > 30 && document.querySelectorAll(".doc mark").length > 5,
-    "the document is beside the findings, with quoted passages marked",
+    Array.from(document.querySelectorAll(".more-views button"))
+      .map((x) => x.textContent)
+      .join() === "Read and sign,Questions for the fund,Investor paths,History",
+    "and there is no list of only the problems behind it",
   );
-  const marked = () => Array.from(document.querySelectorAll(".doc mark.on")).map((m) => m.textContent ?? "");
+  const more = (name: string) =>
+    click(
+      Array.from(document.querySelectorAll(".more-views button, .tabs button")).find((x) => x.textContent === name),
+      name,
+    );
+  const back = () => click(buttons("‹ Back")[0], "Back to the contract");
+
+  // One question, taken back in its note and asked again.
+  await openNote(/^\d+Minimum commitment differs/, "The note of the minimum commitment");
   check(
-    title().startsWith("Minimum commitment differs") && marked().length === 2,
-    "the first finding is open and both its clauses are marked",
+    /Marked by the rules: (plain from the text|depends on what the parties meant|early warning)\./.test(noteText()),
+    "a note says who marked it and how sure that is",
   );
-
-  // Moving through the list: the next button, the J key, a click on a row, a click on a mark.
-  await click(document.querySelector('[aria-label="Next problem"]') ?? undefined, "Next finding");
-  const second = title();
-  check(second !== "" && !second.startsWith("Minimum commitment"), `the next finding opens (${second})`);
-  await act(async () => {
-    dom.window.dispatchEvent(new dom.window.KeyboardEvent("keydown", { key: "k" }));
-  });
-  check(title().startsWith("Minimum commitment"), "the K key goes back one finding");
-  await click(document.querySelectorAll(".finding-row button")[4], "fifth finding in the list");
-  const fifth = document.querySelectorAll(".finding-row .t")[4]?.textContent;
-  check(title() === fifth, "a click in the list opens that finding");
-  await click(
-    Array.from(document.querySelectorAll(".doc mark")).find((m) => m.textContent === "within a reasonable time"),
-    "marked words in the document",
-  );
-  check(title().includes("within a reasonable time"), "a click on marked words opens their finding");
-  await click(buttons(/^Defined terms/)[0], "Defined terms");
-  check(document.querySelectorAll(".facts li").length === 23, "the defined terms found in the document are listed");
-  await click(buttons("Key facts")[0], "Key facts");
-  check(text().includes("Minimum commitment: $1,000,000"), "the key facts found in the document are listed");
-  await click(buttons("Document")[0], "Document");
-
-  // Filters.
-  const choose = async (label: string, value: string) => {
-    const el = document.querySelector(`select[aria-label="${label}"]`) as HTMLSelectElement | null;
-    check(!!el, `found filter "${label}"`);
-    await act(async () => {
-      if (!el) return;
-      el.value = value;
-      el.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
-    });
-  };
-  await click(buttons("Filter")[0], "Filter");
-  await choose("Severity", "S1");
-  check(rows() === 9, "the severity filter leaves the 9 blocking findings");
-  await choose("Severity", "all");
-  await choose("Basis", "C");
-  check(rows() > 0 && rows() < openBefore, "the basis filter works");
-  await choose("Basis", "all");
-  await choose("Source", "ai");
-  check(text().includes("Nothing matches these filters"), "the source filter works (the AI layer did not run here)");
-  await choose("Source", "all");
-  await click(buttons("Hide filters")[0], "Hide filters");
-  await click(document.querySelectorAll(".finding-row button")[0], "first finding");
-
-  // Put one finding on the checklist, take it back with Undo, and add it again.
-  await click(buttons("Ask the fund")[0], "Ask the fund");
-  check(rows() === openBefore - 1, "the finding leaves the open list");
-  check(title() === second, "the next finding opens by itself after a decision");
-  await click(buttons("Undo")[0], "Undo");
-  check(rows() === openBefore && title().startsWith("Minimum commitment"), "Undo puts the finding back and opens it");
-  await click(buttons("Ask the fund")[0], "Add to checklist again");
-  await click(buttons(/^Questions for the fund/)[0], "Checklist tab");
+  await click(inNote("Ask the fund"), "Ask the fund");
+  check(noteText().includes("Will be asked.") && noteText().includes("UI Test,"), "a decision shows who took it");
+  await click(inNote("Undo"), "Undo");
+  await click(inNote("Ask the fund"), "Ask the fund again");
+  await more("Questions for the fund");
   check(
     text().includes("Questions for the fund, C-1") && text().includes("The Legal team has not approved it yet"),
-    "the finding starts draft checklist C-1",
+    "the question starts draft list C-1",
   );
   check(dom.window.location.hash === "#checklist", "the open tab is kept in the address");
   check(
     buttons(/Preview email/).length === 0 && !text().includes("Download email draft") && !text().includes("Printable list"),
     "a draft cannot be exported before approval",
   );
-  await click(buttons(/^Details and filters/)[0], "Findings tab");
-  check(rows() === openBefore - 1, "the finding is not back in the open list");
+  await back();
+  check(dom.window.location.hash === "" && text().includes("8 problems to decide"), "Back goes to the contract, with one less to decide");
 
-  // Dismiss needs a reason; an empty reason is refused and the refusal is shown.
-  await click(buttons("Not a problem…")[0], "Not a problem…");
-  await click(buttons("Close it with this reason")[0], "Dismiss (empty reason)");
-  check(text().includes("Say why this is not a problem"), "empty dismissal reason is refused with a message");
-  await type(document.querySelector("textarea") as HTMLTextAreaElement, "Wording is intended.");
-  await click(buttons("Close it with this reason")[0], "Dismiss with reason");
-  check(rows() === openBefore - 2, "dismissed finding leaves the open list");
-  check(!text().includes("Say why this is not a problem"), "the refusal message is gone");
-  await click(buttons(/^Decided/)[0], "Decided");
-  check(rows() === 2 && text().includes("Will be asked"), "decided findings are listed with where they stand");
-  await click(document.querySelectorAll(".finding-row button")[1], "the dismissed finding");
-  check(text().includes("Wording is intended."), "a dismissed finding shows who dismissed it and why");
-  check(buttons("Reopen").length === 1, "a dismissed finding can be reopened");
-  await click(buttons(/^To decide/)[0], "To decide");
+  // Closing a problem needs a reason; it stays in the note, with the way back.
+  await click(document.querySelector(".side-note.w-must .note-head") ?? undefined, "A problem that must be settled");
+  await click(inNote("Not a problem…"), "Not a problem…");
+  check((inNote("Close it") as HTMLButtonElement).disabled, "a problem cannot be closed without a reason");
+  await type(noteBox(), "Wording is intended.");
+  await click(inNote("Close it"), "Close it");
+  check(/Not a problem\. Wording is intended\. UI Test, /.test(noteText()), "a closed problem shows who closed it and why");
+  await click(inNote("Undo"), "Undo");
+  check(!!inNote("Not a problem…"), "and can be opened again");
+  await click(inNote("Not a problem…"), "Not a problem…");
+  await type(noteBox(), "Wording is intended.");
+  await click(inNote("Close it"), "Close it again");
 
-  // Everything else goes on the same draft checklist.
-  await click(buttons("Select all shown")[0], "Select all shown");
-  const addBtn = buttons(/Ask the fund about the selected \(\d+\)/)[0];
-  check(addBtn?.textContent?.includes(`(${openBefore - 2})`), `all open findings selected: ${addBtn?.textContent}`);
-  await click(addBtn, "Add selected to checklist");
+  // What does not stop the form can go ahead with a condition, from its note.
+  const worth = document.querySelector(".side-note.w-worth .note-head");
+  await click(worth ?? undefined, "A problem worth asking about");
+  await click(inNote("Go ahead with a condition…"), "Go ahead with a condition…");
+  await type(noteBox(), "The form asks for it as free text.");
+  await click(inNote("Go ahead with this condition"), "Go ahead with this condition");
+  check(
+    noteText().includes("Goes ahead with a condition. The form asks for it as free text."),
+    "the condition is written down in the note",
+  );
+  await click(inNote("Undo"), "Undo");
+  check(noteText().includes("Will be asked"), "and can be taken back");
+
+  // Everything else that has to be decided goes on the same draft list.
+  for (let n = 0; n < 30 && buttons("Go to the next one").length > 0; n++) {
+    await click(buttons("Go to the next one")[0], "Go to the next one");
+    await click(inNote(/^Ask the fund about all \d+$/) ?? inNote("Ask the fund"), `Ask the fund, ${n + 1}`);
+  }
+  await more("Questions for the fund");
   check(document.querySelectorAll(".group-title").length === 3, "checklist shows the three groups (add, clarify, correct)");
   check(text().includes("To add or complete") && text().includes("To clarify") && text().includes("To correct"), "group titles shown");
   check(!text().includes("Questions for the fund, C-2"), "added items join the existing draft instead of a new checklist");
@@ -462,9 +444,7 @@ async function main() {
   check(html.includes("Print or save as PDF") && html.includes("To clarify"), "printable checklist page is served");
   await click(buttons("Mark as sent")[0], "Mark as sent");
   check(text().includes("Waiting for the fund"), "checklist marked as sent");
-  await click(buttons(/^Details and filters/)[0], "Findings tab");
   check(text().includes("to settle first"), "still blocked while the fund has not answered");
-  await click(buttons(/^Questions for the fund/)[0], "Checklist tab");
 
   // Record the fund's answers on every item.
   let n = 0;
@@ -476,12 +456,21 @@ async function main() {
   check(text().includes("The fund has answered"), `all ${n} fund answers recorded`);
 
   // The removed item is still open, so it can go on a second checklist.
-  await click(buttons(/^Details and filters/)[0], "Findings tab");
-  check(rows() === 1, "the removed item is open again");
-  await click(buttons("Ask the fund")[0], "Add the last item");
-  check(text().includes("Every problem is decided."), "the list says when nothing is left to decide");
-  check(buttons("Approve the questions").length === 1, "and that the last question still has to be approved");
-  await click(buttons(/^Questions for the fund/)[0], "Checklist tab");
+  await back();
+  check(/Before you send: 1 (problem to decide|small thing)/.test(text()), "the question taken off is open again");
+  await openNote(/The fund corrected it$/, "A problem the fund has answered");
+  check(
+    noteText().includes("The fund corrected it. Fund sent revised wording. UI Test,") && !!inNote("Undo"),
+    "a note shows the fund's answer, who wrote it down, and the way back",
+  );
+  await click(buttons("Go to the next one")[0], "Go to the question taken off");
+  await click(inNote("Ask the fund"), "Ask the fund");
+  check(text().includes("Everything is decided."), "the page says when nothing is left to decide");
+  check(
+    /^Approve \d+ questions and get the link$/.test(document.querySelector(".legal-go button.big")?.textContent ?? ""),
+    "and what goes to the fund next",
+  );
+  await more("Questions for the fund");
   check(text().includes("Questions for the fund, C-2"), "a second round starts checklist C-2");
   await click(buttons(/^Investor paths/)[0], "Investor paths tab");
   check(
@@ -510,66 +499,59 @@ async function main() {
   check(
     text().includes("Your team's turn") &&
       Array.from(document.querySelectorAll("a")).some(
-        (a) => a.textContent === "Approve the questions" && a.getAttribute("href") === `/reviews/${created.id}`,
+        (a) => /^Check \d+ problems?$/.test(a.textContent ?? "") && a.getAttribute("href") === `/reviews/${created.id}`,
       ),
-    "Overview gives the document's next step and links to the right tab",
+    "Overview gives the document's next step and links to it",
   );
   await act(async () => rootO.unmount());
   dom.window.location.hash = "";
   await readAndSign();
 
-  // Closed loop: load the demo round 1, then review round 2 and see the fund's earlier answers.
-  const demo = await (
-    await fetch("/api/demo", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ actor: "UI Test" }),
-    })
-  ).json();
-  check(demo.id, "demo round 1 loaded");
-  const again = await (
-    await fetch("/api/demo", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ actor: "UI Test" }),
-    })
-  ).json();
-  check(again.id === demo.id && again.replaced === true, "loading the demo again replaces round 1 instead of adding a copy");
-  const demoReview = (await (await fetch(`/api/reviews/${demo.id}`)).json()).review;
+  // Closed loop: open the answered sample, then look at the corrected file and the fund's earlier answers.
+  const openAnswered = async () =>
+    (
+      await fetch("/api/demo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ actor: "" }) })
+    ).json();
+  const demo = await openAnswered();
+  check(demo.id && demo.first, "the answered sample opens without a name");
+  const corrected = (await (await fetch(`/api/reviews/${demo.id}`)).json()).review;
+  const settled = (corrected.answers?.checks ?? []).filter((c: { result: string }) => c.result === "settled").length;
+  check(corrected.answers?.checks.length === 22 && settled === 14, `its page starts with the fund's 22 answers, ${settled} settled`);
+  check(corrected.createdBy === "Guest", "and it is recorded as opened by a guest");
+  const again = await openAnswered();
+  check(again.first === demo.first && again.id !== demo.id, "opening it again starts afresh, with one copy of the first version");
+  const demoReview = (await (await fetch(`/api/reviews/${demo.first}`)).json()).review;
   const demoAnswers = demoReview.checklists.flatMap((c: { responses: object }) => Object.keys(c.responses)).length;
   check(demoAnswers === 22, `the sample's 22 fund answers are there once (${demoAnswers})`);
-  // Where the demo's round 1 stands on the Overview: the card's group, and the card itself.
-  const round1Card = async () => {
-    const r = createRoot(document.getElementById("root")!);
-    await act(async () => {
-      r.render(React.createElement(Overview));
-    });
-    const link = () => document.querySelector(`.doc-card a[href^="/reviews/${demo.id}"]`);
-    await waitFor(() => !!link(), "Overview with round 1");
-    const seen = {
-      group: link()?.closest("section")?.querySelector("h3")?.textContent,
-      card: link()?.closest(".doc-card")?.textContent ?? "",
-    };
-    await act(async () => r.unmount());
-    return seen;
-  };
-  let round1 = await round1Card();
+  const rootE = createRoot(document.getElementById("root")!);
+  await act(async () => {
+    rootE.render(React.createElement(ReviewPage, { params: Promise.resolve({ id: demo.first }) }));
+  });
+  await waitFor(() => text().includes("The fund has sent a newer file"), "the earlier file");
+  await openNote(/The fund corrected it$/, "A problem the fund has answered");
   check(
-    round1.group === "Waiting for the fund" && round1.card.includes("Waiting for the corrected file"),
-    "an answered file that still holds its errors waits for the corrected file",
+    noteText().includes("The fund corrected it.") && !inNote("Undo") && !inNote("Open it again"),
+    "after a newer file the notes of the earlier one only show what was decided",
   );
-  check(!round1.card.includes("The form can be built"), "it is not called ready to digitize");
+  await act(async () => rootE.unmount());
   const f2 = new FormData();
   f2.set("actor", "UI Test");
   f2.set("sample", "kestrel-bay-subscription-booklet-v2");
   f2.set("format", "docx");
   f2.set("ai", "false");
   const r2 = await (await fetch("/api/reviews", { method: "POST", body: f2 })).json();
-  round1 = await round1Card();
+  const rootF = createRoot(document.getElementById("root")!);
+  await act(async () => {
+    rootF.render(React.createElement(Overview));
+  });
+  const firstCard = () => document.querySelector(`.doc-card a[href^="/reviews/${demo.first}"]`);
+  await waitFor(() => !!firstCard(), "Overview with the first version");
   check(
-    round1.group === "Earlier versions" && round1.card.includes("Corrected file received"),
-    "once the revised booklet is reviewed, round 1 moves to the earlier versions",
+    firstCard()?.closest("section")?.querySelector("h3")?.textContent === "Earlier versions" &&
+      !!firstCard()?.closest(".doc-card")?.textContent?.includes("Corrected file received"),
+    "the first version is with the earlier versions",
   );
+  await act(async () => rootF.unmount());
   // Reading round 2: signatures stay where nothing changed, and the other sections show only what did.
   const rootR = createRoot(document.getElementById("root")!);
   await act(async () => {
@@ -594,46 +576,45 @@ async function main() {
     text().includes("this section cannot be signed yet") && buttons("Mark as read").length === 1,
     "a blocking finding keeps it unsigned",
   );
+  // From a section, and from the list for the whole contract, a problem opens at its note in the full text.
+  await click(buttons("Open its note in the contract")[0], "Open its note in the contract");
+  check(
+    document.querySelectorAll(".paper > .para").length > 50 && document.querySelectorAll(".side-note.on").length === 1,
+    "it opens the full contract, at that note",
+  );
+  check(dom.window.location.hash === "", "at the contract's own address");
+  await more("Read and sign");
+  await click(sectionButton("Whole contract"), "Whole contract");
+  const named = document.querySelector(".items .name .link");
+  await click(named ?? undefined, "A problem in the list of things to check");
+  check(noteText().includes(named?.textContent ?? "-"), "a problem in the list for the whole contract does the same");
   await act(async () => rootR.unmount());
 
-  dom.window.location.hash = "#findings";
+  // The fund's earlier answers, in the notes.
   const root2 = createRoot(document.getElementById("root")!);
   await act(async () => {
     root2.render(React.createElement(ReviewPage, { params: Promise.resolve({ id: r2.id }) }));
   });
+  check(await waitFor(() => notes(/./).length > 0, "round 2 page"), "round 2 opens on the full contract");
+  await openNote(/^\d+Management fee rate differs/, "The management fee");
   check(
-    await waitFor(() => text().includes("like ones this fund has answered before"), "round 2 page"),
-    "round 2 shows that some findings have earlier fund answers",
+    noteText().includes("Not settled by the fund's answer") && noteText().includes("The fund said:"),
+    "a problem the fund said was corrected but is still there says so, with what the fund said",
   );
+  await openNote(/^\d+Defined term "General Partner"/, "General Partner");
   check(
-    document.querySelectorAll(".precedent.recurring").length >= 1,
-    "a problem the fund said was resolved but is still there is highlighted",
-  );
-  const mark = (start: string) =>
-    Array.from(document.querySelectorAll(".finding-row button"))
-      .find((b) => b.textContent?.startsWith(start))
-      ?.querySelector(".m")?.textContent ?? "";
-  check(mark("Management fee rate differs").includes("Said resolved, still here"), "the fee error is marked as said resolved, still here");
-  check(
-    mark('Defined term "General Partner"').includes("Similar to one answered before"),
+    noteText().includes("Similar to one answered before") && noteText().includes("the fund resolved a similar error in another clause"),
     "the error in a new clause is only called similar to one answered before",
   );
-  await click(buttons(/like ones this fund has answered before/)[0], "line about earlier answers");
-  check(rows() === 3, "the line about earlier answers filters the list to those findings");
-  await click(
-    Array.from(document.querySelectorAll(".finding-row button")).find((b) => b.textContent?.startsWith("Exhibit D")),
-    "Exhibit D in the list",
-  );
-  await click(buttons("Use this answer to dismiss…")[0], "Use this answer to dismiss");
-  check(
-    (document.querySelector("textarea") as HTMLTextAreaElement)?.value.includes("Fund answered in"),
-    "the earlier answer is copied into the dismissal reason, for the reviewer to confirm",
-  );
+  await openNote(/^\d+Exhibit D/, "Exhibit D");
+  await click(inNote("It is settled…"), "It is settled…");
+  check(noteBox()?.value.startsWith("The fund answered before: "), "a no-change answer is ready as the reason, for a person to confirm");
   await act(async () => root2.unmount());
 
-  // Adding a contract: the person's name is asked for first, then a file or a sample opens its page.
+  // Adding a contract: a sample opens without a name; a file of one's own asks for it beside the button.
   const cfg = await (await fetch("/api/config")).json();
   const { default: AddContract } = await import("../app/new/page");
+  const { AskName } = await import("../app/components/ask-name");
   const { AppRouterContext } = await import("next/dist/shared/lib/app-router-context.shared-runtime");
   const opened: string[] = [];
   const router = { push: (to: string) => opened.push(to) } as unknown as React.ContextType<typeof AppRouterContext>;
@@ -642,7 +623,9 @@ async function main() {
   const showAdd = async () => {
     const r = createRoot(document.getElementById("root")!);
     await act(async () => {
-      r.render(React.createElement(AppRouterContext.Provider, { value: router }, React.createElement(AddContract)));
+      r.render(
+        React.createElement(AppRouterContext.Provider, { value: router }, React.createElement(AddContract), React.createElement(AskName)),
+      );
     });
     await settle("Add a contract");
     return r;
@@ -657,16 +640,67 @@ async function main() {
     await click(box() ?? undefined, "Leave the AI out");
     check(!box()?.checked && text().includes("only the rules look at it"), "the AI can be left out for a file");
   } else check(!box() && text().includes("The AI can't read your file yet"), "without a key it says that the AI cannot read the file");
-  await click(buttons(/^1\. Open the first version/)[0], "Open the first version");
-  check(text().includes("Enter your name") && opened.length === 0, "nothing starts without a name");
-  localStorage.setItem("legal-reviewer-actor", saved || "UI Test");
-  await click(buttons(/^1\. Open the first version/)[0], "Open the first version with a name");
-  check(opened.at(-1) === `/reviews/${demo.id}`, "the answered sample opens its page");
+  await click(buttons("Open the corrected file")[0], "Open the answered sample");
+  check(opened.length === 1 && !document.querySelector(".error"), "the answered sample opens without a name");
   await act(async () => rn.unmount());
   rn = await showAdd(); // the page before keeps its buttons off while the contract opens
+  const nameBox = () => document.querySelector<HTMLInputElement>(".ask-here input");
+  const choose1 = document.querySelector<HTMLInputElement>("input[type=file]")!;
+  Object.defineProperty(choose1, "files", { value: [new File([SMALL_PACKAGE], "alder-two.txt", { type: "text/plain" })] });
+  await act(async () => {
+    choose1.dispatchEvent(new dom.window.Event("change", { bubbles: true }));
+  });
+  if (box()?.checked) await click(box() ?? undefined, "Leave the AI out");
+  await click(buttons("Check this contract")[0], "Check this contract");
+  check(!!nameBox() && document.activeElement === nameBox() && opened.length === 1, "a file of one's own asks for a name first, in place");
+  await click(buttons("Cancel")[0], "Cancel");
+  check(!nameBox() && opened.length === 1, "Cancel leaves everything as it was");
+  await click(buttons("Check this contract")[0], "Check this contract, again");
+  await typeIn(nameBox(), "UI Test");
+  await click(buttons("Continue")[0], "Continue");
+  check(!nameBox() && opened.length === 2, "with a name it goes on by itself");
+  const own = (await (await fetch(`/api/reviews/${opened.at(-1)!.split("/").pop()}`)).json()).review;
+  check(own?.createdBy === "UI Test", "and the contract is added under that name");
+  await act(async () => rn.unmount());
+  localStorage.setItem("legal-reviewer-actor", "");
+  rn = await showAdd();
   await click(buttons("Open the Word file")[0], "Open a sample");
   const fromSample = opened.at(-1)!.split("/").pop()!;
   await act(async () => rn.unmount());
+  // The first decision on a sample opened without a name asks for it beside the button, and is then saved.
+  {
+    dom.window.location.hash = "";
+    const r = createRoot(document.getElementById("root")!);
+    await act(async () => {
+      r.render(
+        React.createElement(
+          React.Fragment,
+          null,
+          React.createElement(ReviewPage, { params: Promise.resolve({ id: fromSample }) }),
+          React.createElement(AskName),
+        ),
+      );
+    });
+    await waitFor(() => buttons("Go to the next one").length > 0, "a sample opened without a name");
+    await click(buttons("Go to the next one")[0], "Go to the first problem to decide");
+    const decide = () => Array.from(document.querySelectorAll<HTMLButtonElement>(".side-note.on .note-body button"));
+    await click(
+      decide().find((x) => x.textContent === "Change the question" || x.textContent === "Ask the fund"),
+      "Decide without a name",
+    );
+    if (!nameBox())
+      await click(
+        decide().find((x) => x.textContent === "Save the question"),
+        "Save the question",
+      );
+    check(!!nameBox(), "a decision asks for a name");
+    await typeIn(nameBox(), "Lee Park");
+    await click(buttons("Continue")[0], "Continue");
+    const now = (await (await fetch(`/api/reviews/${fromSample}`)).json()).review;
+    check(now.createdBy === "Guest" && now.audit.at(-1).actor === "Lee Park", "it is saved under that name");
+    await act(async () => r.unmount());
+  }
+  localStorage.setItem("legal-reviewer-actor", saved || "UI Test");
 
   // A sample opens with its saved AI result at once, with or without a key.
   {
@@ -696,7 +730,6 @@ async function main() {
     check(!document.querySelector(".w-fine"), "and off again");
     await act(async () => root4.unmount());
 
-    dom.window.location.hash = "#findings";
     const root3 = createRoot(document.getElementById("root")!);
     await act(async () => {
       root3.render(React.createElement(ReviewPage, { params: Promise.resolve({ id: r3.id }) }));
@@ -705,29 +738,20 @@ async function main() {
       await waitFor(() => text().includes("The AI has read it"), "a sample with its AI result"),
       "the page says that the AI has read the contract",
     );
-    const openRow = (start: string) =>
-      click(
-        Array.from(document.querySelectorAll(".finding-row button")).find((b) => b.textContent?.startsWith(start)),
-        `${start} in the list`,
-      );
-    await openRow("Two different standards for consent");
-    check(text().includes("Found by the AI"), "a problem says that the AI found it");
+    await openNote(/^\d+Two different standards for consent/, "Two different standards for consent");
+    check(noteText().includes("Marked by the AI:"), "a note says that the AI marked it");
+    await openNote(/^\d+Drawdown due date may be counted in calendar days/, "The drawdown due date");
     check(
-      Array.from(document.querySelectorAll(".finding-row .m")).filter((m) => /^(AI|.*· AI)/.test(m.textContent ?? "")).length === 3,
-      "the 3 problems of the AI are labelled in the list too",
+      noteText().includes("The AI quoted words that are not in the contract"),
+      "quoted words that are not in the contract are named as such",
     );
-    await openRow("Drawdown due date may be counted in calendar days");
+    check(!inNote("Ask the fund") && !noteText().includes("Will be asked"), "it cannot be asked before a person has checked it");
+    await click(inNote("I found it in the contract…"), "I found it in the contract…");
+    await type(noteBox(), "Section 3.1, last sentence.");
+    await click(inNote("It is a real problem"), "It is a real problem");
     check(
-      document.querySelector(".finding")?.textContent?.includes("Words not in the contract"),
-      "a problem with quoted words that are not in the contract is marked",
-    );
-    check(buttons("Ask the fund").length === 0, "it cannot go on the checklist before a person has checked it");
-    await click(buttons("I checked the document…")[0], "I checked the document…");
-    await type(document.querySelector("textarea") as HTMLTextAreaElement, "Section 3.1, last sentence.");
-    await click(buttons("The problem is real")[0], "The problem is real");
-    check(
-      buttons("Ask the fund").length === 1 && text().includes("Section 3.1, last sentence."),
-      "after a person has checked it, it can go on the checklist",
+      noteText().includes("Will be asked") && noteText().includes("Found by UI Test: Section 3.1, last sentence."),
+      "after a person has found it, it is asked, and the note says who found it and where",
     );
     await act(async () => root3.unmount());
   }
@@ -742,29 +766,29 @@ async function main() {
       for (const [k, v] of Object.entries({ actor: "UI Test", ai: "true" })) f.set(k, v);
       f.set("file", new File([new Uint8Array(bytes)], name));
       const { id } = await (await fetch("/api/reviews", { method: "POST", body: f })).json();
-      dom.window.location.hash = "#findings";
+      dom.window.location.hash = "";
       const r = createRoot(document.getElementById("root")!);
       await act(async () => {
         r.render(React.createElement(ReviewPage, { params: Promise.resolve({ id }) }));
       });
-      await waitFor(() => rows() > 0, "a file read by the live AI");
+      await waitFor(() => problems() > 0, "a file read by the live AI");
       return { id, close: () => act(async () => r.unmount()) };
     };
     const line = () => document.querySelector(".ai-line")?.textContent ?? "";
 
     await behave({ delayMs: 3000, answer: "findings" });
     const first = await open("lanternfield-subscription-agreement.docx");
-    const ruleRows = rows();
+    const byRules = problems();
     check(line().includes("The AI is still reading this contract"), "the page says that the AI is still reading");
-    check(ruleRows > 10 && !document.querySelector(".finding-row .m")?.textContent?.includes("AI"), "the rule findings are there already");
+    check(byRules > 10 && text().includes("so far"), "what the rules marked is there already");
     check(await waitFor(() => line().includes("The AI has finished reading"), "the AI findings"), "the page says when the AI has finished");
-    check(rows() === ruleRows + 3, "the AI findings are added to the list without a reload");
+    check(problems() === byRules + 3, "what the AI marked is added without a reload");
     check(/The AI has read it \(fake-\w+/.test(text()), "and it names the model that read it");
     await first.close();
 
     const again = await open("lanternfield-subscription-agreement.docx");
     check(
-      rows() === ruleRows + 3 && text().includes("It had read the same text on"),
+      problems() === byRules + 3 && text().includes("It had read the same text on"),
       "the same text added again uses the earlier reading at once",
     );
     await again.close();

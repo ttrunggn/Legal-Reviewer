@@ -1,20 +1,20 @@
 "use client";
-// The first thing on a contract's page: where it is on its way to the form, and the one thing to do now. The
-// full lists, the contract's text and the history stay one click away.
+// The first thing on a contract's page: where it is on its way to the form, the one thing to do now, and the
+// contract itself. Reading and signing, the questions and the history stay one click away.
 import Link from "next/link";
 import { useState } from "react";
+import type { PrecedentMatch } from "@core/learning/precedents";
 import type { Review, ReviewSummary } from "@core/types";
 import { nextStep, stageOf, type ReviewTab, type Stage } from "@core/review/present";
 import { questionOf, statusOf } from "@core/review/workflow";
 import { plural } from "../../components/badges";
 import { Progress, type FlowStep } from "../../components/flow";
 import type { Act } from "./page";
-import { Views, type View } from "./views";
+import { Reading } from "./reading";
 
 const STEP: Record<Stage, FlowStep> = { legal: "legal", fund: "fund", sign: "sign", form: "form", earlier: "fund" };
 
 const MORE: [ReviewTab, string][] = [
-  ["findings", "Details and filters"],
   ["sections", "Read and sign"],
   ["checklist", "Questions for the fund"],
   ["paths", "Investor paths"],
@@ -24,17 +24,17 @@ const MORE: [ReviewTab, string][] = [
 export function Main({
   review,
   summary,
+  precedents,
   act,
   goTo,
-  view,
-  setView,
+  start,
 }: {
   review: Review;
   summary: ReviewSummary;
+  precedents: Record<string, PrecedentMatch[]>; // what this fund answered earlier, by problem
   act: Act;
   goTo: (t: ReviewTab) => void;
-  view: View | null;
-  setView: (v: View) => void;
+  start: string | null; // the problem to open, when somebody came here for it
 }) {
   const stage = stageOf(summary);
   const { counts } = summary;
@@ -45,13 +45,21 @@ export function Main({
       <Progress at={review.answers && stage === "legal" ? "again" : STEP[stage]} />
       {review.answers && <Answers review={review} />}
       {stage === "legal" && (
-        <h2 className="big">
-          {review.answers
-            ? back > 0
-              ? `${plural(back, "answer")} ${back === 1 ? "needs" : "need"} the Legal team`
-              : "Every answer matches the new file"
-            : `${who} found ${plural(counts.total, "possible problem")}${summary.aiUnread === "running" ? " so far" : ""}. Your Legal team decides what to ask the fund`}
-        </h2>
+        <>
+          <h2 className="big">
+            {review.answers
+              ? back > 0
+                ? `${plural(back, "answer")} ${back === 1 ? "needs" : "need"} the Legal team`
+                : "Every answer matches the new file"
+              : counts.total > 0
+                ? `Read the contract. ${who} marked ${plural(counts.total, "possible problem")} in it${summary.aiUnread === "running" ? " so far" : ""}`
+                : `Read the contract. ${who} found nothing to mark${summary.aiUnread === "running" ? " so far" : ""}`}
+          </h2>
+          <p className="lead">
+            The app can miss things, so read the whole contract, not only what is marked. Nothing goes to the fund before you approve the
+            questions.
+          </p>
+        </>
       )}
       {stage === "fund" && <WithFund review={review} summary={summary} />}
       {stage === "sign" && (
@@ -91,8 +99,8 @@ export function Main({
           <Questions review={review} />
         </section>
       )}
-      {stage !== "legal" && <h2>The contract, and what the app found in it</h2>}
-      <Views review={review} act={act} live={stage === "legal"} view={view ?? (stage === "legal" ? "contract" : null)} setView={setView} />
+      {stage !== "legal" && <h2>The contract, and what the app marked in it</h2>}
+      <Reading {...{ review, precedents, act, start }} live={stage === "legal"} past={stage === "earlier"} />
       <nav className="more-views" aria-label="More on this contract">
         <b>More on this contract:</b>
         {MORE.map(([tab, name]) => (
@@ -126,7 +134,9 @@ function Answers({ review }: { review: Review }) {
       <p>
         <b>{settled.length} settled.</b> {same.length > 0 && <b>{same.length} closed because the fund says no change is needed. </b>}
         <b>{back.length} back to the Legal team.</b>
-        {a.keptAside > 0 && ` ${plural(a.keptAside, "small thing")} you set aside before ${a.keptAside === 1 ? "stays" : "stay"} aside.`}
+        {a.keptAside > 0 &&
+          ` ${plural(a.keptAside, "small thing")} you set aside before ${a.keptAside === 1 ? "stays" : "stay"} aside.`}{" "}
+        <Link href={`/reviews/${a.reviewId}`}>Open the earlier file</Link>
       </p>
       <details className="more">
         <summary>See each answer</summary>

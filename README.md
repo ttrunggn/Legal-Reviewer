@@ -26,18 +26,18 @@ these documents (typos, missing references, contradictions, unclear terms), so t
      reports the ones who are sent to the wrong part.
    - _The AI_ reads the contract for its meaning. It works by a method and 18 written review guides, one for each item that no rule covers
      whole. It must quote the contract exactly, and code looks every quote up in the text. A problem with quoted words that are not in the
-     contract stays marked, and cannot go to the fund before a person has checked it. The AI's problems join the list a few minutes later.
+     contract stays marked, and cannot go to the fund before a person has checked it. What the AI finds is added a few minutes later.
      While it is still reading, failed, or was not allowed to run, the page says so and the contract cannot be called ready: "not read"
      never looks like "nothing found".
-4. **The Legal team decides once.** A contract opens on its problems, shown in two ways that share every decision:
-   - _Full contract:_ the whole text, with the exact words of each problem marked and a note beside them, like comments in a word processor.
-     A problem in two places has a note at each, and one press goes from one to the other. What is missing has a line at the place where it
-     belongs. A switch adds **what the AI finds fine**: the words it relied on, what it held against what, and what it took for granted.
-   - _Only the problems:_ one list, what must be settled before the form first. Each has the words quoted from the contract, why they are
-     wrong, and the question for the fund, already written.
+4. **The Legal team reads the contract and decides once.** The app shows one thing only: the whole text, with the exact words of each problem
+   marked and a note beside them, like comments in a word processor. There is no list of only the problems, on purpose: the app can miss
+   things, and a short list invites people to stop reading. A problem in two places has a note at each, and one press goes from one to the
+   other. What is missing has a line at the place where it belongs. A switch adds **what the AI finds fine**: the words it relied on, what it
+   held against what, and what it took for granted.
 
-   A person asks each question, changes it, or closes it with a reason. Small things are put together by kind, and one decision covers a
-   kind. One button approves all the questions and gives one link for the fund. The app sends no email: a person passes the link on.
+   The question for the fund is already written in the note. A person asks it, changes it, or closes it with a reason. The note of a small
+   thing names the others of its kind, and one decision can cover them all. One button approves all the questions and gives one link for the
+   fund. The app sends no email: a person passes the link on.
 
 5. **The fund answers on its own page.** It sees only the questions and the quoted words. Where the contract gives two values, it says which
    one is right; the app never picks one. Then it sends the corrected contract on the same page.
@@ -57,12 +57,12 @@ later version of the same contract raises the same problem, as a suggestion only
 
 ## Pages
 
-| Page                                 | What it is for                                                                                                                                                                                                  |
-| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Contracts                            | The contracts in the app, by who has to act next, and an example step by step                                                                                                                                   |
-| Add a contract                       | A file of your own, or a sample                                                                                                                                                                                 |
-| A contract                           | Where it is on its way to the form, its problems in the full contract or as a list, and the one thing to do now. Behind it: details and filters, read and sign, questions for the fund, investor paths, history |
-| The fund's page (opened by its link) | The questions, a place to answer, and a place to send the corrected contract. No menu and no way into the app                                                                                                   |
+| Page                                 | What it is for                                                                                                                                                                            |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Contracts                            | The contracts in the app, by who has to act next, and an example step by step                                                                                                             |
+| Add a contract                       | A file of your own, or a sample                                                                                                                                                           |
+| A contract                           | Where it is on its way to the form, the full text with a note beside each problem, and the one thing to do now. Behind it: read and sign, questions for the fund, investor paths, history |
+| The fund's page (opened by its link) | The questions, a place to answer, and a place to send the corrected contract. No menu and no way into the app                                                                             |
 
 ## Run it on your computer
 
@@ -73,7 +73,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:3000, type your name at the top, and add a contract. With no settings at all the rules work, the samples open with their
+Open http://localhost:3000 and add a contract, or open a sample. With no settings at all the rules work, the samples open with their
 AI results, and contracts are saved in a `.data/` folder.
 
 **The AI results of the samples were prepared beforehand by an AI reading and saved in `samples/demo/ai-findings.json`.** They are a

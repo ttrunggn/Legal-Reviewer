@@ -1,11 +1,11 @@
 "use client";
 // The state of the AI reading, above the findings. While the AI reads, and when it failed or was not
-// allowed to run, this line stays in view: the list below then holds the rule findings only.
+// allowed to run, this line stays in view: the notes then hold only what the rules found.
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { isUnread } from "@core/review/ai-reading";
 import type { Review } from "@core/types";
-import { getActor } from "../../components/actor";
+import { needName } from "../../components/ask-name";
 import { plural, when } from "../../components/badges";
 import { readingsLeft, useConfig } from "../../components/config-note";
 import type { Act, Loaded } from "./page";
@@ -39,9 +39,7 @@ export function AiReading({ review, act, onData }: { review: Review; act: Act; o
         const d = (await r.json()) as Loaded;
         const now = d.review.result.ai;
         if (now.status === "ok")
-          setArrived(
-            [`The AI has finished reading. ${plural(now.kept ?? 0, "problem")} added to the list.`, now.partial].filter(Boolean).join(" "),
-          );
+          setArrived([`The AI has finished reading. ${plural(now.kept ?? 0, "problem")} added.`, now.partial].filter(Boolean).join(" "));
         latest.current(d);
       } catch {
         // The connection was lost for a moment; the next round asks again.
@@ -54,6 +52,8 @@ export function AiReading({ review, act, onData }: { review: Review; act: Act; o
   }, [running, review.id]);
 
   const askAgain = async () => {
+    const actor = await needName();
+    if (actor === null) return;
     setBusy(true);
     setError("");
     setArrived("");
@@ -61,7 +61,7 @@ export function AiReading({ review, act, onData }: { review: Review; act: Act; o
       const r = await fetch(`/api/reviews/${review.id}/ai`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ actor: getActor() }),
+        body: JSON.stringify({ actor }),
       });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error);
@@ -80,7 +80,7 @@ export function AiReading({ review, act, onData }: { review: Review; act: Act; o
         <p>
           {ai.partial ?? (
             <>
-              <b>The AI has not read this contract.</b> {ai.message} The list holds only what the rules found.
+              <b>The AI has not read this contract.</b> {ai.message} Only what the rules found is marked.
             </>
           )}
         </p>
@@ -100,7 +100,7 @@ export function AiReading({ review, act, onData }: { review: Review; act: Act; o
     return (
       <div className="note ai-line" role="status">
         <p>
-          <b>The AI is still reading this contract.</b> The list holds only what the rules found. What the AI finds is added here when it
+          <b>The AI is still reading this contract.</b> Only what the rules found is marked. What the AI finds is added here when it
           finishes, usually within a few minutes. You can start deciding now, or close the page and come back.
           <span className="muted"> Asked for {when(ai.requestedAt ?? review.createdAt)}.</span>
         </p>
@@ -111,8 +111,8 @@ export function AiReading({ review, act, onData }: { review: Review; act: Act; o
     <div className="error ai-line" role="alert">
       <div>
         <p>
-          <b>The AI has not read this contract.</b> {ai.message} The list holds only what the rules found: nobody has looked for problems
-          that only show when the text is read for its meaning.
+          <b>The AI has not read this contract.</b> {ai.message} Only what the rules found is marked: nobody has looked for problems that
+          only show when the text is read for its meaning.
           {ai.sameAs && (
             <>
               {" "}

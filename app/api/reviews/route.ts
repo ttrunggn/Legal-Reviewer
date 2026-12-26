@@ -5,7 +5,7 @@ import { NextResponse, after } from "next/server";
 import { detectFormat } from "@core/parse/extract";
 import { getStore } from "@server/store";
 import { summarize } from "@core/review/workflow";
-import { isSample } from "@server/samples";
+import { GUEST, isSample } from "@server/samples";
 import { createReview } from "@server/new-review";
 import { launchReading } from "@server/reading";
 import { maxUploadMb } from "@server/ai/settings";
@@ -25,13 +25,13 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     const form = await req.formData();
-    const actor = String(form.get("actor") ?? "").trim();
+    const sample = form.get("sample");
+    const actor = String(form.get("actor") ?? "").trim() || (sample ? GUEST : "");
     if (!actor) return NextResponse.json({ error: "Enter your name first, so the team can see who added this contract." }, { status: 400 });
     // A sample opens with its saved AI result. A file of one's own goes to the AI only when the form says so.
     let ai: "saved" | "live" | false = form.get("ai") === "true" ? "live" : false;
     let buffer: Buffer;
     let name: string;
-    const sample = form.get("sample");
     if (typeof sample === "string" && sample) {
       if (!isSample(sample)) return NextResponse.json({ error: "Unknown sample." }, { status: 400 });
       const format = form.get("format") === "pdf" ? "pdf" : "docx";

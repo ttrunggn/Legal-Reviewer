@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import type { Example } from "@server/example";
 import { EXAMPLE_SAMPLE } from "@server/samples";
-import { useActor, saveActor } from "../components/actor";
+import { getActor } from "../components/actor";
 import { PROBLEM, Progress } from "../components/flow";
 import { Places } from "../components/places";
 import { startReview } from "../components/start";
@@ -53,8 +53,8 @@ export function Walk({ example }: { example: Example }) {
       body: (
         <>
           <p>
-            You are on the Legal team now. {example.places[0].where} also lets the fund accept a smaller amount, so this needs a person: is
-            it a mistake, or meant that way? The app has already written the question for the fund:
+            You are on the Legal team now, reading the contract. {example.places[0].where} also lets the fund accept a smaller amount, so
+            this needs a person: is it a mistake, or meant that way? The app has already written the question for the fund:
           </p>
           <blockquote className="letter">{example.question}</blockquote>
           <p>Keep the question, change it, or drop it. Nothing goes to the fund before a person has approved it.</p>
@@ -159,20 +159,11 @@ export function Walk({ example }: { example: Example }) {
 // The same contract as a real review, with everything the app found in it.
 function OpenInApp() {
   const router = useRouter();
-  const actor = useActor();
-  const [name, setName] = useState("");
-  const [asked, setAsked] = useState(false);
   const [state, setState] = useState<{ busy?: boolean; error?: string }>({});
   const open = async () => {
-    const who = actor.trim() || name.trim();
-    if (!who) {
-      setAsked(true);
-      return;
-    }
-    if (!actor.trim()) saveActor(who);
     setState({ busy: true });
     try {
-      const id = await startReview({ actor: who, sample: EXAMPLE_SAMPLE, format: "docx" });
+      const id = await startReview({ actor: getActor(), sample: EXAMPLE_SAMPLE, format: "docx" });
       router.push(`/reviews/${id}`);
     } catch (e) {
       setState({ error: (e as Error).message });
@@ -180,12 +171,6 @@ function OpenInApp() {
   };
   return (
     <>
-      {asked && !actor.trim() && (
-        <label className="ask-name">
-          Your name, so the app can record who checks this contract
-          <input type="text" value={name} autoFocus onChange={(e) => setName(e.target.value)} />
-        </label>
-      )}
       <button className="primary big" disabled={state.busy} onClick={open}>
         {state.busy ? "Checking the contract…" : "Try it yourself on this contract"}
       </button>

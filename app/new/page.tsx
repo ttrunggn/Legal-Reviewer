@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { SAMPLES } from "@server/samples";
 import { getActor } from "../components/actor";
+import { needName } from "../components/ask-name";
 import { StorageNote, readingsLeft, useConfig } from "../components/config-note";
 import { startReview } from "../components/start";
 
@@ -18,38 +19,34 @@ export default function AddContract() {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
 
-  // Everything here is recorded under a name, so nothing starts without one.
-  async function run(saying: string, start: (actor: string) => Promise<string>) {
+  async function run(saying: string, start: () => Promise<string>) {
     setError("");
-    const actor = getActor().trim();
-    if (!actor) {
-      setError("Enter your name at the top first, so the team can see who added this contract.");
-      return;
-    }
     setBusy(saying);
     try {
-      router.push(`/reviews/${await start(actor)}`);
+      router.push(`/reviews/${await start()}`);
     } catch (e) {
       setError((e as Error).message);
       setBusy("");
     }
   }
-  const upload = () => {
+  // A file of one's own is added under a name. A sample opens without one.
+  const upload = async () => {
     const limit = cfg?.maxUploadMb ?? 4;
     if (file!.size > limit * 1024 * 1024) {
       setError(`This file is ${(file!.size / 1024 / 1024).toFixed(1)} MB. The limit is ${limit} MB.`);
       return;
     }
-    run("Reading the contract…", (actor) => startReview({ actor, file: file!, ai: String(withAi) }));
+    const actor = await needName();
+    if (actor !== null) run("Reading the contract…", () => startReview({ actor, file: file!, ai: String(withAi) }));
   };
   const sample = (name: string, format: "docx" | "pdf") =>
-    run("Opening the sample…", (actor) => startReview({ actor, sample: name, format }));
+    run("Opening the sample…", () => startReview({ actor: getActor(), sample: name, format }));
   const answered = () =>
-    run("Opening the first version…", async (actor) => {
+    run("Opening the sample…", async () => {
       const r = await fetch("/api/demo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ actor }),
+        body: JSON.stringify({ actor: getActor() }),
       });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error);
@@ -129,10 +126,7 @@ export default function AddContract() {
           </div>
           <div className="row">
             <button disabled={!!busy} onClick={answered}>
-              1. Open the first version, answered
-            </button>
-            <button disabled={!!busy} onClick={() => sample(ANSWERED.name, "docx")}>
-              2. Open the corrected version
+              Open the corrected file
             </button>
           </div>
         </li>

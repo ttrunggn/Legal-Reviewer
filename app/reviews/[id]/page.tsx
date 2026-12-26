@@ -1,22 +1,20 @@
 "use client";
-// One contract: first where it is and the one thing to do now (main.tsx). Behind it, the full views: its
-// sections to read and sign, everything the app found, the questions for the fund, the paths and the history.
+// One contract: first where it is, the one thing to do now, and all of its text with the notes beside it
+// (main.tsx). Behind it: its sections to read and sign, the questions for the fund, the paths and the history.
 import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
 import type { Readiness, Review, ReviewSummary } from "@core/types";
 import type { PrecedentMatch } from "@core/learning/precedents";
 import type { ReviewAction } from "@core/review/workflow";
 import type { ReviewTab } from "@core/review/present";
-import { getActor } from "../../components/actor";
+import { needName } from "../../components/ask-name";
 import { Headline, plural, when } from "../../components/badges";
 import { AiReading } from "./ai-reading";
-import { Findings } from "./findings";
 import { Checklists } from "./checklists";
 import { InvestorPaths } from "./paths";
 import { Main } from "./main";
 import { AuditTrail } from "./audit";
 import { PACKAGE, Sections } from "./sections";
-import type { View } from "./views";
 
 export interface Loaded {
   review: Review;
@@ -30,13 +28,11 @@ export type Act = (action: ReviewAction) => Promise<Review | null>;
 
 type Tab = Exclude<ReviewTab, "package">; // the package is the last row of "Read and sign"
 const TABS: [Tab, string][] = [
-  ["findings", "Details and filters"],
   ["sections", "Read and sign"],
   ["checklist", "Questions for the fund"],
   ["paths", "Investor paths"],
   ["audit", "History"],
 ];
-const VIEWS: View[] = ["contract", "problems"];
 // The open tab is kept in the address (#checklist), so a link or a reload comes back to it.
 const address = () => (typeof window === "undefined" ? "" : window.location.hash.slice(1));
 const tabFromAddress = (): Tab | "main" => (address() === PACKAGE ? "sections" : (TABS.find(([k]) => k === address())?.[0] ?? "main"));
@@ -45,21 +41,16 @@ export default function ReviewPage({ params }: { params: Promise<{ id: string }>
   const { id } = use(params);
   const [data, setData] = useState<Loaded | null>(null);
   const [tab, setTabState] = useState<Tab | "main">(tabFromAddress);
-  // The open view of the contract is kept in the address too (#contract, #problems).
-  const [view, setViewState] = useState<View | null>(() => VIEWS.find((v) => v === address()) ?? null);
-  const setView = (v: View) => {
-    setViewState(v);
-    window.history.replaceState(window.history.state, "", `#${v}`);
-  };
-  const [selected, setSelected] = useState<string | null>(null); // finding
+  const [note, setNote] = useState<string | null>(null); // the problem whose note opens with the contract
   const [section, setSection] = useState<string | null>(() => (address() === PACKAGE ? PACKAGE : null));
   const [error, setError] = useState("");
 
-  const setTab = (t: ReviewTab | "main") => {
+  const setTab = (t: ReviewTab | "main", issueId: string | null = null) => {
     setError("");
+    setNote(issueId);
     setTabState(t === PACKAGE ? "sections" : t);
     if (t === PACKAGE) setSection(PACKAGE);
-    window.history.replaceState(window.history.state, "", t !== "main" ? `#${t}` : view ? `#${view}` : window.location.pathname);
+    window.history.replaceState(window.history.state, "", t !== "main" ? `#${t}` : window.location.pathname);
   };
 
   useEffect(() => {
@@ -75,10 +66,12 @@ export default function ReviewPage({ params }: { params: Promise<{ id: string }>
   const act: Act = useCallback(
     async (action) => {
       setError("");
+      const actor = await needName();
+      if (actor === null) return null;
       const r = await fetch(`/api/reviews/${id}/actions`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ actor: getActor(), action }),
+        body: JSON.stringify({ actor, action }),
       }).catch(() => null);
       const j = await r?.json().catch(() => null);
       if (!r?.ok || !j) {
@@ -144,7 +137,7 @@ export default function ReviewPage({ params }: { params: Promise<{ id: string }>
         )}
       </div>
       <AiReading review={review} act={act} onData={setData} />
-      {error && tab !== "findings" && tab !== "sections" && <div className="error wb-error">{error}</div>}
+      {error && tab !== "sections" && <div className="error wb-error">{error}</div>}
       {tab === "sections" ? (
         <Sections
           review={review}
@@ -156,31 +149,16 @@ export default function ReviewPage({ params }: { params: Promise<{ id: string }>
           selected={section}
           onSelect={setSection}
           goTo={setTab}
-          openFinding={(id) => {
-            setSelected(id);
-            setTab("findings");
-          }}
-        />
-      ) : tab === "findings" ? (
-        <Findings
-          review={review}
-          summary={summary}
-          precedents={data.precedents ?? {}}
-          act={act}
-          error={error}
-          clearError={clearError}
-          selected={selected}
-          onSelect={setSelected}
-          goTo={setTab}
+          openNote={(issueId) => setTab("main", issueId)}
         />
       ) : tab === "main" ? (
         <div className="wb-page">
-          <Main review={review} summary={summary} act={act} goTo={setTab} view={view} setView={setView} />
+          <Main review={review} summary={summary} precedents={data.precedents ?? {}} act={act} goTo={setTab} start={note} />
         </div>
       ) : (
         <div className="wb-page">
           <div className="wrap">
-            {tab === "checklist" && <Checklists review={review} act={act} goToFindings={() => setTab("findings")} />}
+            {tab === "checklist" && <Checklists review={review} act={act} goToContract={() => setTab("main")} />}
             {tab === "paths" && <InvestorPaths review={review} />}
             {tab === "audit" && <AuditTrail review={review} />}
           </div>

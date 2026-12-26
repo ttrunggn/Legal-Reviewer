@@ -12,8 +12,8 @@ import { isSigned, statementFor, viewItems, viewSections, type SectionView } fro
 import { useActor } from "../../components/actor";
 import { STATUS_TEXT, Sev, plural, when } from "../../components/badges";
 import { Decide, useDecide } from "./decide";
-import { Marked, marksByParagraph } from "./document";
-import { answerText, isRepeat } from "./finding";
+import { Marked, marksByParagraph } from "./marks";
+import { answerText, isRepeat } from "./earlier";
 import { Package } from "./package";
 import type { Act } from "./page";
 import { Signed, TYPED_NAME, TakeBack } from "./signature";
@@ -30,7 +30,7 @@ export function Sections({
   selected,
   onSelect,
   goTo,
-  openFinding,
+  openNote,
 }: {
   review: Review;
   summary: ReviewSummary;
@@ -41,7 +41,7 @@ export function Sections({
   selected: string | null; // a section id, or PACKAGE
   onSelect: (id: string) => void;
   goTo: (tab: ReviewTab) => void;
-  openFinding: (issueId: string) => void;
+  openNote: (issueId: string) => void;
 }) {
   const sections = useMemo(() => viewSections(review), [review]);
   const items = useMemo(() => viewItems(review, sections), [review, sections]);
@@ -71,7 +71,7 @@ export function Sections({
 
   const unchecked = items.filter((i) => i.state === "not-checked").length;
   return (
-    <div className="panes two" data-pane={pane === "list" ? "list" : "document"}>
+    <div className="panes" data-pane={pane === "list" ? "list" : "document"}>
       <section className="pane pane-list" aria-label="Sections">
         <div className="pane-head">
           <GateBox summary={summary} />
@@ -112,7 +112,7 @@ export function Sections({
             sign={sign}
             onBack={() => setPane("list")}
             goToChecklist={() => goTo("checklist")}
-            openFinding={openFinding}
+            openNote={openNote}
           />
         ) : (
           <Package
@@ -123,7 +123,7 @@ export function Sections({
             act={act}
             error={error}
             onBack={() => setPane("list")}
-            openFinding={openFinding}
+            openNote={openNote}
           />
         )}
       </section>
@@ -221,7 +221,7 @@ function Reader({
   sign,
   onBack,
   goToChecklist,
-  openFinding,
+  openNote,
 }: {
   s: SectionView;
   review: Review;
@@ -232,7 +232,7 @@ function Reader({
   sign: (s: SectionView, as: Signature["kind"]) => void;
   onBack: () => void;
   goToChecklist: () => void;
-  openFinding: (id: string) => void;
+  openNote: (id: string) => void;
 }) {
   const doc = review.result.doc;
   const part = !!s.reread && !s.reread.all; // only the changed and affected sentences have to be read
@@ -317,7 +317,7 @@ function Reader({
                 error={busy === i.id ? error : ""}
                 clearError={clearError}
                 onShow={() => show(i)}
-                onDetails={() => openFinding(i.id)}
+                onNote={() => openNote(i.id)}
                 decide={async (a) => {
                   setBusy(i.id);
                   return !!(await act(a));
@@ -386,7 +386,7 @@ function Card({
   error,
   clearError,
   onShow,
-  onDetails,
+  onNote,
   decide,
   goToChecklist,
 }: {
@@ -397,7 +397,7 @@ function Card({
   error: string;
   clearError: () => void;
   onShow: () => void;
-  onDetails: () => void;
+  onNote: () => void;
   decide: React.ComponentProps<typeof Decide>["decide"];
   goToChecklist: () => void;
 }) {
@@ -425,8 +425,8 @@ function Card({
         <button className="link" onClick={onShow}>
           Show in the text
         </button>{" "}
-        <button className="link" onClick={onDetails}>
-          Details
+        <button className="link" onClick={onNote}>
+          Open its note in the contract
         </button>
       </p>
       <Decide issue={i} review={review} form={form} error={error} decide={decide} goToChecklist={goToChecklist} />

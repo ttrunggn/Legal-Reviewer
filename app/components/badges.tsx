@@ -1,16 +1,11 @@
 // The words used for every label, in one place. The short codes (S1, A...) stay in the code and the
 // documentation (docs/GOVERNANCE.md); the screens show only these words.
-import type { Basis, ChecklistStatus, FactConcept, IssueStatus, ReviewSummary, Severity } from "@core/types";
+import type { Basis, ChecklistStatus, IssueStatus, ReviewSummary, Severity } from "@core/types";
 
 export const SEVERITY_TEXT: Record<Severity, string> = {
   S1: "Must be settled first",
   S2: "Settle it or add a condition",
   S3: "Small note",
-};
-export const SEVERITY_GROUP: Record<Severity, string> = {
-  S1: "Must be settled first",
-  S2: "Can go ahead with a condition",
-  S3: "Small notes",
 };
 export const BASIS_TEXT: Record<Basis, string> = {
   A: "plain from the text",
@@ -31,14 +26,6 @@ export const CHECKLIST_TEXT: Record<ChecklistStatus, string> = {
   approved: "Approved, ready to send",
   sent: "Waiting for the fund",
   answered: "The fund has answered",
-};
-export const FACT_TEXT: Record<FactConcept, string> = {
-  "minimum-commitment": "Minimum commitment",
-  "final-closing-date": "Final closing date",
-  "management-fee": "Management fee",
-  "governing-law": "Governing law",
-  "drawdown-notice-days": "Drawdown notice",
-  "fiscal-year-end": "Fiscal year end",
 };
 
 export const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;

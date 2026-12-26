@@ -1,3 +1,6 @@
+// Who opened a sample without giving a name. Anything a person decides or adds still needs one.
+export const GUEST = "Guest";
+
 // The invented sample documents shipped with the app (no real fund text).
 export const SAMPLES = [
   {
@@ -16,7 +19,7 @@ export const SAMPLES = [
     name: "kestrel-bay-subscription-booklet-v2",
     title: "Kestrel Bay Infrastructure Fund I, after the fund has answered",
     role: "corrected",
-    about: "The fund answered the questions about the first version and sent this one. Open them in this order.",
+    about: "The fund answered 22 questions about the first version and sent a corrected file. The app has checked it against the answers.",
   },
   {
     name: "lanternfield-subscription-agreement-v2",

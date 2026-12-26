@@ -236,8 +236,7 @@ button:disabled {
   color: #fff;
 }
 input[type="text"],
-textarea,
-select {
+textarea {
   font: inherit;
   border: 1px solid var(--edge);
   border-radius: 8px;
@@ -261,6 +260,7 @@ textarea {
   min-height: 64px;
   font-size: 16px;
   resize: vertical;
+  field-sizing: content; /* a ready reason is seen whole; older browsers keep the two lines */
 }
 .chk {
   display: flex;
@@ -325,8 +325,7 @@ textarea {
   background: var(--s1-bg);
   color: var(--s1);
 }
-.sev-S2,
-.pill.review {
+.sev-S2 {
   background: var(--s2-bg);
   color: var(--s2);
 }
@@ -383,33 +382,6 @@ textarea {
 }
 .headline.ready {
   color: var(--ok);
-}
-.bar {
-  display: flex;
-  gap: 3px;
-  height: 12px;
-  margin: 7px 0;
-}
-.bar i {
-  flex: 1;
-  max-width: 44px;
-  border: 1.5px solid var(--s1);
-  border-radius: 2px;
-  background: #fff;
-}
-.bar i.on-checklist {
-  background: var(--s1-mark);
-}
-.bar i.sent-to-fund {
-  border-color: var(--fund);
-  background: repeating-linear-gradient(135deg, var(--fund) 0 3px, #fff 3px 6px);
-}
-.bar i.fund-resolved,
-.bar i.fund-not-applicable,
-.bar i.dismissed,
-.bar i.accepted {
-  border-color: var(--ok);
-  background: var(--ok);
 }
 .doc-card {
   background: var(--panel);
@@ -473,10 +445,6 @@ body:has(.wb) main {
 }
 .wb-state .headline {
   flex: none;
-}
-.wb-state .bar {
-  flex: 1;
-  margin: 0;
 }
 .wb-error {
   margin: 10px 24px 0;
@@ -569,13 +537,13 @@ body:has(.wb) main {
   border-bottom-color: var(--ink);
 }
 
-/* Three panes */
+/* Read and sign: two panes */
 .panes {
   flex: 1;
   min-height: 0;
   position: relative;
   display: grid;
-  grid-template: minmax(0, 1fr) / minmax(290px, 0.8fr) minmax(400px, 1.25fr) minmax(380px, 1.25fr);
+  grid-template: minmax(0, 1fr) / minmax(290px, 1fr) minmax(0, 3fr);
 }
 .pane {
   display: flex;
@@ -589,9 +557,6 @@ body:has(.wb) main {
 .pane-list {
   background: var(--soft);
   border-right: 1px solid var(--line);
-}
-.pane-finding {
-  background: var(--panel);
 }
 .pane-document {
   border-left: 1px solid var(--line);
@@ -618,7 +583,6 @@ body:has(.wb) main {
   overflow: auto;
   overscroll-behavior: contain;
 }
-.only-narrow,
 .only-phone {
   display: none !important;
 }
@@ -635,171 +599,6 @@ body:has(.wb) main {
   margin: 0;
 }
 
-/* List of findings */
-.filters {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
-  gap: 6px;
-}
-.filters select {
-  width: 100%;
-  padding: 6px 8px;
-  font-size: 14px;
-}
-button.earlier-line,
-button.quote,
-.finding-row > button {
-  white-space: normal;
-}
-button.earlier-line {
-  display: block;
-  min-height: 0;
-  padding: 7px 10px;
-  border: 0;
-  background: var(--fund-bg);
-  color: var(--fund);
-  font-size: 13.5px;
-  line-height: 1.35;
-  text-align: left;
-}
-button.earlier-line:hover {
-  text-decoration: underline;
-}
-.list-group {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 9px 12px 7px;
-  background: var(--soft);
-  font-size: 14px;
-  font-weight: 700;
-}
-.list-hint {
-  margin: -5px 12px 6px 38px;
-  font-size: 13px;
-  color: var(--muted);
-}
-.finding-row {
-  display: flex;
-  gap: 9px;
-  align-items: flex-start;
-  padding: 0 12px;
-  scroll-margin: 40px 0 8px;
-}
-.finding-row > input {
-  margin-top: 13px;
-}
-.finding-row > .no-check {
-  flex: none;
-  width: 17px;
-}
-.finding-row > button {
-  flex: 1;
-  display: block;
-  min-height: 0;
-  padding: 9px 0 10px;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  border-radius: 0;
-  background: none;
-  font-weight: 500;
-  text-align: left;
-}
-.finding-row .t {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  line-clamp: 2;
-  overflow: hidden;
-  line-height: 1.35;
-}
-.finding-row .m {
-  display: block;
-  margin-top: 2px;
-  font-size: 13px;
-  font-weight: 400;
-  color: var(--muted);
-}
-.finding-row .m b {
-  font-weight: 600;
-}
-.finding-row:hover {
-  background: var(--hover);
-}
-.finding-row.on {
-  background: #fff;
-  box-shadow: inset 0 0 0 2px var(--ink);
-}
-.finding-row.on > button {
-  border-bottom-color: transparent;
-}
-.finding-row.on .t {
-  font-weight: 700;
-}
-.bulk {
-  flex: none;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 9px 12px;
-  background: var(--ink);
-  color: #fff;
-}
-
-/* One finding */
-.finding {
-  max-width: 760px;
-  padding: 18px 24px 26px;
-}
-.finding h2 {
-  font-size: 24px;
-  margin: 12px 0 8px;
-  overflow-wrap: anywhere;
-}
-.finding h3 {
-  font-size: 15px;
-  margin: 20px 0 5px;
-}
-.finding p {
-  margin: 0;
-}
-.quotes {
-  display: grid;
-  gap: 10px;
-  margin-top: 14px;
-}
-button.quote {
-  display: block;
-  width: 100%;
-  padding: 10px 13px 12px;
-  border-color: var(--line);
-  border-radius: 10px;
-  background: var(--soft);
-  font-weight: 400;
-  text-align: left;
-}
-button.quote:hover,
-button.quote.on {
-  border-color: var(--ink);
-}
-button.quote.on {
-  box-shadow: inset 0 0 0 1px var(--ink);
-}
-button.quote.unverified {
-  border: 2px dashed #b98a1c;
-  background: #fff8e6;
-}
-.quote-head {
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 4px;
-  font-size: 14px;
-}
-.quote .words,
 blockquote {
   font: 16px/1.5 var(--doc);
   overflow-wrap: anywhere;
@@ -823,41 +622,6 @@ mark.S2 {
 mark.S3 {
   background: var(--s3-mark);
 }
-.finding .ask {
-  font-size: 17px;
-  line-height: 1.45;
-  margin-bottom: 4px;
-}
-.finding .fix {
-  margin-top: 10px;
-  font-weight: 600;
-}
-.fix del {
-  color: var(--s1);
-}
-.fix ins {
-  color: var(--ok);
-  text-decoration: none;
-}
-.precedent,
-.decision {
-  margin-top: 16px;
-  padding: 11px 14px;
-  border-radius: 10px;
-  background: var(--fund-bg);
-}
-.precedent.recurring {
-  margin: 10px 0 14px;
-  background: var(--s1-bg);
-}
-.precedent button {
-  margin-top: 9px;
-}
-.found-by {
-  border-top: 1px solid var(--line);
-  padding-top: 10px;
-  margin-top: 22px !important;
-}
 .decide {
   flex: none;
   display: grid;
@@ -869,24 +633,8 @@ mark.S3 {
 .decide .error {
   margin: 0;
 }
-.toast {
-  position: absolute;
-  z-index: 20;
-  left: 50%;
-  bottom: 80px;
-  transform: translateX(-50%);
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  max-width: calc(100% - 24px);
-  padding: 10px 16px;
-  border-radius: 10px;
-  background: var(--ink);
-  color: #fff;
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.3);
-}
 
-/* The document beside the finding */
+/* The text of a section */
 .doc {
   margin: 14px;
   padding: 26px 30px 60px;
@@ -901,10 +649,6 @@ mark.S3 {
   font-weight: 700;
   margin-top: 20px;
 }
-.doc .cited {
-  background: #fff8e6;
-  box-shadow: 0 0 0 6px #fff8e6;
-}
 .doc mark {
   cursor: pointer;
 }
@@ -912,27 +656,8 @@ mark.S3 {
   outline: 2px solid var(--ink);
   outline-offset: 1px;
 }
-.facts {
-  list-style: none;
-  margin: 14px;
-  padding: 6px 16px;
-  background: #fff;
-}
-.facts li {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
-}
-.facts li:last-child {
-  border-bottom: 0;
-}
 
 /* Read and sign: the sections on the left, one section with its findings and its signature beside them. */
-.panes.two {
-  grid-template-columns: minmax(290px, 1fr) minmax(0, 3fr);
-}
 .gate p,
 .gate ul {
   margin: 0;
@@ -1424,23 +1149,9 @@ pre.email {
   }
 }
 
-/* Laptop and tablet: the finding and the document take turns in one column. */
 @media (max-width: 1180px) {
   .panes {
-    grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
-  }
-  .only-narrow {
-    display: inline-flex !important;
-  }
-  .panes:not([data-pane="document"]) .pane-document,
-  .panes[data-pane="document"] .pane-finding {
-    display: none;
-  }
-  .panes.two {
     grid-template-columns: minmax(250px, 300px) minmax(0, 1fr);
-  }
-  .panes.two[data-pane] .pane-document {
-    display: flex;
   }
   header.top .who span {
     display: none;
@@ -1548,11 +1259,10 @@ pre.email {
   .sheet {
     padding: 16px;
   }
-  .panes,
-  .panes.two {
+  .panes {
     grid-template-columns: minmax(0, 1fr);
   }
-  .panes.two[data-pane="list"] .pane-document {
+  .panes[data-pane="list"] .pane-document {
     display: none;
   }
   .reading .doc {
@@ -1581,7 +1291,6 @@ pre.email {
   .only-phone {
     display: inline-flex !important;
   }
-  .panes[data-pane="list"] .pane-finding,
   .panes:not([data-pane="list"]) .pane-list {
     display: none;
   }
@@ -1594,12 +1303,6 @@ pre.email {
   .pane-bar {
     padding: 8px 12px;
     flex-wrap: wrap;
-  }
-  .finding {
-    padding: 14px 16px 22px;
-  }
-  .finding h2 {
-    font-size: 21px;
   }
   .decide {
     padding: 10px 16px;
@@ -1642,9 +1345,6 @@ pre.email {
   .investor,
   .audit li {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .filters select {
-    font-size: 16px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1878,8 +1578,7 @@ mark.ok {
   max-width: 1180px;
 }
 .main-view .walk-steps,
-.main-view > .panel,
-.main-view .legal {
+.main-view > .panel {
   max-width: 980px;
 }
 .main-view h2.big {
@@ -1889,42 +1588,6 @@ mark.ok {
 .main-view .panel {
   margin: 0 0 14px;
   padding: 18px 22px;
-}
-.legal section {
-  margin-bottom: 26px;
-}
-.legal section > h2 {
-  margin: 22px 0 2px;
-}
-.legal section > p {
-  margin: 0 0 10px;
-}
-.q-line,
-.q-kind {
-  margin-bottom: 8px;
-  padding: 14px 18px 16px;
-  border-radius: 10px;
-  background: var(--panel);
-}
-.q-line h3 {
-  margin: 0 0 8px;
-  overflow-wrap: anywhere;
-}
-.q-line p,
-.q-kind p {
-  margin: 0 0 10px;
-}
-.q-line.done,
-.q-kind.done {
-  background: none;
-  box-shadow: inset 0 0 0 1px var(--line);
-}
-.q-line.done {
-  padding: 10px 18px;
-}
-.q-line.done h3 {
-  margin-bottom: 2px;
-  font-size: 15px;
 }
 .decided {
   display: flex;
@@ -1937,10 +1600,6 @@ mark.ok {
 }
 .decided button {
   flex: none;
-}
-.q-line.done p,
-.q-kind.done p {
-  margin: 0;
 }
 .q-quotes {
   display: grid;
@@ -1968,14 +1627,7 @@ mark.ok {
   background: none;
   box-shadow: inset 0 0 0 1.5px var(--s1);
 }
-.q-kind .q-line {
-  margin: 10px 0 0;
-  padding: 12px 0 4px;
-  border-radius: 0;
-  border-top: 1px solid var(--line);
-  box-shadow: none;
-}
-/* The number of a problem, the same in both views. */
+/* The number of a problem. */
 .no {
   display: inline-block;
   min-width: 23px;
@@ -1985,9 +1637,11 @@ mark.ok {
   color: #fff;
   font: 600 13px/23px var(--ui);
   text-align: center;
+  flex: none;
+  white-space: nowrap;
 }
 
-/* Two ways to see one contract: all of it with notes in the margin, or only the problems. */
+/* The full contract with notes in the margin, and what stays in view above it. */
 .views-bar {
   position: sticky;
   top: 0;
@@ -2179,6 +1833,7 @@ mark.ok {
 .note-head {
   display: flex;
   align-items: flex-start;
+  justify-content: flex-start;
   gap: 8px;
   width: 100%;
   min-height: 0;
@@ -2218,18 +1873,48 @@ mark.ok {
   color: var(--ok);
   font-weight: 600;
 }
-.q-kind summary {
+/* Small things of one kind, decided together from the note of one of them. */
+.same-kind {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.same-kind summary {
   cursor: pointer;
 }
-.q-kind ul {
-  margin: 8px 0 0;
-  padding-left: 20px;
+.same-kind ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
 }
-.q-kind li {
-  margin-bottom: 4px;
+.same-kind li button {
+  display: block;
+  min-height: 30px;
+  text-align: left;
+  white-space: normal;
 }
-.q-kind .row {
-  margin-top: 10px;
+.side-note .still {
+  color: var(--s1);
+  font-weight: 600;
+}
+/* Asks for a name beside the button that needs it. */
+.ask-here {
+  position: fixed;
+  z-index: 40;
+  width: min(330px, calc(100vw - 24px));
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: var(--panel);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 12px 34px rgb(0 0 0 / 0.28);
+}
+.ask-here label {
+  display: grid;
+  gap: 5px;
+}
+.ask-here p {
+  margin: 8px 0 10px;
 }
 .legal-go {
   position: sticky;
@@ -2312,8 +1997,6 @@ mark.ok {
 }
 @media (max-width: 720px) {
   .main-view .panel,
-  .q-line,
-  .q-kind,
   .fund-list .panel,
   .fund-page > .panel {
     padding: 14px 14px 16px;
@@ -2354,12 +2037,6 @@ mark.ok {
     margin: 0 -12px 16px;
     padding: 16px 14px 24px;
     font-size: 16px;
-  }
-  .views-bar .seg {
-    flex: 1 1 100%;
-  }
-  .views-bar .seg button {
-    flex: 1;
   }
 }
 

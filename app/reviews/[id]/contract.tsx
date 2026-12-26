@@ -3,13 +3,15 @@
 // words are marked. Where something is missing, a line stands in the text at the place it belongs. A problem
 // in two places has a note at each, and one press goes from one to the other.
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
-import type { Review } from "@core/types";
-import type { Weighed } from "@core/review/legal";
+import type { PrecedentMatch } from "@core/learning/precedents";
+import type { Issue, Review } from "@core/types";
+import type { SmallKind, Weighed } from "@core/review/legal";
 import { level, pieces, whyOf, type Mark, type Placed } from "@core/review/places";
 import { letters, type Evidence } from "@core/review/evidence";
-import { statusOf } from "@core/review/workflow";
+import { isResolved, statusOf } from "@core/review/workflow";
 import { where } from "@core/review/export";
 import { Decision, standing } from "./decision";
+import { earlierLabel } from "./earlier";
 import { EvidenceBox, ProofNote } from "./evidence";
 import type { Act } from "./page";
 
@@ -21,24 +23,28 @@ export interface Spot {
 
 export function Contract({
   review,
+  precedents,
   list,
   weights,
+  kinds,
   at,
   go,
-  toList,
   act,
   live,
+  past,
   evidence,
 }: {
   review: Review;
+  precedents: Record<string, PrecedentMatch[]>;
   evidence: Evidence | null; // switched on: what the AI finds fine
   list: Placed[];
   weights: Map<string, Weighed>;
+  kinds: SmallKind[];
   at: Spot | null;
   go: (id: string, place: number, jump?: boolean) => void;
-  toList: (id: string) => void;
   act: Act;
   live: boolean;
+  past: boolean;
 }) {
   const box = useRef<HTMLDivElement | null>(null);
   const jump = at?.jump ?? 0;
@@ -81,14 +87,14 @@ export function Contract({
       p={p}
       place={place}
       on={at?.id === p.issue.id && (at.place === place || (at.place === -2 && place === -1))}
-      {...{ review, go, toList, act, live }}
+      {...{ review, list, go, act, live, past }}
+      earlier={precedents[p.issue.id] ?? []}
       w={weights.get(p.issue.id)}
+      kind={kinds.find((k) => k.issues.some((i) => i.id === p.issue.id))}
     />
   );
   const tone = (p: Placed, place: number) => {
-    const st = statusOf(review, p.issue.id);
-    const closed = st === "dismissed" || st === "accepted" || st.startsWith("fund-");
-    return `w-${closed ? "closed" : (weights.get(p.issue.id)?.weight ?? "worth")} ${at?.id !== p.issue.id ? "" : at.place === place ? "on here" : "on"}`;
+    return `w-${isResolved(review, p.issue.id) ? "closed" : (weights.get(p.issue.id)?.weight ?? "worth")} ${at?.id !== p.issue.id ? "" : at.place === place ? "on here" : "on"}`;
   };
 
   return (
@@ -179,21 +185,27 @@ function Note({
   place,
   on,
   review,
+  list,
+  earlier,
   w,
+  kind,
   go,
-  toList,
   act,
   live,
+  past,
 }: {
   p: Placed;
   place: number;
   on: boolean;
   review: Review;
+  list: Placed[];
+  earlier: PrecedentMatch[]; // what this fund answered on it, or on one like it
   w?: Weighed;
+  kind?: SmallKind; // of a small thing: the others like it
   go: (id: string, place: number, jump?: boolean) => void;
-  toList: (id: string) => void;
   act: Act;
   live: boolean;
+  past: boolean;
 }) {
   const i = p.issue;
   const doc = review.result.doc;
@@ -210,6 +222,9 @@ function Note({
         <span className="no">{p.n}</span>
         <b>{i.title}</b>
       </button>
+      {!closed && w?.weight === "back" && <p className="still">Not settled by the fund&apos;s answer</p>}
+      {!closed && w?.weight === "check" && p.places.length > 0 && <p className="still">Look this up yourself</p>}
+      {!closed && w?.weight !== "back" && earlier.length > 0 && <p className="still">{earlierLabel(earlier)}</p>}
       {(on || (!closed && w?.weight !== "small")) && <p className={on ? "" : "short"}>{whyOf(i)}</p>}
       {p.invented.length > 0 && (
         <p>
@@ -231,15 +246,67 @@ function Note({
         ))}
       {on ? (
         <div className="note-body">
-          <Decision i={i} review={review} act={act} w={w} live={live} />
-          <button className="link" onClick={() => toList(i.id)}>
-            See it in the list
-          </button>
+          <Decision {...{ i, review, earlier, act, w, live, past }} />
+          {live && !closed && kind && <SameKind {...{ i, kind, review, list, go, act }} />}
         </div>
       ) : (
         state && <p className="state">{state}</p>
       )}
     </aside>
+  );
+}
+
+// The other small things of the same kind: where they stand, and one decision for all that are still open.
+function SameKind({
+  i,
+  kind,
+  review,
+  list,
+  go,
+  act,
+}: {
+  i: Issue;
+  kind: SmallKind;
+  review: Review;
+  list: Placed[];
+  go: (id: string, place: number) => void;
+  act: Act;
+}) {
+  const open = kind.issues.filter((x) => statusOf(review, x.id) === "open");
+  const others = list.filter((p) => p.issue.id !== i.id && open.some((x) => x.id === p.issue.id));
+  if (others.length === 0) return null;
+  const ids = open.map((x) => x.id);
+  return (
+    <div className="same-kind">
+      <details>
+        <summary>
+          <b>
+            {kind.name}: {others.length} more like this
+          </b>
+        </summary>
+        <ul>
+          {others.map((p) => (
+            <li key={p.issue.id}>
+              <button className="link" onClick={() => go(p.issue.id, p.places.length ? 0 : -1)}>
+                {p.n}. {p.issue.title}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </details>
+      <p className="muted">{kind.note}</p>
+      <div className="row">
+        <button
+          className="small-btn"
+          onClick={() => act({ type: "set-aside", issueIds: ids, note: `Small things set aside together: ${kind.name.toLowerCase()}.` })}
+        >
+          Set all {open.length} aside
+        </button>
+        <button className="small-btn" onClick={() => act({ type: "add-to-checklist", issueIds: ids })}>
+          Ask the fund about all {open.length}
+        </button>
+      </div>
+    </div>
   );
 }
 

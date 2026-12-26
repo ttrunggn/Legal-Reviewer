@@ -1,7 +1,8 @@
-// POST: load the demo round 1 (Kestrel Bay booklet, checklist sent, fund answers recorded).
-// Loading it again replaces the earlier demo round 1 instead of adding a second copy.
+// POST: opens the sample that a fund has already answered (Kestrel Bay): the first version with its questions
+// and made-up answers, and the corrected file checked against them. Gives back the corrected file's page.
 import { NextResponse } from "next/server";
-import { loadDemoRound1 } from "@server/demo";
+import { openAnsweredSample } from "@server/demo";
+import { GUEST } from "@server/samples";
 import { getStore } from "@server/store";
 
 export const runtime = "nodejs";
@@ -9,9 +10,7 @@ export const runtime = "nodejs";
 export async function POST(req: Request) {
   try {
     const { actor } = (await req.json()) as { actor?: string };
-    if (!actor?.trim())
-      return NextResponse.json({ error: "Enter your name first; every decision is recorded with who made it." }, { status: 400 });
-    return NextResponse.json(await loadDemoRound1(getStore(), actor.trim()));
+    return NextResponse.json(await openAnsweredSample(getStore(), actor?.trim() || GUEST));
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }

@@ -6,6 +6,7 @@ import "@fontsource-variable/source-serif-4/opsz.css";
 import "./globals.css";
 import { Nav } from "./components/nav";
 import { ActorBox } from "./components/actor";
+import { AskName } from "./components/ask-name";
 
 export const metadata: Metadata = {
   title: "The Legal Reviewer",
@@ -25,6 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <ActorBox />
         </header>
         <main>{children}</main>
+        <AskName />
       </body>
     </html>
   );

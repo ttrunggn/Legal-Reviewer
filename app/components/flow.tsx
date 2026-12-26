@@ -2,7 +2,7 @@
 // contract's own page.
 export const STEPS = {
   check: ["The app", "checks the contract"],
-  legal: ["Your Legal team", "goes through the list and approves the questions for the fund"],
+  legal: ["Your Legal team", "reads the contract and approves the questions for the fund"],
   fund: ["The fund", "opens a link, answers, and sends a corrected contract"],
   again: ["The app", "checks the corrected contract against those answers"],
   sign: ["Your team", "reads all of it and signs"],

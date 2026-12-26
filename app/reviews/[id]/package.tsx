@@ -17,7 +17,7 @@ export function Package({
   act,
   error,
   onBack,
-  openFinding,
+  openNote,
 }: {
   review: Review;
   summary: ReviewSummary;
@@ -26,7 +26,7 @@ export function Package({
   act: Act;
   error: string;
   onBack: () => void;
-  openFinding: (id: string) => void;
+  openNote: (id: string) => void;
 }) {
   const count = (state: ItemView["state"]) => items.filter((i) => i.state === state).length;
   const lists = [
@@ -62,7 +62,7 @@ export function Package({
                 {items
                   .filter((i) => i.item.scope === scope)
                   .map((i) => (
-                    <Item key={i.item.id} v={i} review={review} act={act} openFinding={openFinding} />
+                    <Item key={i.item.id} v={i} review={review} act={act} openNote={openNote} />
                   ))}
               </ul>
             </section>
@@ -85,7 +85,7 @@ function status(v: ItemView): { text: string; tone: string } {
   return { text: `${plural(v.open, "problem")} open`, tone: v.findings.some((i) => i.severity === "S1") ? "sev-text-S1" : "warn-text" };
 }
 
-function Item({ v, review, act, openFinding }: { v: ItemView; review: Review; act: Act; openFinding: (id: string) => void }) {
+function Item({ v, review, act, openNote }: { v: ItemView; review: Review; act: Act; openNote: (id: string) => void }) {
   const { item } = v;
   const s = status(v);
   const byHand = item.scope === "document" && !!v.reason;
@@ -94,7 +94,7 @@ function Item({ v, review, act, openFinding }: { v: ItemView; review: Review; ac
       <div className="name">
         <span className="muted small">{item.id}</span> <b>{item.name}</b>
         {v.findings.map((i: Issue) => (
-          <button key={i.id} className="link small" onClick={() => openFinding(i.id)}>
+          <button key={i.id} className="link small" onClick={() => openNote(i.id)}>
             {i.title}
             {isResolved(review, i.id) && " (settled)"}
           </button>

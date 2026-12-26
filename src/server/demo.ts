@@ -9,7 +9,8 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { analyze } from "./analyze";
-import type { ReviewStore } from "./store";
+import { createReview } from "./new-review";
+import { ConflictError, type ReviewStore } from "./store";
 import { applyAction, needsHumanReview } from "@core/review/workflow";
 import type { AuditEvent, Issue, Review } from "@core/types";
 import { newReview } from "@core/review/migrate";
@@ -29,6 +30,7 @@ export function answerFor(script: Script, issue: Issue): FundAnswer {
 }
 
 const FILE_NAME = "kestrel-bay-subscription-booklet.docx";
+const CORRECTED = "kestrel-bay-subscription-booklet-v2.docx";
 const DETAIL_PREFIX = "Demo round 1:";
 
 // A demo round 1 review. Reviews saved before the `demo` marker existed are recognised by their
@@ -93,4 +95,21 @@ export async function loadDemoRound1(store: ReviewStore, actor: string): Promise
   const review: Review = { ...fresh, rev: before.rev, createdAt: before.createdAt, audit: [...before.audit, ...events] };
   await store.update(review, events);
   return { id: review.id, replaced: true };
+}
+
+// Opens the corrected file as the answer to round 1, so its page always starts with what the fund's answers
+// settled. Round 1 is put back to how the fund answered it first, whatever was opened before.
+export async function openAnsweredSample(store: ReviewStore, actor: string): Promise<{ id: string; first: string }> {
+  const first = await loadDemoRound1(store, actor).catch(async (e) => {
+    // Somebody else opened it at the same moment: theirs is just as fresh.
+    const theirs = e instanceof ConflictError && (await store.list()).find(isDemoRound1);
+    if (!theirs) throw e;
+    return theirs;
+  });
+  const review = await createReview(
+    store,
+    { buffer: await readFile(path.join(process.cwd(), "samples", CORRECTED)), name: CORRECTED, format: "docx" },
+    { actor, ai: "saved", launch: async () => {}, answers: (await store.get(first.id)) ?? undefined },
+  );
+  return { id: review.id, first: first.id };
 }

@@ -1,6 +1,6 @@
-// The one list the Legal team goes through before anything is sent to the fund: what has to be settled before
-// the form, what is worth asking, and the small things, put together by kind so that they cost one decision
-// instead of one each. Nothing is hidden: a kind always shows its count and its lines.
+// What the Legal team decides before anything is sent to the fund: what has to be settled before the form, what
+// is worth asking, and the small things, put together by kind so that they cost one decision instead of one
+// each. Nothing is hidden: the note of a small thing names the others of its kind.
 import type { Issue, Review } from "../types";
 import { needsHumanReview } from "./workflow";
 
@@ -71,7 +71,7 @@ export function legalList(review: Review): LegalList {
   };
 }
 
-// What one problem is for the Legal team, in every view of the contract.
+// What one problem is for the Legal team.
 export type Weight = "back" | "must" | "check" | "worth" | "small";
 export interface Weighed {
   weight: Weight;

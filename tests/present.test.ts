@@ -1,6 +1,6 @@
 // What the screens say about a finding or a document: the next step, titles, and quotes in context.
 import { describe, expect, it } from "vitest";
-import { excerpt, leadText, nextStep, readableName, stageOf } from "@core/review/present";
+import { leadText, nextStep, readableName, stageOf } from "@core/review/present";
 import { applyAction, fundAction, summarize } from "@core/review/workflow";
 import { newReview } from "@core/review/migrate";
 import type { Review } from "@core/types";
@@ -106,30 +106,10 @@ describe("text shown for a finding", () => {
     for (const x of r.result.issues) expect(leadText(x, fundAction(x)), x.title).not.toBe("");
   });
 
-  it("shows a short quote inside its sentence", () => {
-    const text = "First sentence. The Fund is a U.S. Partnership under Annex C (Wire Instructions). Last sentence.";
-    expect(excerpt(text, "Annex C")).toEqual({
-      before: "The Fund is a U.S. Partnership under ",
-      quote: "Annex C",
-      after: " (Wire Instructions).",
-    });
-  });
-
-  it("shortens a very long sentence at a word, and copes with a quote that is not there", () => {
-    const long = `${"alpha ".repeat(60)}TARGET${" omega".repeat(60)}`;
-    const e = excerpt(long, "TARGET");
-    expect(e.before.startsWith("… alpha")).toBe(true);
-    expect(e.after.endsWith("omega …")).toBe(true);
-    expect(e.before.length + e.after.length).toBeLessThan(270);
-    expect(excerpt("Some text.", "missing")).toEqual({ before: "", quote: "missing", after: "" });
-  });
-
   it("keeps every quote of the sample findings intact", async () => {
     const r = await fresh();
     for (const i of r.result.issues)
       for (const q of i.evidence) {
-        const e = excerpt(r.result.doc.paragraphs[q.paraIdx].text, q.quote);
-        expect(e.quote).toBe(q.quote);
         expect(r.result.doc.paragraphs[q.paraIdx].text).toContain(q.quote);
       }
   });

@@ -1,6 +1,6 @@
 // Where each problem stands in the contract: the exact words, the spot where something is missing, or
-// nowhere at all. Both views of a contract (all of it with notes beside it, and only the problems) read this,
-// so a problem has the same number and the same places in both.
+// nowhere at all. The notes beside the contract read this, so a problem has one number, and a note at each of
+// its places.
 import type { Issue, Review, Section } from "../types";
 import { where } from "./export";
 import { valuesOf } from "./workflow";

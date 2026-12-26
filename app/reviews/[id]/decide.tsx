@@ -1,7 +1,6 @@
 "use client";
 // What a reviewer can do with one finding: put it on the checklist for the fund, dismiss it with a
-// reason, or let it go ahead with a written condition. Used beside the section text and on the
-// Findings tab, so the choices are the same in both places.
+// reason, or let it go ahead with a written condition. Used beside the section text in "Read and sign".
 import { useState } from "react";
 import type { Issue, Review } from "@core/types";
 import { needsHumanReview, statusOf, type ReviewAction } from "@core/review/workflow";

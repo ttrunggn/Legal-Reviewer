@@ -15,14 +15,14 @@ const STEPS = [
   ["answered", "Answered"],
 ] as const;
 
-export function Checklists({ review, act, goToFindings }: { review: Review; act: Act; goToFindings: () => void }) {
+export function Checklists({ review, act, goToContract }: { review: Review; act: Act; goToContract: () => void }) {
   if (review.checklists.length === 0)
     return (
       <div className="sheet empty">
         <p className="headline">No question for the fund yet</p>
         <p>On the first page of this contract the Legal team decides what to ask. The questions it keeps are put together here.</p>
-        <button className="primary" onClick={goToFindings}>
-          Go to the problems
+        <button className="primary" onClick={goToContract}>
+          Go to the contract
         </button>
       </div>
     );

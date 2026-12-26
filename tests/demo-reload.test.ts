@@ -1,6 +1,7 @@
 // Loading the closed-loop demo twice must not double the fund answers.
 import { describe, expect, it } from "vitest";
-import { buildDemoRound1, isDemoRound1, loadDemoRound1 } from "@server/demo";
+import { buildDemoRound1, isDemoRound1, loadDemoRound1, openAnsweredSample } from "@server/demo";
+import { summarize } from "@core/review/workflow";
 import type { ReviewStore } from "@server/store";
 import { runFundEval, collectPrecedents } from "@core/learning/precedents";
 import type { AuditEvent, Review } from "@core/types";
@@ -73,5 +74,23 @@ describe("loading the demo round 1 again", async () => {
     const legacy = await buildDemoRound1("Tester");
     delete legacy.demo;
     expect(isDemoRound1(legacy)).toBe(true);
+  });
+});
+
+describe("opening the answered sample", () => {
+  const counts = (r: Review) =>
+    r.answers!.checks.reduce<Record<string, number>>((n, c) => ({ ...n, [c.result]: (n[c.result] ?? 0) + 1 }), {});
+  it("starts with the fund's answers, whatever was opened before", async () => {
+    const store = new MemoryStore();
+    for (let n = 0; n < 2; n++) {
+      const { id, first } = await openAnsweredSample(store, "Guest");
+      const [corrected, one] = [store.rows.get(id)!, store.rows.get(first)!];
+      expect(corrected.answers?.reviewId).toBe(first);
+      expect(counts(corrected)).toEqual({ settled: 14, "no-change": 3, back: 5 });
+      expect(summarize(one, await store.list()).newerId).toBe(id);
+    }
+    const all = await store.list();
+    expect(all.filter(isDemoRound1)).toHaveLength(1);
+    expect(runFundEval(all).totals.answers).toBe(22);
   });
 });
