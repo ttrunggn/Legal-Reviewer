@@ -5,3 +5,4 @@ coverage
 package-lock.json
 samples/**/*.docx
 samples/**/*.pdf
+src/core/checks/guides.generated.ts

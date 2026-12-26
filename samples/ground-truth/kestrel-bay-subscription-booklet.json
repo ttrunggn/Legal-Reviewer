@@ -164,9 +164,18 @@
       "categories": ["missing-component"],
       "anchors": ["Trust"],
       "basis": "A",
-      "severity": "S2",
+      "severity": "S1",
       "layer": "rule",
       "description": "The questionnaire offers 'Trust' investors but the AML list covers only individuals and entities."
+    },
+    {
+      "id": "H19",
+      "categories": ["missing-component"],
+      "anchors": ["in whole or in part"],
+      "basis": "B",
+      "severity": "S2",
+      "layer": "rule",
+      "description": "Not planted: found on Dec 24, 2026 by a new rule and confirmed by reading. The fund may accept part of a subscription, and the signature page has one Commitment line and no place for the accepted amount."
     }
   ]
 }

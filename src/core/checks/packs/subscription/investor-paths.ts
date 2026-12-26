@@ -239,7 +239,7 @@ export function simulateInvestorPaths(doc: DocModel): { paths: InvestorPath[]; i
           severity: "S1",
           resolution: "counsel",
           title: `Questionnaire sends ${pr.type.toLowerCase()} investors to ${unit.label} (${unit.title})`,
-          description: `Following the questionnaire's own instructions, ${who} is told to complete ${unit.label}, whose heading is "${unit.title}". Either the instruction or the heading is wrong, so the online form cannot be built from it as written.`,
+          description: `Following the questionnaire's own instructions, ${who} ${pr.personas.length > 1 ? "are" : "is"} told to complete ${unit.label}, whose heading is "${unit.title}". Either the instruction or the heading is wrong, so the online form cannot be built from it as written.`,
           evidence: [
             { paraIdx: pr.route.paraIdx, quote: pr.route.sentence },
             { paraIdx: unit.paraIdx, quote: unit.title },

@@ -1,8 +1,8 @@
 // Local fallback store: one JSON file per review. Fine for a demo on one machine; not for production.
-import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { AuditEvent, Review } from "@core/types";
-import type { ReviewStore } from ".";
+import { ConflictError, type AiReadingFilter, type ReviewStore } from ".";
 import { migrateReview } from "@core/review/migrate";
 
 const serverless = !!(process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME);
@@ -31,10 +31,20 @@ export class FileStore implements ReviewStore {
     }
   }
   async create(review: Review) {
-    await writeFile(path.join(await this.dir(), `${safe(review.id)}.json`), JSON.stringify(review));
+    // Written beside the old file and then moved over it, so nobody reads half a review.
+    const file = path.join(await this.dir(), `${safe(review.id)}.json`);
+    await writeFile(`${file}.new`, JSON.stringify(review));
+    await rename(`${file}.new`, file);
   }
   async update(review: Review, _events: AuditEvent[]) {
+    if ((await this.get(review.id))?.rev !== review.rev) throw new ConflictError();
     // The audit events are already inside review.audit for this store.
-    await this.create(review);
+    await this.create({ ...review, rev: (review.rev ?? 0) + 1 });
+  }
+  async aiReadings(filter: AiReadingFilter) {
+    const all = "id" in filter ? [await this.get(filter.id)] : await this.list();
+    return all
+      .filter((r) => r?.aiJob && ("key" in filter ? r.aiJob.key === filter.key : !("since" in filter) || r.aiJob.lastAt >= filter.since))
+      .map((r) => ({ id: r!.id, ai: r!.result.ai, job: r!.aiJob! }));
   }
 }

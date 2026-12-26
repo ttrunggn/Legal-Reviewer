@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
+import { reviewAnswer } from "@server/answer";
 import { getStore } from "@server/store";
-import { precedentsFor } from "@core/learning/precedents";
-import { readiness, summarize } from "@core/review/workflow";
 
 export const runtime = "nodejs";
 
@@ -10,10 +9,8 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
   try {
     const store = getStore();
     const review = await store.get(id);
-    if (!review) return NextResponse.json({ error: "Review not found." }, { status: 404 });
-    const all = await store.list();
-    const precedents = precedentsFor(review, all);
-    return NextResponse.json({ review, readiness: readiness(review), summary: summarize(review, all), precedents });
+    if (!review) return NextResponse.json({ error: "This contract is not here any more." }, { status: 404 });
+    return NextResponse.json(await reviewAnswer(store, review));
   } catch (e) {
     return NextResponse.json({ error: (e as Error).message }, { status: 500 });
   }

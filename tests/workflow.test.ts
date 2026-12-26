@@ -4,7 +4,7 @@ import { ActionError, applyAction, readiness, statusOf, type ReviewAction } from
 import { checklistEmail } from "@core/review/export";
 import { migrateReview } from "@core/review/migrate";
 import type { Review } from "@core/types";
-import { analyzeSample, reviewOf } from "./helpers";
+import { analyzeSample, readAll, reviewOf } from "./helpers";
 
 describe("fund checklist workflow", async () => {
   const result = await analyzeSample("lanternfield-subscription-agreement.docx");
@@ -33,11 +33,12 @@ describe("fund checklist workflow", async () => {
     expect(readiness(r)).toBe("blocked");
     refuses("Tester", { type: "record-response", checklistId: cid, issueId: ids[0], outcome: "resolved", note: "" });
   });
-  it("is ready once the fund has answered every item", () => {
+  it("waits for the corrected file once the fund has said that everything is resolved", () => {
     const cid = r.checklists[0].id;
     for (const id of ids) run({ type: "record-response", checklistId: cid, issueId: id, outcome: "resolved", note: "Fixed." });
     expect(r.checklists[0].status).toBe("answered");
-    expect(readiness(r)).toBe("ready");
+    expect(readiness(r)).toBe("to-sign");
+    expect(readiness(readAll(r))).toBe("to-sign"); // this file still has the errors, whoever reads it
     expect(r.audit.every((e) => e.actor === "Tester")).toBe(true);
   });
   it("lists the three groups in order, S1 first in each", () => {
@@ -55,7 +56,8 @@ describe("fund checklist workflow", async () => {
   it("opens a review saved by the first version of the app", () => {
     const old = { ...reviewOf(result), schemaVersion: undefined, checklists: undefined, queries: [] } as unknown as Review;
     const m = migrateReview(old);
-    expect(m.schemaVersion).toBe(2);
+    expect(m.schemaVersion).toBe(3);
     expect(m.checklists).toEqual([]);
+    expect(m.signOff.sections).toEqual({}); // nobody signed anything then, so nothing counts as signed now
   });
 });

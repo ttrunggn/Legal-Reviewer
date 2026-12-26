@@ -72,8 +72,11 @@ const FACT_RULES: FactRule[] = [
     concept: "drawdown-notice-days",
     trigger: /\b(?:Drawdown Notice|capital call|Capital Call Notice|call notice)\b/i,
     extract: (s) => {
-      const m = s.match(/\b(?:\w+\s)?\(?(\d{1,3})\)?\s+(Business Days|business days|calendar days|days)\b/);
-      return m ? { value: m[0], normalized: `${m[1]} ${m[2].toLowerCase().startsWith("business") ? "business days" : "days"}` } : null;
+      // "fifteen (15) Business Days" or "10 Business Days", without the words before ("no less than 10").
+      const m = s.match(/\b(?:\w+\s\((\d{1,3})\)|(\d{1,3}))\s+(Business Days|business days|calendar days|days)\b/);
+      return m
+        ? { value: m[0], normalized: `${m[1] ?? m[2]} ${m[3].toLowerCase().startsWith("business") ? "business days" : "days"}` }
+        : null;
     },
   },
   {

@@ -3,15 +3,15 @@
 // person -> the fund's answer recorded item by item. The app never emails anyone itself.
 import { useState } from "react";
 import type { FundChecklist, Review } from "@core/types";
-import { GROUP_TITLE, fundAction, groupedItems, statusOf } from "@core/review/workflow";
+import { GROUP_TITLE, questionOf, groupedItems, statusOf } from "@core/review/workflow";
 import { where } from "@core/review/export";
 import { CHECKLIST_TEXT, SEVERITY_TEXT, StatusBadge, plural, when } from "../../components/badges";
 import type { Act } from "./page";
 
 const STEPS = [
-  ["draft", "Draft"],
+  ["draft", "Legal check"],
   ["approved", "Approved"],
-  ["sent", "Sent"],
+  ["sent", "With the fund"],
   ["answered", "Answered"],
 ] as const;
 
@@ -19,13 +19,10 @@ export function Checklists({ review, act, goToFindings }: { review: Review; act:
   if (review.checklists.length === 0)
     return (
       <div className="sheet empty">
-        <p className="headline">No checklist yet</p>
-        <p>
-          On the Findings tab, choose &quot;Add to checklist&quot; on the items the fund needs to add, clarify or correct. They are grouped
-          here into one message for the fund.
-        </p>
+        <p className="headline">No question for the fund yet</p>
+        <p>On the first page of this contract the Legal team decides what to ask. The questions it keeps are put together here.</p>
         <button className="primary" onClick={goToFindings}>
-          Go to findings
+          Go to the problems
         </button>
       </div>
     );
@@ -47,9 +44,9 @@ function ChecklistCard({ c, review, act }: { c: FundChecklist; review: Review; a
   return (
     <section className="sheet">
       <div className="row">
-        <h2>Checklist C-{c.number}</h2>
+        <h2>Questions for the fund, C-{c.number}</h2>
         <span className="muted">
-          {plural(c.issueIds.length, "item")}
+          {plural(c.issueIds.length, "question")}
           {c.status !== "draft" ? `, ${answered} answered` : ""} · drafted by {c.createdBy}
           {c.approvedBy ? ` · approved by ${c.approvedBy}` : ""}
           {c.sentAt ? ` · sent ${when(c.sentAt)}` : ""}
@@ -83,16 +80,13 @@ function ChecklistCard({ c, review, act }: { c: FundChecklist; review: Review; a
               Download email draft (.eml)
             </a>
             <a className="btn" href={`${base}?format=html`} target="_blank" rel="noreferrer">
-              Printable checklist
+              Printable list
             </a>
           </>
         )}
       </div>
       {c.status === "draft" && (
-        <p className="small muted">
-          A person must approve this checklist before it can be exported. Remove anything that should not go to the fund first. New items
-          you add from the Findings tab join this draft.
-        </p>
+        <p className="small muted">A person of the Legal team approves these questions first. Nothing can be sent before that.</p>
       )}
       {c.status === "approved" && (
         <p className="small muted">Send the email yourself, then mark it as sent. The app never emails anyone.</p>
@@ -110,7 +104,7 @@ function ChecklistCard({ c, review, act }: { c: FundChecklist; review: Review; a
                   <b className={`sev-text-${i.severity}`}>{SEVERITY_TEXT[i.severity]}</b> ·{" "}
                   {i.evidence.map((e) => where(e.sectionId)).join(", ")}
                 </div>
-                <p>{fundAction(i)}</p>
+                <p>{questionOf(review, i)}</p>
               </div>
               <div className="answer">
                 <Response c={c} issueId={i.id} review={review} act={act} />
@@ -129,7 +123,7 @@ function Response({ c, issueId, review, act }: { c: FundChecklist; issueId: stri
   if (c.status === "draft")
     return (
       <button className="small-btn" onClick={() => act({ type: "remove-from-checklist", checklistId: c.id, issueId })}>
-        Remove from checklist
+        Do not ask this
       </button>
     );
   if (r)
@@ -142,7 +136,7 @@ function Response({ c, issueId, review, act }: { c: FundChecklist; issueId: stri
         </p>
       </>
     );
-  if (c.status === "approved") return <span className="small muted">Send the checklist, then record the fund&apos;s answer here.</span>;
+  if (c.status === "approved") return <span className="small muted">Send the questions, then record the fund&apos;s answer here.</span>;
   return (
     <>
       <textarea

@@ -1,0 +1,102 @@
+#TITLE SUBSCRIPTION AGREEMENT
+#TITLE LANTERNFIELD GROWTH PARTNERS II, L.P.
+#CENTER (A Delaware Limited Partnership)
+#CENTER FICTIONAL SAMPLE DOCUMENT. All names, parties and terms are invented for demonstration purposes.
+This Subscription Agreement (this "Agreement") is entered into by and among Lanternfield Growth Partners II, L.P., a Delaware limited partnership (the "Partnership"), Lanternfield GP II, LLC, a Delaware limited liability company, in its capacity as general partner of the Partnership (the "General Partner"), and the undersigned subscriber (the "Investor").
+#H ARTICLE I. DEFINITIONS
+1.1 Defined Terms. As used in this Agreement, the following terms have the meanings set forth below.
+"Accredited Investor" has the meaning given to such term in Rule 501(a) of Regulation D under the Securities Act.
+"Business Day" means any day other than a Saturday, a Sunday or a day on which commercial banks in New York, New York are authorized or required by law to close.
+"Capital Account" means the account that the Partnership keeps for each Limited Partner under the Partnership Agreement.
+"Capital Commitment" means the amount set forth as the Investor's capital commitment on the signature page of this Agreement, as accepted by the General Partner.
+"Capital Contribution" means any amount contributed by the Investor to the Partnership in respect of its Capital Commitment.
+"Closing" means each date on which the General Partner admits one or more investors to the Partnership as limited partners.
+"Closing Date" means the date of the Closing at which the Investor is admitted to the Partnership.
+"Code" means the U.S. Internal Revenue Code of 1986, as amended.
+"Drawdown Notice" means a written notice delivered by the General Partner to the Investor requesting a Capital Contribution.
+"ERISA" means the U.S. Employee Retirement Income Security Act of 1974, as amended.
+"Final Closing" means the last Closing, which shall occur no later than June 30, 2027.
+"Investment Company Act" means the U.S. Investment Company Act of 1940, as amended.
+"Limited Partner" means each person admitted to the Partnership as a limited partner in accordance with the Partnership Agreement.
+"Management Company" means Lanternfield Capital Management LLC, a Delaware limited liability company and the investment adviser of the Partnership.
+"Partnership Agreement" means the Amended and Restated Limited Partnership Agreement of the Partnership, as amended from time to time.
+"Qualified Purchaser" has the meaning given to such term in Section 2(a)(51) of the Investment Company Act.
+"Securities Act" means the U.S. Securities Act of 1933, as amended.
+"Subscription Documents" means this Agreement, the Investor Questionnaire attached as Annex A and the AML Checklist attached as Annex B.
+"Transfer" means any sale, assignment, pledge or other disposition of all or any part of the Investor's interest in the Partnership.
+1.2 Interpretation. Headings are for convenience only. The word "including" means "including without limitation". References to Articles, Sections and Annexes are to the articles and sections of, and the annexes to, this Agreement.
+#H ARTICLE II. SUBSCRIPTION
+2.1 Subscription. Subject to the terms of this Agreement and the Partnership Agreement, the Investor hereby irrevocably subscribes for a limited partner interest in the Partnership and agrees to make Capital Contributions in an aggregate amount not exceeding its Capital Commitment.
+2.2 Minimum Commitment. The minimum Capital Commitment of each Limited Partner is $1,000,000, although the General Partner may accept a smaller Capital Commitment in its sole discretion.
+2.3 Acceptance. The General Partner may accept or reject this subscription, in whole or in part, for any reason. Capital Commitments in excess of five million U.S. dollars (US$5,000,000) require the prior written approval of the investment committee of the Management Company.
+2.4 Closings. The Investor will be admitted to the Partnership at a Closing selected by the General Partner. The General Partner currently expects to hold the Final Closing on or before June 30, 2027.
+2.5 Management Fee. The Partnership will pay the Management Company an annual management fee equal to 2.0% of the aggregate Capital Commitments, as further described in the Partnership Agreement.
+#H ARTICLE III. CAPITAL CONTRIBUTIONS
+3.1 Drawdowns. The Investor shall make Capital Contributions from time to time upon receipt of a Drawdown Notice. Each Drawdown Notice will specify the amount due and the due date, which will be no earlier than ten (10) Business Days after the date of the Drawdown Notice.
+3.2 Payment. All Capital Contributions shall be paid by wire transfer of immediately available funds to the account specified in Annex C (Wire Instructions).
+3.3 Initial Contribution. On the Closing at which the Investor is admitted, the Investor shall contribute the percentage of its Capital Commitment specified by the General Partner in the related Drawdown Notice.
+3.4 Allocation. Each Capital Contribution shall be credited to the Investor's Capital Account on the date on which it is received by the Partnership.
+3.5 Default. If the Investor fails to pay any Capital Contribution within ten (10) Business Days after the due date, the General Partner may exercise any of the remedies described in the Partnership Agreement, including the forfeiture of a portion of the Investor's interest.
+#H ARTICLE IV. REPRESENTATIONS AND WARRANTIES OF THE INVESTOR
+4.1 Investor Status. The Investor represents and warrants to the Partnership and the General Partner that:
+(a) the Investor is a Qualified Purchaser;
+(b) the Investor is acquiring its interest for its own account, for investment purposes only, and not with a view to any distribution;
+(c) the Investor has such knowledge and experience in financial and business matters that it is capable of evaluating the merits and risks of an investment in the Partnership;
+(d) the Investor understands that the interests have not been registered under the Securities Act and that the Partnership will not be registered under the Investment Company Act;
+(e) the Investor is not, and is not acting on behalf of, a person subject to sanctions administered by any governmental authority;
+(f) the information provided by the Investor in the Subscription Documents is complete and accurate; and
+(g) the Investor will notify the General Partner promptly if any representation in this Section 4.1 ceases to be true.
+4.2 ERISA. If the Investor is a benefit plan investor within the meaning of ERISA, the Investor shall complete Part E of the Investor Questionnaire.
+4.3 Tax Matters. The Investor shall deliver to the General Partner a properly completed IRS Form W-9 or the applicable IRS Form W-8 and shall receive written notice of any change in the tax treatment of the Partnership. The Investor acknowledges that the Partnership intends to be treated as a partnership for purposes of the Code.
+4.4 Reliance. The Investor acknowledges that the General Partner will rely on the representations in Section 4.1(a) in determining whether the Partnership qualifies for an exemption from registration.
+#H ARTICLE V. ANTI-MONEY LAUNDERING
+5.1 Compliance. The Investor shall provide the documents listed in Annex B and such other information as the General Partner may reasonably request to comply with applicable anti-money laundering laws.
+5.2 Source of Funds. The Investor represents that the funds used for its Capital Contributions are not derived from any unlawful activity.
+5.3 Disclosure. The General Partner and/or the Management Company may disclose information about the Investor to governmental authorities to the extent required by applicable law.
+#H ARTICLE VI. TRANSFERS
+6.1 Restrictions. The Investor understands that the interests are subject to the restrictions on Transfer set forth in the Partnership Agreement and in the Subscription Documents.
+6.2 Consent. The Investor may not Transfer its interest without the prior written consent of the General Partner, which consent may be withheld in the General Partner's sole and absolute discretion.
+6.3 Requests. The General Partner shall answer each request for consent to a Transfer in writing. Section 6.2 applies to its decision.
+#H ARTICLE VII. CONFIDENTIALITY
+7.1 Confidential Information. The Investor shall keep confidential all information received from the Partnership, except as required by law or as permitted by the Partnership Agreement.
+7.2 Notices. All notices under this Agreement shall be in writing and delivered to the addresses set forth on the signature page.
+#H ARTICLE VIII. MISCELLANEOUS
+8.1 Survival. The representations and warranties in Article IV shall survive the Final Closing.
+8.2 Counterparts. This Agreement may be executed in counterparts, including by electronic signature, each of which shall be deemed an original.
+8.3 Amendments. This Agreement may be amended only in writing signed by the Investor and the General Partner.
+#H ARTICLE IX. GOVERNING LAW
+9.1 Governing Law. This Agreement shall be governed by and construed in accordance with the laws of the State of Delaware.
+9.2 Jurisdiction. Each party submits to the exclusive jurisdiction of the state and federal courts located in the State of Delaware.
+9.3 Entire Agreement. This Agreement, together with the Partnership Agreement constitutes the entire agreement of the parties with respect to its subject matter.
+#PAGEBREAK
+#H SIGNATURE PAGE
+IN WITNESS WHEREOF, the Investor has executed this Agreement as of the date set forth below.
+Capital Commitment: US$____________________
+Investor name: ____________________
+Signature: ____________________
+Title, if signing for an entity: ____________________
+Date: ____________________
+Accepted by the General Partner on behalf of the Partnership: ____________________
+#PAGEBREAK
+#H ANNEX A. INVESTOR QUESTIONNAIRE
+Each Investor must complete this Investor Questionnaire. Terms used but not defined in this Annex A have the meanings given in the Agreement.
+#H PART A. TYPE OF INVESTOR
+Please check one: [ ] Individual [ ] Entity
+If the Investor is an individual, complete Part C and Part D. If the Investor is an entity, complete Part B and Part D. If the Investor is not a benefit plan investor, skip Part E and proceed to the signature page.
+#H PART B. ENTITY INVESTORS
+Name of entity: ____________________
+Jurisdiction of organization: ____________________
+The Investor confirms that its proposed Capital Commitment is not less than the minimum Capital Commitment of $1,000,000.
+#H PART C. INDIVIDUAL INVESTORS
+Full legal name: ____________________
+Country of residence: ____________________
+The Investor qualifies as an Accredited Investor because (check all that apply): [ ] net worth exceeds $1,000,000 excluding primary residence [ ] income exceeded $200,000 in each of the two most recent years
+#H PART D. QUALIFIED PURCHASER STATUS
+Each Investor must be a Qualified Purchaser. The Investor qualifies as a Qualified Purchaser because (check one): [ ] it owns not less than $5,000,000 in investments [ ] it is an entity that owns and invests on a discretionary basis not less than $25,000,000 in investments
+#H PART E. BENEFIT PLAN INVESTORS
+Is the Investor a benefit plan investor within the meaning of ERISA? [ ] Yes [ ] No
+By signing below, the Investor confirms that this Agreement is governed by the laws of the State of Delaware.
+#PAGEBREAK
+#H ANNEX B. AML CHECKLIST
+Individual investors: certified copy of passport; proof of address dated within the last three months.
+Entity investors: certificate of formation; list of directors; identification of each beneficial owner holding 25% or more of the entity.

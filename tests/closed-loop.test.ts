@@ -10,9 +10,9 @@ describe("closed loop", async () => {
   const r2 = reviewOf(v2, "r2", "kestrel-bay-subscription-booklet-v2.docx");
   const pm = precedentsFor(r2, [r1, r2]);
 
-  it("builds round 1 answered, marked as demo setup", () => {
+  it("builds round 1 answered, marked as a sample", () => {
     expect(r1.checklists[0].status).toBe("answered");
-    expect(r1.audit.every((e) => e.actor.endsWith("(demo setup)"))).toBe(true);
+    expect(r1.audit.every((e) => e.actor.endsWith("(sample)"))).toBe(true);
   });
   it("shows the fund's earlier answers on round 2", () => {
     const fee = v2.issues.find((i) => i.ruleId === "R-FACT" && /fee/i.test(i.title))!;

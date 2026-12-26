@@ -180,6 +180,10 @@ export const COMMON_MISSPELLINGS: Record<string, string> = {
 };
 
 // Capitalized names that are not defined terms (places, regulators, calendar words, statute names).
+const US_STATES =
+  "Alabama,Alaska,Arizona,Arkansas,California,Colorado,Connecticut,Florida,Georgia,Hawaii,Idaho,Illinois,Indiana,Iowa,Kansas,Kentucky,Louisiana,Maine,Maryland,Massachusetts,Michigan,Minnesota,Mississippi,Missouri,Montana,Nebraska,Nevada,New Hampshire,New Jersey,New Mexico,North Carolina,North Dakota,Ohio,Oklahoma,Oregon,Pennsylvania,Rhode Island,South Carolina,South Dakota,Tennessee,Texas,Utah,Vermont,Virginia,Washington,West Virginia,Wisconsin,Wyoming".split(
+    ",",
+  );
 export const PROPER_NOUN_ALLOWLIST = new Set([
   "United States",
   "United Kingdom",
@@ -230,7 +234,32 @@ export const PROPER_NOUN_ALLOWLIST = new Set([
   "English",
   "Exchange Act",
   "Advisers Act",
+  "America",
+  "Federal",
+  "Puerto Rico",
+  "Virgin Islands",
+  "American Samoa",
+  "Guam",
+  "Northern Mariana Islands",
+  "District of Columbia",
+  "Federal Reserve",
+  "Postal Service",
+  ...US_STATES,
 ]);
+
+// "the Secretary of Agriculture", "the Board of Governors", "the University of Hanoi": names of offices and
+// places. The words after "of" belong to the name.
+export const OFFICE_WORDS =
+  /^(?:Secretary|President|Department|Board|Bureau|Office|University|Bank|Commonwealth|State|District|City|County|Court|Registrar|Ministry|Chamber|Commissioner|Governor)$/;
+// A phrase that ends this way is the name of a law, an authority or an institution, not a term of the contract.
+export const INSTITUTION_END =
+  /\s(?:Act|Code|Commission|Administration|Agency|Authority|System|Service|Treasury|Department|Court|Stock Market|Stock Exchange|Convention|Directive|Protocol)$/;
+
+// Two names for the same party. If only one of them is defined, the other is probably a leftover from another document.
+export const PARTY_SYNONYMS = [
+  ["Fund", "Partnership", "Company", "Issuer"],
+  ["Investor", "Subscriber", "Purchaser"],
+];
 // Phrases starting with these words are references or labels, not defined terms.
 export const STRUCTURAL_WORDS = new Set([
   "Section",

@@ -19,19 +19,16 @@ export function InvestorPaths({ review }: { review: Review }) {
   if (paths.length === 0)
     return (
       <div className="sheet empty">
-        <p>No investor questionnaire with investor types was found in this document, so there are no paths to simulate.</p>
+        <p>No investor questionnaire that sorts investors by type was found in this contract.</p>
       </div>
     );
   const bad = paths.filter((p) => p.problems.length > 0).length;
   return (
     <section className="sheet">
       <h2>
-        {bad} of {paths.length} simulated investors hit a problem
+        {bad} of {paths.length} kinds of investor hit a problem
       </h2>
-      <p className="muted">
-        The app plays each type of investor the questionnaire offers, with each answer to the yes/no questions its instructions depend on,
-        and follows the instructions as written. Problems that need a decision are also on the Findings tab.
-      </p>
+      <p className="muted">What each kind of investor has to fill in when they follow the contract&apos;s instructions as written.</p>
       {paths.map((p) => (
         <div key={p.persona} className="investor">
           <div>

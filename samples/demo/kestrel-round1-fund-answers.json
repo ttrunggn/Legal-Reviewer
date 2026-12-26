@@ -21,6 +21,12 @@
       "note": "Market standard wording for organizational expenses; the fund accepts it."
     },
     {
+      "ruleId": "S-SIGN",
+      "title": "amount the fund accepts",
+      "outcome": "not-applicable",
+      "note": "The acceptance letter states the accepted Commitment."
+    },
+    {
       "ruleId": "R-FACT",
       "title": "Management fee",
       "outcome": "resolved",

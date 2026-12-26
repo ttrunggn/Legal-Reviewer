@@ -1,48 +1,68 @@
-# Closed-loop test guide
+# A guided tour of the whole path
 
-Goal: see the fund's round 1 answers come back as suggestions in round 2, and run the evaluation set built from those same answers.
+You play both sides: first the Legal team, then the fund. Everything here is on made-up samples, and needs no AI key.
 
-## Setup (once)
+On the live app, skip the setup. On your computer: install Node.js 20 or later, open the `legal-reviewer` folder in a terminal, run
+`npm install`, then `npm run dev`, and open http://localhost:3000.
 
-1. Install Node.js 20 or later.
-2. Open the `legal-reviewer` folder in a terminal, run `npm install`, then `npm run dev`.
-3. Open http://localhost:3000 in a browser.
-4. Type your name in the **Reviewer** box at the top right. Every decision is recorded under this name.
+## 1. The Legal team goes through the list once
 
-## Round 1: the original document, already answered by the fund
+1. Click **Add a contract** and type your name at the top. Everything you decide is kept under this name.
+2. Under **Or open a sample**, at **Lanternfield Growth Partners II**, click **Open the Word file**.
+3. The page says "The app found 27 possible problems" and shows the **Full contract**. Click marked words or the note beside them. Where a
+   problem is in two places, the note has a link to the other one.
+4. Turn on **Also show what the AI finds fine, with its evidence**. 23 passages are marked ✓. Click one to see what the AI compared, and what
+   it took for granted.
+5. The box at the top, "Look this up yourself", is a problem for which the AI quoted words that are not in the contract. It is there on
+   purpose, to show that the app holds such a problem back: it cannot go to the fund before you have looked.
+6. Switch to **Only the problems**. It is the same list. Decide each problem under **Must be settled before the online form is built**: **Ask the
+   fund**, or **Not a problem…** with a reason. Decide the small things by kind, for example **Set all 6 aside**.
+7. Click **Approve … questions and get the link**.
 
-5. Go to **New review**, scroll down to **Closed-loop demo** and click **Load demo round 1 (fund already answered)**.
-6. The app opens the review of the Kestrel Bay booklet (original version). Open the **Checklist for the fund** tab: checklist C-1 has been sent, and all 18 items have an answer from the fund. These answers are invented for the demo and are marked "demo setup" in the **Audit trail** tab.
-7. Note the three items the fund answered with **"No change needed"**: Key Person, Exhibit D, and "as soon as practicable". The fund answered **"Resolved"** to all the others. On the management fee, the fund said the fee is 1.75% and that Question 4 will be corrected.
+## 2. The fund answers
 
-## Round 2: the fund sends back a revised document
+8. Click **See the fund's page**. This is all the fund sees: the questions and the quoted words.
+9. Click **Fill in made-up answers**, type a name, and click **Send the answers**. Then click **Send the made-up contract**.
+10. Click **go back to the team's side and see what is left**.
 
-8. Go back to **New review** and, in step 2 of **Closed-loop demo** (**Kestrel Bay ... revised (round 2)**), click **Review Word copy**.
-9. Above the list of findings, a blue line says "5 open findings look like items this fund has answered before". Click it to see only those.
-10. Click a finding in the list to open it. In the list, each one carries a short mark: **Said resolved, still here** (red) or **Answered before** (blue). In the finding itself you will see:
-    - **Management fee 1.75% vs 2.0%** with a **red** box: in round 1 the fund said this was fixed, but the revised document still says 2.0%. This is where the reviewer needs to go back to the fund.
-    - **Key Person**, **Exhibit D** and **as soon as practicable** with a **blue** box: the fund said earlier that no change is needed. Click **Use this answer to dismiss…** and the app copies the earlier answer into the reason box. It only counts once you click **Dismiss with this reason** yourself. The app never decides for you.
-    - **General Partner in lower case** in Section 4.4 (a newly introduced error): a **blue** box and the mark **Similar to one answered before**, because the fund resolved this kind of error in another clause last time. It never said this one was fixed.
-    - The errors the fund really fixed (spelling, Investment Period, Section 7.6, the text aimed at automated tools, the question for ineligible investors, the AML list for trusts) **no longer appear**.
+## 3. Only what is still open comes back
 
-## The evaluation set built from the fund's answers
+11. The page says how many answers were settled by the new file. Annex C is still missing although the fund said it was attached, so it is back with
+    the Legal team, together with the clauses that somebody has to read for their meaning. **See each answer** gives the reason for each.
+12. Ask again, or close each one with a reason. Open the fund's first link again: it is closed.
 
-11. Open **Learning from funds** in the menu bar. It opens with the result: the fund confirmed 15 of the 18 findings it answered, and said 3 need no change.
-12. **Fund-answer eval** re-runs the current checks on the documents funds have answered. Both counts are full today (15/15 confirmed problems still found, 3/3 false alarms still raised) because the checks have not changed. After changing a check, click **Re-run**. If the first count drops, the change lost a problem that a fund had confirmed. If the second count drops, there are fewer false alarms.
-13. **How often funds confirmed each check** starts with the checks that raised something the fund accepts as written. For example, "Defined term never used" has a 0% confirmation rate, meaning the fund considers it normal. Click **12 checks confirmed every time** to see the others. The app never changes a check because of these answers; a person decides.
-14. **Download as golden set (JSON)** downloads the answer key built from the fund's answers, in the same format as the sample answer keys in `samples/ground-truth`. **Fund answers**, at the bottom of the page, lists every answer.
+## 4. Reading and signing
 
-## Loading demo round 1 again
+13. Under **More on this contract**, open **Read and sign**. Each section shows what is left to do in it. The last row, **Whole contract**, holds the 26
+    things that have to be right, each with one honest status.
+14. The online form can be built only when every section and the whole contract are signed and nothing blocking is open. The box at the top of the
+    list says what is missing.
 
-If you click **Load demo round 1** again, the app replaces the earlier demo round 1 with a fresh one (same review, same link) instead of creating a second copy. The number of fund answers stays at 18, and nothing on the **Learning from funds** page is counted twice. The **Audit trail** tab keeps the earlier load, followed by a `demo-reloaded` line and the steps of the new load.
+## 5. A contract the fund has already answered
 
-## Showing the AI layer without a key
+This one starts in the middle, with 22 questions already answered.
 
-1. Stop the app and start it again with `AI_PROVIDER=file npm run dev` (or put `AI_PROVIDER=file` in `.env.local`).
-2. The **New review** page shows a box with a dashed border: "AI layer source: findings file, not a live model". **Also run the AI layer** can now be switched on.
-3. Click **Review Word copy** on a sample document. The label at the top of the page says "AI layer (findings file, not a live model)" (click it for the details), the AI findings are marked "AI, from file" in the list and "AI layer (file, not a live model)" in the finding itself, and the audit trail also names the file as the source.
-4. On the **Lanternfield** document, the finding "Drawdown due date may be counted in calendar days" is marked **Needs human review**: its quote is a paraphrase of Section 3.1 and does not appear in the document. This finding is planted on purpose to show the safeguard working. The app will not let it into the checklist for the fund until a person has read Section 3.1 and recorded where the problem is, or dismissed it.
-5. These findings are written in advance in `samples/demo/ai-findings.json`. They still go through the real safeguards: each quote is compared with the document, a finding whose quote is not found is marked "needs human review", and findings the rules already made are merged. This is not a measurement of gpt-6.2-sol.
+15. Go to **Add a contract**. At **Kestrel Bay Infrastructure Fund I, after the fund has answered**, click **1. Open the first version, answered**.
+    Under **More on this contract**, **Questions for the fund** shows all 22 answers. They are made up, and marked "(sample)" in the **History**.
+16. Go back to **Add a contract** and click **2. Open the corrected version**. The page says: "The app checked the new file against the fund's 22
+    answers. 14 settled. 3 closed because the fund says no change is needed. 5 back to the Legal team." The five are:
+    - **Management fee 1.75% vs 2.0%:** the fund said it was corrected, and the new file still says 2.0%.
+    - **Exhibit D:** the fund said no change is needed, but it has to be settled before the form, so a person decides.
+    - **Three about meaning:** no rule can tell whether the new wording settles them. For the signature page, the AI still finds a problem.
+17. Open **Read and sign**. One section, Exhibit B, says **Kept**: nothing in it, and nothing it depends on, has changed since it was signed. Open
+    **Section 5** to read only the changed sentences and the clause that was removed.
+18. Open **Details and filters**. The line "like ones this fund has answered before" shows only the problems for which there is an earlier
+    answer. **General Partner in lower case** is a new mistake in another clause, so it says **Similar to one answered before**: the fund never
+    said that this one was fixed.
+
+If you click **1. Open the first version, answered** again, the app starts that contract afresh, at the same address. It does not add a copy.
+
+## What the funds answered, as a test of the rules
+
+`npm run fund-answers` reads the contracts saved on this computer (or in Supabase, with its settings) and prints how often funds confirmed each
+check, and whether today's rules still find what they confirmed. After changing a rule, run it again: if fewer confirmed problems are found, the
+change lost one. `npm run fund-answers -- answer-key.json` also saves the confirmed problems as an answer key, in the format of
+`samples/ground-truth`. The app never changes a rule because of these answers; a person decides.
 
 ## Starting over
 

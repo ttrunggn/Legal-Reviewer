@@ -2,22 +2,46 @@
 export const SAMPLES = [
   {
     name: "lanternfield-subscription-agreement",
-    title: "Lanternfield Growth Partners II: Subscription Agreement",
-    role: "dev",
-    blurb: "24 planted problems. The checks were written against this one.",
+    title: "Lanternfield Growth Partners II",
+    role: "first",
+    about: "A made-up subscription agreement with mistakes in it.",
   },
   {
     name: "kestrel-bay-subscription-booklet",
-    title: "Kestrel Bay Infrastructure Fund I: Subscription Booklet",
-    role: "holdout",
-    blurb: "18 planted problems in a different drafting style, kept aside to test the checks honestly.",
+    title: "Kestrel Bay Infrastructure Fund I",
+    role: "first",
+    about: "A made-up subscription booklet with mistakes in it, written in another style.",
   },
   {
     name: "kestrel-bay-subscription-booklet-v2",
-    title: "Kestrel Bay Infrastructure Fund I: Subscription Booklet, revised (round 2)",
-    role: "round 2",
-    blurb:
-      "The fund's revised booklet after checklist C-1. Use it with the closed-loop demo: some items were fixed, some were not, and one new error came in.",
+    title: "Kestrel Bay Infrastructure Fund I, after the fund has answered",
+    role: "corrected",
+    about: "The fund answered the questions about the first version and sent this one. Open them in this order.",
+  },
+  {
+    name: "lanternfield-subscription-agreement-v2",
+    title: "Lanternfield Growth Partners II, corrected",
+    role: "corrected",
+    about: "What the fund sends back on its own page.",
   },
 ] as const;
+
+// For each sample: the invented fund's corrected file, and its invented answers (samples/demo).
+export const FUND_SIDE: Record<string, { corrected: string; answers: string }> = {
+  "lanternfield-subscription-agreement": {
+    corrected: "lanternfield-subscription-agreement-v2",
+    answers: "lanternfield-fund-answers.json",
+  },
+  "kestrel-bay-subscription-booklet": {
+    corrected: "kestrel-bay-subscription-booklet-v2",
+    answers: "kestrel-round1-fund-answers.json",
+  },
+};
+// "lanternfield-subscription-agreement.docx" -> "lanternfield-subscription-agreement"
+export const sampleOf = (fileName: string) => {
+  const name = fileName.replace(/\.(docx|pdf)$/, "");
+  return isSample(name) ? name : null;
+};
+// The one the first page and the guided example use.
+export const EXAMPLE_SAMPLE = "lanternfield-subscription-agreement";
 export const isSample = (n: string) => SAMPLES.some((s) => s.name === n);

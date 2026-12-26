@@ -1,6 +1,6 @@
 // Demo for the closed loop: builds round 1 of the Kestrel Bay booklet as if it had already gone to
 // the fund and come back answered. Every step goes through the normal workflow rules
-// (applyAction), so the audit trail shows exactly what happened, marked as demo setup.
+// (applyAction), so the audit trail shows exactly what happened, marked as a sample.
 //
 // There is at most one demo round 1. Loading it again replaces the earlier one in place (same
 // review id, fresh checklist and fund answers), so the fund answers are never counted twice on the
@@ -11,14 +11,21 @@ import path from "node:path";
 import { analyze } from "./analyze";
 import type { ReviewStore } from "./store";
 import { applyAction, needsHumanReview } from "@core/review/workflow";
-import type { AuditEvent, Review } from "@core/types";
+import type { AuditEvent, Issue, Review } from "@core/types";
 import { newReview } from "@core/review/migrate";
+import type { FundAnswer } from "@core/review/fund-side";
+import { viewSections } from "@core/signoff/state";
 
-interface DemoAnswer {
-  ruleId: string;
-  title: string;
-  outcome: "resolved" | "not-applicable";
-  note: string;
+interface Script {
+  default: FundAnswer;
+  answers: (FundAnswer & { ruleId: string; title: string })[];
+}
+export const readAnswers = async (file: string) =>
+  JSON.parse(await readFile(path.join(process.cwd(), "samples", "demo", file), "utf8")) as Script;
+export function answerFor(script: Script, issue: Issue): FundAnswer {
+  const { outcome, value, note } =
+    script.answers.find((x) => x.ruleId === issue.ruleId && issue.title.toLowerCase().includes(x.title.toLowerCase())) ?? script.default;
+  return { outcome, ...(value ? { value } : {}), note };
 }
 
 const FILE_NAME = "kestrel-bay-subscription-booklet.docx";
@@ -31,24 +38,24 @@ export const isDemoRound1 = (r: Review) =>
 
 export async function buildDemoRound1(actor: string, id?: string): Promise<Review> {
   const dir = path.join(process.cwd(), "samples");
-  const script = JSON.parse(await readFile(path.join(dir, "demo", "kestrel-round1-fund-answers.json"), "utf8")) as {
-    default: { outcome: "resolved" | "not-applicable"; note: string };
-    answers: DemoAnswer[];
-  };
-  const result = await analyze(await readFile(path.join(dir, FILE_NAME)), FILE_NAME, "docx", { ai: false, id });
-  const who = `${actor} (demo setup)`;
+  const script = await readAnswers("kestrel-round1-fund-answers.json");
+  const result = await analyze(await readFile(path.join(dir, FILE_NAME)), FILE_NAME, "docx", { ai: "saved", id });
+  const who = `${actor} (sample)`;
   let review: Review = {
     ...newReview(
       result,
       FILE_NAME,
       who,
-      `${DETAIL_PREFIX} reviewed ${FILE_NAME}; the checklist and the fund's answers below are prefilled from samples/demo/kestrel-round1-fund-answers.json (invented).`,
+      `${DETAIL_PREFIX} added ${FILE_NAME}. The questions and the fund's answers below are made up for this sample.`,
     ),
     demo: "closed-loop-round-1",
   };
   const step = (a: Parameters<typeof applyAction>[2]) => {
     review = applyAction(review, who, a).review;
   };
+  // The reader of round 1 went through every section. The ones with a blocking finding could only be read,
+  // not signed, so round 2 shows what has to be read again and what does not.
+  for (const s of viewSections(review)) step({ type: "sign-section", sectionId: s.id, as: s.blocking.length > 0 ? "read" : "signed" });
   const ids = result.issues.filter((i) => !needsHumanReview(review, i)).map((i) => i.id);
   step({ type: "add-to-checklist", issueIds: ids });
   const cid = review.checklists[0].id;
@@ -56,8 +63,7 @@ export async function buildDemoRound1(actor: string, id?: string): Promise<Revie
   step({ type: "mark-sent", checklistId: cid });
   for (const id of ids) {
     const issue = result.issues.find((i) => i.id === id)!;
-    const a =
-      script.answers.find((x) => x.ruleId === issue.ruleId && issue.title.toLowerCase().includes(x.title.toLowerCase())) ?? script.default;
+    const a = answerFor(script, issue);
     step({ type: "record-response", checklistId: cid, issueId: id, outcome: a.outcome, note: a.note });
   }
   return review;
@@ -78,13 +84,13 @@ export async function loadDemoRound1(store: ReviewStore, actor: string): Promise
   const reloaded: AuditEvent = {
     id: crypto.randomUUID(),
     at: fresh.createdAt,
-    actor: `${actor} (demo setup)`,
+    actor: `${actor} (sample)`,
     action: "demo-reloaded",
     detail:
-      "Demo round 1 loaded again: the earlier checklist and fund answers were replaced by a fresh copy, so they are not counted twice. The events above are the earlier load.",
+      "The sample was opened again from the start: the earlier questions and answers were replaced by a fresh copy. The events above are from before that.",
   };
   const events = [reloaded, ...fresh.audit];
-  const review: Review = { ...fresh, createdAt: before.createdAt, audit: [...before.audit, ...events] };
+  const review: Review = { ...fresh, rev: before.rev, createdAt: before.createdAt, audit: [...before.audit, ...events] };
   await store.update(review, events);
   return { id: review.id, replaced: true };
 }

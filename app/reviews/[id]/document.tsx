@@ -15,7 +15,7 @@ interface Mark {
 }
 
 // Marks never overlap: the chosen finding wins, then the shorter quote.
-function marksByParagraph(review: Review, currentId?: string): Map<number, Mark[]> {
+export function marksByParagraph(review: Review, currentId?: string): Map<number, Mark[]> {
   const all = new Map<number, Mark[]>();
   for (const issue of review.result.issues)
     issue.evidence.forEach((e, place) => {
@@ -73,7 +73,7 @@ export function DocumentPane({
     <section className="pane pane-document" aria-label="Document">
       <div className="pane-bar">
         <button className="small-btn only-narrow" onClick={onBack}>
-          ‹ Finding
+          ‹ Problem
         </button>
         <div className="seg">
           {(
@@ -136,7 +136,7 @@ export function DocumentPane({
   );
 }
 
-function Marked({
+export function Marked({
   text,
   marks,
   currentId,

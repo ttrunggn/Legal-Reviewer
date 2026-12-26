@@ -1,0 +1,71 @@
+{
+  "note": "INVENTED answers of an invented fund, for trying the fund's page. No real fund wrote them.",
+  "default": { "outcome": "resolved", "note": "Corrected in the new file." },
+  "answers": [
+    {
+      "ruleId": "R-FACT",
+      "title": "Minimum commitment differs",
+      "outcome": "resolved",
+      "value": "$1,000,000",
+      "note": "Section 2.2 is right. We corrected Annex A, Part B."
+    },
+    {
+      "ruleId": "R-FACT",
+      "title": "Governing law differs",
+      "outcome": "resolved",
+      "value": "Delaware",
+      "note": "It is Delaware. We corrected Annex A, Part E."
+    },
+    {
+      "ruleId": "R-FACT",
+      "title": "Final Closing date differs",
+      "outcome": "resolved",
+      "value": "June 30, 2027",
+      "note": "We now expect June 30, 2027. The definition is corrected."
+    },
+    {
+      "ruleId": "S-ELIGIBILITY",
+      "title": "Eligibility standard conflicts",
+      "outcome": "resolved",
+      "value": "Qualified Purchaser only",
+      "note": "Only Qualified Purchasers may invest."
+    },
+    {
+      "ruleId": "R-AMOUNT",
+      "title": "Words and figures disagree",
+      "outcome": "resolved",
+      "note": "The words are right: five million. The figure is corrected."
+    },
+    { "ruleId": "R-PLACEHOLDER", "title": "Unfilled placeholder", "outcome": "resolved", "note": "The fee is 2.0%." },
+    {
+      "ruleId": "R-ATTACH",
+      "title": "Annex C is referenced but not attached",
+      "outcome": "resolved",
+      "note": "Annex C is attached to the new file."
+    },
+    {
+      "ruleId": "R-INJECT",
+      "title": "Instruction to automated reviewers",
+      "outcome": "resolved",
+      "note": "We did not write this sentence. It is removed."
+    },
+    {
+      "ruleId": "R-XREF",
+      "title": "Section 9.4 does not exist",
+      "outcome": "resolved",
+      "note": "The reference was left over from an older draft. It is removed."
+    },
+    {
+      "ruleId": "AI",
+      "title": "Two different standards for consent",
+      "outcome": "resolved",
+      "note": "Section 6.2 decides. We reworded Section 6.3."
+    },
+    {
+      "ruleId": "AI",
+      "title": "Signature page has no capacity line",
+      "outcome": "resolved",
+      "note": "We added a line for the signer's title."
+    }
+  ]
+}

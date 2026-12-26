@@ -6,8 +6,11 @@ import { analyzeSample, reviewOf } from "./helpers";
 
 describe("AI layer safeguards", async () => {
   const { doc, issues } = await analyzeSample("lanternfield-subscription-agreement.docx");
-  const p62 = doc.paragraphs.find((p) => p.sectionId === "6.2")!;
-  const p63 = doc.paragraphs.find((p) => p.sectionId === "6.3")!;
+  // Two clauses the rules say nothing about.
+  const quiet = doc.paragraphs.filter(
+    (p) => p.text.split(" ").length > 14 && !issues.some((i) => i.evidence.some((e) => e.paraIdx === p.idx)),
+  );
+  const [clauseA, clauseB] = [quiet[0], quiet.at(-1)!];
   const base = { basis: "B" as const, severity: "S1" as const, suggestion: "Ask.", counsel_question: "Which applies?", confidence: 0.8 };
   const ruleConflict = issues.find((i) => i.category === "inconsistency")!;
   const raw: RawAiIssue[] = [
@@ -17,8 +20,8 @@ describe("AI layer safeguards", async () => {
       title: "Real conflict",
       explanation: "x",
       evidence: [
-        { paragraph: p62.idx, quote: p62.text.split(" ").slice(2, 10).join(" ") },
-        { paragraph: p63.idx, quote: p63.text.split(" ").slice(2, 10).join(" ") },
+        { paragraph: clauseA.idx, quote: clauseA.text.split(" ").slice(2, 10).join(" ") },
+        { paragraph: clauseB.idx, quote: clauseB.text.split(" ").slice(2, 10).join(" ") },
       ],
     },
     {
@@ -26,7 +29,7 @@ describe("AI layer safeguards", async () => {
       category: "inconsistency",
       title: "Invented clause",
       explanation: "x",
-      evidence: [{ paragraph: p62.idx, quote: "the General Partner may sell the Subscriber's house" }],
+      evidence: [{ paragraph: clauseA.idx, quote: "the General Partner may sell the Subscriber's house" }],
     },
     {
       ...base,

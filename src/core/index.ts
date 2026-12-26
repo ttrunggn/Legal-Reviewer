@@ -34,3 +34,7 @@ export {
   type FundEval,
 } from "./learning/precedents";
 export { score, matches, type GoldSet, type GoldItem, type Score } from "./eval/score";
+export { CHECKLIST_VERSION, ITEMS, itemOf, type ChecklistItem } from "./signoff/items";
+export { readingSections, sectionsOf, type ReadingSection } from "./signoff/sections";
+export { gate, viewItems, viewSections, PACKAGE_SIGNATURE, type Gate, type ItemView, type SectionView } from "./signoff/state";
+export { carryOver } from "./signoff/carry";

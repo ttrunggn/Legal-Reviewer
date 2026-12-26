@@ -54,7 +54,7 @@ export function matches(issue: Issue, item: GoldItem): boolean {
   return item.anchors.some((a) => t.includes(a.toLowerCase()));
 }
 
-// Findings marked "needs human review" (quote not found) are scored separately: they are not
+// Findings whose quote was not found (needsReview) are scored separately: they are not
 // counted as found or as false alarms, because a person must check them before they count.
 export function score(allIssues: Issue[], gold: GoldSet): Score {
   const issues = allIssues.filter((i) => !i.needsReview);

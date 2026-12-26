@@ -17,6 +17,9 @@ const textOf = (r: Review) => r.result.doc.paragraphs.map((p) => p.text).join("\
 // A later review of the same fund's document whose content is not just the same file again. A Word
 // and a PDF copy never read exactly alike, so across formats only the file name can tell.
 const isNewerVersion = (later: Review, r: Review) =>
+  // A file that came in through the fund's link belongs to the questions it answers, and to no other copy.
+  later.answers ? later.answers.reviewId === r.id : looksNewer(later, r);
+const looksNewer = (later: Review, r: Review) =>
   later.id !== r.id &&
   later.createdAt > r.createdAt &&
   fundKeyOf(later.result.doc) === fundKeyOf(r.result.doc) &&
@@ -24,8 +27,15 @@ const isNewerVersion = (later: Review, r: Review) =>
   (baseName(later.fileName) !== baseName(r.fileName) ||
     (extension(later.fileName) === extension(r.fileName) && textOf(later) !== textOf(r)));
 
+// The version of this document that was reviewed before this one, or undefined.
+export const previousVersion = (review: Review, all: Review[]): Review | undefined =>
+  all.filter((r) => isNewerVersion(review, r)).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+
+export const newerVersion = (review: Review, all: Review[]): Review | undefined =>
+  all.filter((r) => isNewerVersion(r, review)).sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0];
+
 export function correctedFile(review: Review, all: Review[]): CorrectedFile {
   const corrected = Object.values(review.decisions).some((d) => d.status === "fund-resolved");
   if (!corrected) return "not-needed";
-  return all.some((r) => isNewerVersion(r, review)) ? "received" : "waiting";
+  return newerVersion(review, all) ? "received" : "waiting";
 }

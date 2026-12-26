@@ -1,16 +1,17 @@
 // Supabase store. Uses the service role key on the server only (never sent to the browser).
 // Tables are created by supabase/schema.sql. Audit events go to their own append-only table.
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { AuditEvent, Review } from "@core/types";
-import type { ReviewStore } from ".";
+import type { AiJob, AiRunInfo, AuditEvent, Review } from "@core/types";
+import { isStale } from "@core/review/ai-reading";
+import { ConflictError, type AiReadingFilter, type AiReadingRow, type ReviewStore } from ".";
 import { migrateReview } from "@core/review/migrate";
 
 export class SupabaseStore implements ReviewStore {
   kind = "supabase" as const;
   durable = true;
   private db: SupabaseClient;
-  constructor(url: string, key: string) {
-    this.db = createClient(url, key, { auth: { persistSession: false } });
+  constructor(url: string, key: string, fetcher?: typeof fetch) {
+    this.db = createClient(url, key, { auth: { persistSession: false }, ...(fetcher ? { global: { fetch: fetcher } } : {}) });
   }
   private async withAudit(review: Review): Promise<Review> {
     const { data, error } = await this.db.from("audit_events").select("*").eq("review_id", review.id).order("at", { ascending: true });
@@ -61,11 +62,29 @@ export class SupabaseStore implements ReviewStore {
   }
   async update(review: Review, events: AuditEvent[]) {
     const { audit: _audit, ...rest } = review;
-    const { error } = await this.db
+    // Only when the saved review still has the `rev` this change was made from. Reviews saved before
+    // `rev` existed have none.
+    const change = this.db
       .from("reviews")
-      .update({ data: { ...rest, audit: [] }, updated_at: new Date().toISOString() })
+      .update({ data: { ...rest, rev: (review.rev ?? 0) + 1, audit: [] }, updated_at: new Date().toISOString() })
       .eq("id", review.id);
+    const same = review.rev === undefined ? change.is("data->>rev", null) : change.eq("data->>rev", String(review.rev));
+    const { data, error } = await same.select("id");
     if (error) throw new Error(`Supabase: ${error.message}`);
+    if (!data?.length) throw new ConflictError();
     await this.appendAudit(review.id, events);
+  }
+  async aiReadings(filter: AiReadingFilter): Promise<AiReadingRow[]> {
+    const query = this.db.from("reviews").select("id, ai:data->result->ai, job:data->aiJob").not("data->aiJob", "is", null);
+    const { data, error } = await ("id" in filter
+      ? query.eq("id", filter.id)
+      : "key" in filter
+        ? query.eq("data->aiJob->>key", filter.key).order("created_at", { ascending: false })
+        : query.gte("data->aiJob->>lastAt", filter.since));
+    if (error) throw new Error(`Supabase: ${error.message}`);
+    return ((data ?? []) as unknown as { id: string; ai: AiRunInfo; job: AiJob }[]).map((r) => ({
+      ...r,
+      ai: isStale(r.ai) ? { ...r.ai, status: "error" } : r.ai,
+    }));
   }
 }

@@ -1,166 +1,153 @@
 "use client";
-// Screen 1: upload a contract (or pick a sample) and run the checks.
+// Add a contract: a file of one's own, or one of the samples.
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { SAMPLES } from "@server/samples";
-import { getActor, useActor } from "../components/actor";
-import { AiNote, StorageNote, useConfig } from "../components/config-note";
+import { getActor } from "../components/actor";
+import { StorageNote, readingsLeft, useConfig } from "../components/config-note";
+import { startReview } from "../components/start";
 
-// The revised booklet belongs to the closed-loop demo, where it is the second step.
-const ROUND_2 = "round 2";
+const TO_START = SAMPLES.filter((s) => s.role === "first");
+const ANSWERED = SAMPLES.find((s) => s.name === "kestrel-bay-subscription-booklet-v2")!;
 
-export default function NewReview() {
+export default function AddContract() {
   const router = useRouter();
-  const actor = useActor();
   const cfg = useConfig();
   const [file, setFile] = useState<File | null>(null);
-  const [useAi, setUseAi] = useState(true);
+  const [withAi, setWithAi] = useState(true);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
 
-  async function start(extra: Record<string, string>) {
+  // Everything here is recorded under a name, so nothing starts without one.
+  async function run(saying: string, start: (actor: string) => Promise<string>) {
     setError("");
-    const who = getActor().trim();
-    if (!who) {
-      setError("Enter your name in the Reviewer box at the top first. Every review records who started it.");
+    const actor = getActor().trim();
+    if (!actor) {
+      setError("Enter your name at the top first, so the team can see who added this contract.");
       return;
     }
-    const form = new FormData();
-    form.set("actor", who);
-    form.set("ai", String(useAi && !!cfg?.ai));
-    for (const [k, v] of Object.entries(extra)) form.set(k, v);
-    if (!extra.sample && file) form.set("file", file);
-    setBusy(
-      useAi && cfg?.ai
-        ? "Reading the document and running rule and AI checks. Long documents can take a minute or two."
-        : "Reading the document and running the checks.",
-    );
+    setBusy(saying);
     try {
-      const r = await fetch("/api/reviews", { method: "POST", body: form });
-      const j = await r.json();
-      if (!r.ok) throw new Error(j.error);
-      router.push(`/reviews/${j.id}`);
+      router.push(`/reviews/${await start(actor)}`);
     } catch (e) {
       setError((e as Error).message);
       setBusy("");
     }
   }
-
-  const loadDemo = async () => {
-    setError("");
-    const who = getActor().trim();
-    if (!who) {
-      setError("Enter your name in the Reviewer box at the top first. Every review records who started it.");
+  const upload = () => {
+    const limit = cfg?.maxUploadMb ?? 4;
+    if (file!.size > limit * 1024 * 1024) {
+      setError(`This file is ${(file!.size / 1024 / 1024).toFixed(1)} MB. The limit is ${limit} MB.`);
       return;
     }
-    setBusy("Loading round 1 with the fund's answers.");
-    const r = await fetch("/api/demo", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ actor: who }),
-    });
-    const j = await r.json();
-    if (!r.ok) {
-      setError(j.error);
-      setBusy("");
-      return;
-    }
-    router.push(`/reviews/${j.id}`);
+    run("Reading the contract…", (actor) => startReview({ actor, file: file!, ai: String(withAi) }));
   };
-
-  const sampleRow = (s: (typeof SAMPLES)[number]) => (
-    <li key={s.name}>
-      <div>
-        <h3>{s.title}</h3>
-        <p className="small muted">
-          Invented sample ({s.role} set). {s.blurb}
-        </p>
-      </div>
-      <div>
-        <div className="row">
-          <button disabled={!!busy} onClick={() => start({ sample: s.name, format: "docx" })}>
-            Review Word copy
-          </button>
-          <button disabled={!!busy} onClick={() => start({ sample: s.name, format: "pdf" })}>
-            Review PDF copy
-          </button>
-        </div>
-        <p className="small">
-          <a href={`/api/samples/${s.name}.docx`}>Download .docx</a> · <a href={`/api/samples/${s.name}.pdf`}>Download .pdf</a>
-        </p>
-      </div>
-    </li>
-  );
+  const sample = (name: string, format: "docx" | "pdf") =>
+    run("Opening the sample…", (actor) => startReview({ actor, sample: name, format }));
+  const answered = () =>
+    run("Opening the first version…", async (actor) => {
+      const r = await fetch("/api/demo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ actor }),
+      });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error);
+      return j.id;
+    });
 
   return (
     <>
-      <h1>New review</h1>
-      <p className="lead">
-        Upload a subscription agreement, investor questionnaire or other contract (PDF or Word). The app reads it into clauses, defined
-        terms, cross-references and key facts, then runs the checks. It does not change your file.
-      </p>
+      <h1>Add a contract</h1>
       <StorageNote cfg={cfg} />
-      <section className="sheet grid cols2">
-        <div className="empty">
-          <h2>Your document</h2>
-          <input
-            type="file"
-            accept=".pdf,.docx,.txt"
-            aria-label="Document to review"
-            onChange={(e) => setFile(e.target.files?.[0] ?? null)}
-          />
-          <p>
-            <b>Anyone with the link to this app can read what you upload here.</b>
+      <section className="panel add-file">
+        <input
+          type="file"
+          accept=".pdf,.docx,.txt"
+          aria-label="Contract to add"
+          onChange={(e) => {
+            setError("");
+            setFile(e.target.files?.[0] ?? null);
+          }}
+        />
+        <p className="small muted">
+          Word (.docx), or a PDF with text in it{cfg && `, up to ${cfg.maxUploadMb} MB`}. A scanned PDF can&apos;t be read.
+        </p>
+        <p>
+          <b>Only sample or public documents, never a client&apos;s:</b> anyone with the link to this app can open what you add.
+        </p>
+        {cfg?.ai && (
+          <>
+            <label className="chk">
+              <input type="checkbox" checked={withAi} onChange={(e) => setWithAi(e.target.checked)} /> Have the AI read it. Its text is sent
+              to {cfg.ai}.
+            </label>
+            <p className="small muted">
+              {withAi ? readingsLeft(cfg) : "Without the AI, only the rules look at it, and they miss what has to be read for its meaning."}
+            </p>
+          </>
+        )}
+        {cfg && !cfg.ai && (
+          <p className="note">
+            <b>The AI can&apos;t read your file yet,</b> because no AI key is set on this site. Only the rules will look at it.
           </p>
-          <p className="small muted">PDF with a text layer, or Word .docx. Scanned PDFs (images) are not read in this version.</p>
-          <button className="primary" disabled={!file || !!busy} onClick={() => start({})}>
-            Run review
+        )}
+        <div className="row">
+          <button className="primary" disabled={!file || !!busy} onClick={upload}>
+            Check this contract
           </button>
-        </div>
-        <div>
-          <label className="chk">
-            <input type="checkbox" checked={useAi} disabled={!cfg?.ai} onChange={(e) => setUseAi(e.target.checked)} /> Also run the AI layer
-            {cfg?.ai ? ` (${cfg.aiProvider}, ${cfg.aiModel})` : " (off: no AI key set)"}
-          </label>
-          <p className="small muted">
-            The AI layer looks for contradictions, questionnaire logic errors and ambiguous wording. Every AI finding must quote the
-            document exactly; a finding whose quote cannot be found is kept but marked &quot;needs human review&quot;.
-          </p>
-          <AiNote cfg={cfg} open />
-          <p className="small muted">
-            This choice applies to the samples below too. Decisions will be recorded as: {actor || "(enter your name at the top)"}
-          </p>
         </div>
       </section>
 
-      <h2>Or try an invented sample</h2>
-      <ul className="panel samples">{SAMPLES.filter((s) => s.role !== ROUND_2).map(sampleRow)}</ul>
-
-      <h2>Closed-loop demo</h2>
-      <p className="lead">
-        See the fund&apos;s earlier answers come back as suggestions when it sends a revised document. Two steps, in this order.
-      </p>
-      <ol className="panel samples steps">
+      <h2>Or open a sample</h2>
+      <ul className="panel samples">
+        {TO_START.map((s) => (
+          <li key={s.name}>
+            <div>
+              <h3>{s.title}</h3>
+              <p className="small muted">{s.about}</p>
+            </div>
+            <div>
+              <div className="row">
+                <button disabled={!!busy} onClick={() => sample(s.name, "docx")}>
+                  Open the Word file
+                </button>
+                <button disabled={!!busy} onClick={() => sample(s.name, "pdf")}>
+                  Open the PDF
+                </button>
+              </div>
+              <p className="small">
+                Download it: <a href={`/api/samples/${s.name}.docx`}>Word</a> · <a href={`/api/samples/${s.name}.pdf`}>PDF</a>
+              </p>
+            </div>
+          </li>
+        ))}
         <li>
           <div>
-            <h3>Load round 1, already answered by the fund</h3>
-            <p className="small muted">
-              Loads round 1 of the Kestrel Bay booklet as if the checklist had already gone to the fund and come back answered (the answers
-              are invented and marked as demo setup in the audit trail). Loading it again replaces the earlier demo round 1, so the
-              fund&apos;s answers are never counted twice.
-            </p>
+            <h3>{ANSWERED.title}</h3>
+            <p className="small muted">{ANSWERED.about}</p>
           </div>
-          <div>
-            <button disabled={!!busy} onClick={loadDemo}>
-              Load demo round 1 (fund already answered)
+          <div className="row">
+            <button disabled={!!busy} onClick={answered}>
+              1. Open the first version, answered
+            </button>
+            <button disabled={!!busy} onClick={() => sample(ANSWERED.name, "docx")}>
+              2. Open the corrected version
             </button>
           </div>
         </li>
-        {SAMPLES.filter((s) => s.role === ROUND_2).map(sampleRow)}
-      </ol>
+      </ul>
       {/* Stays in view at the bottom of the window, whichever button was pressed. */}
-      {error && <div className="error float">{error}</div>}
-      {busy && <div className="note float">{busy}</div>}
+      {error && (
+        <div className="error float" role="alert">
+          {error}
+        </div>
+      )}
+      {busy && (
+        <div className="note float" role="status">
+          {busy}
+        </div>
+      )}
     </>
   );
 }

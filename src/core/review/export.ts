@@ -1,7 +1,7 @@
 // Turns an approved checklist into what the reviewer sends to the fund: an email draft and a printable
 // page. The app never sends anything itself; sending is a human step, recorded with "Mark as sent".
 import type { FundChecklist, Review } from "../types";
-import { GROUP_TITLE, fundAction, groupedItems } from "./workflow";
+import { GROUP_TITLE, questionOf, groupedItems } from "./workflow";
 
 // "2.2" -> "Section 2.2"; "Annex A / Part B" stays as written.
 export function where(sectionId: string | null): string {
@@ -14,10 +14,10 @@ export function checklistEmail(review: Review, c: FundChecklist): { subject: str
   const groups = groupedItems(review, c.issueIds);
   const total = c.issueIds.length;
   const s1 = groups.flatMap((g) => g.issues).filter((i) => i.severity === "S1").length;
-  const subject = `${doc.name}: ${total} item${total === 1 ? "" : "s"} to complete before digitization (checklist C-${c.number})`;
+  const subject = `${doc.name}: ${total} question${total === 1 ? "" : "s"} before we build the online form (C-${c.number})`;
   const lines: string[] = ["Dear Fund team,", ""];
   lines.push(
-    `Thank you for sending ${doc.name}. Before we digitize it, we need the ${total} item${total === 1 ? "" : "s"} below added, clarified or corrected.${s1 ? ` ${s1} of them block digitization (marked S1).` : ""} Please reply item by item, or send a revised document and tell us which items it covers.`,
+    `Thank you for sending ${doc.name}. Before we build the online form, please answer the ${total} question${total === 1 ? "" : "s"} below.${s1 ? ` We cannot start until the ${s1} marked "must be settled" ${s1 === 1 ? "is" : "are"} answered.` : ""} You can reply one by one, or send a corrected file and tell us which questions it covers.`,
     "",
   );
   let n = 0;
@@ -25,19 +25,14 @@ export function checklistEmail(review: Review, c: FundChecklist): { subject: str
     lines.push(GROUP_TITLE[g.group].toUpperCase());
     for (const i of g.issues) {
       n++;
-      lines.push(`[ ] ${n}. ${i.title} [${i.severity}${i.severity === "S1" ? ", blocks digitization" : ""}]`);
+      lines.push(`[ ] ${n}. ${i.title} ${i.severity === "S1" ? " (must be settled)" : ""}`);
       for (const e of i.evidence) lines.push(`      ${where(e.sectionId)}: "${e.quote}"`);
-      lines.push(`      What we need: ${fundAction(i)}`);
+      lines.push(`      What we need: ${questionOf(review, i)}`);
     }
     lines.push("");
   }
-  lines.push(
-    "We have not changed your document. Your answers will be recorded against each item.",
-    "",
-    "Kind regards,",
-    c.approvedBy ?? c.createdBy,
-  );
-  lines.push("", `Reference: review ${review.id.slice(0, 8)} / checklist C-${c.number}`);
+  lines.push("We have not changed your document.", "", "Kind regards,", c.approvedBy ?? c.createdBy);
+  lines.push("", `Reference: ${review.id.slice(0, 8)} / C-${c.number}`);
   return { subject, body: lines.join("\n") };
 }
 
@@ -50,12 +45,12 @@ export function checklistHtml(review: Review, c: FundChecklist): string {
   const sections = groupedItems(review, c.issueIds)
     .map(
       (g) =>
-        `<h2>${esc(GROUP_TITLE[g.group])}</h2><table><thead><tr><th></th><th>#</th><th>Item</th><th>Where</th><th>What we need</th><th>Status</th></tr></thead><tbody>${g.issues
+        `<h2>${esc(GROUP_TITLE[g.group])}</h2><table><thead><tr><th></th><th>#</th><th>Problem</th><th>Where</th><th>What we need</th><th>Status</th></tr></thead><tbody>${g.issues
           .map((i) => {
             n++;
             const r = c.responses[i.id];
             const quotes = i.evidence.map((e) => `<div><b>${esc(where(e.sectionId))}</b>: &ldquo;${esc(e.quote)}&rdquo;</div>`).join("");
-            return `<tr><td class=box>${r ? "&#9745;" : "&#9744;"}</td><td>${n}</td><td><span class="sev ${i.severity}">${i.severity}</span> ${esc(i.title)}</td><td class=q>${quotes}</td><td>${esc(fundAction(i))}</td><td>${r ? (r.outcome === "resolved" ? "Resolved" : "No change needed") + `<div class=small>${esc(r.note)}</div>` : "Open"}</td></tr>`;
+            return `<tr><td class=box>${r ? "&#9745;" : "&#9744;"}</td><td>${n}</td><td>${esc(i.title)}${i.severity === "S1" ? ' <span class="sev S1">must be settled</span>' : ""}</td><td class=q>${quotes}</td><td>${esc(questionOf(review, i))}</td><td>${r ? (r.outcome === "resolved" ? "Resolved" : "No change needed") + `<div class=small>${esc(r.note)}</div>` : "Open"}</td></tr>`;
           })
           .join("")}</tbody></table>`,
     )
@@ -67,9 +62,9 @@ table{width:100%;border-collapse:collapse}th,td{border:1px solid #ccd2db;padding
 .sev{font-weight:700;padding:0 5px;border-radius:8px}.S1{background:#fdecea;color:#b42318}.S2{background:#fdf3e2;color:#a15c07}.S3{background:#eaf0f7;color:#3d5a80}
 .meta{color:#5d6677}@media print{button{display:none}}</style></head><body>
 <button onclick="print()">Print or save as PDF</button>
-<h1>Checklist C-${c.number}: ${esc(review.result.doc.name)}</h1>
-<div class=meta>${c.issueIds.length} item(s) to add, clarify or correct before digitization. Status: ${c.status}. Approved by ${esc(c.approvedBy ?? "-")}${c.sentAt ? `, sent ${esc(new Date(c.sentAt).toUTCString())}` : ""}. S1 = blocks digitization, S2 = can proceed with conditions, S3 = note.</div>
+<h1>Questions for the fund, C-${c.number}: ${esc(review.result.doc.name)}</h1>
+<div class=meta>${c.issueIds.length} question(s) before the online form is built. Approved by ${esc(c.approvedBy ?? "-")}${c.sentAt ? `, sent ${esc(new Date(c.sentAt).toUTCString())}` : ""}.</div>
 ${sections}
-<p class=meta>Reference: review ${esc(review.id.slice(0, 8))} / checklist C-${c.number}. We have not changed your document.</p>
+<p class=meta>Reference: ${esc(review.id.slice(0, 8))} / C-${c.number}. We have not changed your document.</p>
 </body></html>`;
 }

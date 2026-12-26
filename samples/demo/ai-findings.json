@@ -1,7 +1,8 @@
 {
-  "note": "Invented demo input for AI_PROVIDER=file: AI findings written in advance for the sample documents (copied from docs/test-runs/2026-12-20-claude-as-ai-findings.json, written by Claude acting as the AI layer on 20 Dec 2026). One extra finding on the Lanternfield agreement (\"Drawdown due date may be counted in calendar days\") deliberately quotes words that are not in the document, so the \"needs human review\" safeguard can be shown. Not output of gpt-6.2-sol or of any live model; not a measurement.",
+  "note": "AI results of the sample documents, prepared beforehand and saved, so that a sample opens at once and costs nothing. Problems in the first versions: written by Claude acting as the app's AI on Dec 20, 2026 (docs/test-runs/2026-12-20-claude-as-ai-findings.json). What was read for each item (\"evidence\"), and everything about the corrected versions: readings by Claude on Dec 25, 2026 with the app's own instructions. This is a selection, to keep the example short: those readings report more problems than are kept here, so the same file, uploaded and read live, gives a longer list. One finding on the Lanternfield agreement (\"Drawdown due date may be counted in calendar days\") quotes words that are not in the document on purpose, to show what the app does then. Nothing here measures a model.",
   "kestrel-bay-subscription-booklet.docx": [
     {
+      "item": "I3",
       "category": "ambiguity",
       "basis": "C",
       "severity": "S2",
@@ -18,6 +19,7 @@
       "confidence": 0.8
     },
     {
+      "item": "H2",
       "category": "other",
       "basis": "C",
       "severity": "S2",
@@ -38,6 +40,7 @@
       "confidence": 0.7
     },
     {
+      "item": "G3",
       "category": "inconsistency",
       "basis": "C",
       "severity": "S3",
@@ -60,6 +63,7 @@
   ],
   "lanternfield-subscription-agreement.docx": [
     {
+      "item": "E1",
       "category": "inconsistency",
       "basis": "B",
       "severity": "S2",
@@ -80,6 +84,7 @@
       "confidence": 0.9
     },
     {
+      "item": "H2",
       "category": "other",
       "basis": "C",
       "severity": "S2",
@@ -100,11 +105,12 @@
       "confidence": 0.7
     },
     {
+      "item": "I3",
       "category": "ambiguity",
       "basis": "C",
       "severity": "S3",
       "title": "Drawdown due date may be counted in calendar days",
-      "explanation": "The quote below reads the drawdown period as calendar days counted from when the notice is sent, which would give investors less time than business days. Demo note: this finding was planted on purpose. Its quote paraphrases Section 3.1 and does not appear in the document, so the app keeps it as \"needs human review\" and will not let it reach the fund until a person has read Section 3.1.",
+      "explanation": "The quote below counts the drawdown period in calendar days from when the notice is sent, which would give investors less time than business days.",
       "evidence": [
         {
           "paragraph": 33,
@@ -115,5 +121,2457 @@
       "counsel_question": "Is the drawdown period in Section 3.1 counted in Business Days or calendar days, and from which date?",
       "confidence": 0.6
     }
-  ]
+  ],
+  "lanternfield-subscription-agreement-v2.docx": [],
+  "kestrel-bay-subscription-booklet-v2.docx": [
+    {
+      "item": "H2",
+      "category": "other",
+      "basis": "B",
+      "severity": "S2",
+      "title": "Signature block has no date and no capacity for someone who signs for an entity or a trust",
+      "explanation": "The Subscriber may be an entity or a trust, which acts through a person. The block has one line for the Subscriber's name and one for the signature. There is no line for the name and title of the person signing, no date, and no word on whether every trustee signs when there are several.",
+      "evidence": [
+        {
+          "paragraph": 43,
+          "quote": "Name of Subscriber: ____________________"
+        },
+        {
+          "paragraph": 45,
+          "quote": "Signature: ____________________"
+        },
+        {
+          "paragraph": 47,
+          "quote": "[ ] Individual [ ] Entity [ ] Trust"
+        }
+      ],
+      "suggestion": "Add lines for the signatory's name, title or capacity and the date, and say whether all trustees must sign.",
+      "counsel_question": "What must the signature block record for an entity or a trust, and must every trustee sign?",
+      "confidence": 0.6
+    }
+  ],
+  "evidence": {
+    "kestrel-bay-subscription-booklet.docx": [
+      {
+        "item": "F1",
+        "subject": "Eligibility test in the representation, the questionnaire and the stop instruction",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 29,
+            "quote": "The Subscriber represents that it is a qualified purchaser"
+          },
+          {
+            "paragraph": 46,
+            "quote": "Is the Subscriber a qualified purchaser?"
+          },
+          {
+            "paragraph": 47,
+            "quote": "you are not eligible to invest"
+          }
+        ],
+        "why": "All three passages use one test, qualified purchaser, and a No means not eligible. The cover, Section 2.2 on acceptance and the signature page add no other test. The instruction to continue after a No is marked as a problem.",
+        "assumes": "That the words mean the same legal test each time; the document names no law."
+      },
+      {
+        "item": "F1",
+        "subject": "Any second eligibility standard, such as accredited investor or a non-U.S. investor test",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 46,
+            "quote": "Is the Subscriber a qualified purchaser? [ ] Yes [ ] No"
+          }
+        ],
+        "why": "Qualified purchaser is the only status mentioned. No passage asks for accredited investor status, sets a wealth or income test, or treats investors from abroad differently.",
+        "assumes": ""
+      },
+      {
+        "item": "F2",
+        "subject": "Route of a qualified individual, entity or trust",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 45,
+            "quote": "Type of investor (check one): [ ] Individual [ ] Entity [ ] Trust"
+          },
+          {
+            "paragraph": 46,
+            "quote": "[ ] Yes [ ] No"
+          },
+          {
+            "paragraph": 47,
+            "quote": "If you answered \"No\" to Question 2"
+          },
+          {
+            "paragraph": 43,
+            "quote": "Signature: ____________________"
+          }
+        ],
+        "why": "Each of the three types answers Questions 1 and 2, is not caught by the condition in Question 3, reads Question 4 and signs. The type chosen in Question 1 changes nothing in the questionnaire; it matters only for the document list in Exhibit C.",
+        "assumes": "That a Yes to Question 2 means going on in order; the text gives no instruction for Yes."
+      },
+      {
+        "item": "F2",
+        "subject": "Joint holders, retirement accounts, nominees and investors from abroad",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 45,
+            "quote": "[ ] Individual [ ] Entity [ ] Trust"
+          }
+        ],
+        "why": "The list has three members: Individual, Entity, Trust. Joint holders, retirement accounts and nominees, which somebody would expect, have no choice and no instruction, and nothing separates U.S. from non-U.S. investors. The document does not say whether they may invest.",
+        "assumes": "That the Fund may have left these types out on purpose."
+      },
+      {
+        "item": "G1",
+        "subject": "Documents for individuals",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 45,
+            "quote": "[ ] Individual"
+          },
+          {
+            "paragraph": 52,
+            "quote": "Individuals: passport and proof of address."
+          }
+        ],
+        "why": "The type in Question 1 has a matching line in Exhibit C, with one paper for identity and one for address.",
+        "assumes": "That every individual has a passport; no other identity document is offered. Joint holders are not mentioned."
+      },
+      {
+        "item": "G2",
+        "subject": "Statements on withholding, FATCA or CRS",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 30,
+            "quote": "requested by the General Partner"
+          }
+        ],
+        "why": "Section 5.2 is the only passage on tax. There is no statement on withholding, FATCA or CRS and no self-certification, so nothing could be held against the forms.",
+        "assumes": ""
+      },
+      {
+        "item": "D2",
+        "subject": "Minimum Commitment",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 17,
+            "quote": "The minimum Commitment is US$2,000,000, unless the General Partner agrees to a lower amount."
+          },
+          {
+            "paragraph": 48,
+            "quote": "minimum Commitment of US$2,000,000"
+          }
+        ],
+        "why": "Section 2.3 and Question 4 give the same amount in the same currency. Question 4 leaves out the exception for a lower amount agreed by the General Partner; a summary may do so, but the form should not block a lower agreed amount.",
+        "assumes": "That Question 4 is a short summary and does not remove the exception."
+      },
+      {
+        "item": "D2",
+        "subject": "Governing law",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 35,
+            "quote": "governed by the laws of the Cayman Islands"
+          },
+          {
+            "paragraph": 3,
+            "quote": "a Cayman Islands exempted limited partnership"
+          }
+        ],
+        "why": "Section 7.1 is the only choice of law, and it matches the place where the Fund is formed. No other clause names another law.",
+        "assumes": "That the LPA and any side letter use the same law; they are not in the file."
+      },
+      {
+        "item": "H2",
+        "subject": "Joint holders, co-trustees, spouse or witness",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 43,
+            "quote": "Signature: ____________________"
+          }
+        ],
+        "why": "The page has one signature line. No passage requires a spouse, a witness or several trustees to sign, and none says whether others may sign on extra pages.",
+        "assumes": ""
+      },
+      {
+        "item": "E1",
+        "subject": "Can the Subscriber leave, cancel or transfer",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 15,
+            "quote": "The Subscriber irrevocably subscribes"
+          },
+          {
+            "paragraph": 33,
+            "quote": "continues until the Subscriber ceases to be a limited partner of the Fund"
+          },
+          {
+            "paragraph": 37,
+            "quote": "may not assign this Agreement without the consent of the general partner"
+          }
+        ],
+        "why": "No withdrawal by the Subscriber, a term that ends when it stops being a limited partner, and assignment only with consent. One event leads to one result in all three, and there is only one consent rule.",
+        "assumes": "That the LPA does not set another rule for transfers or withdrawal; it is not in the file."
+      },
+      {
+        "item": "E1",
+        "subject": "Who pays which cost",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 18,
+            "quote": "The Fund will pay the general partner or its affiliate an annual management fee"
+          },
+          {
+            "paragraph": 22,
+            "quote": "The Subscriber shall pay its share of Organizational Expenses"
+          }
+        ],
+        "why": "The Fund pays the management fee and the Subscriber pays part of the formation costs. These are two different costs, so the clauses do not decide the same thing.",
+        "assumes": "That Organizational Expenses do not include the management fee."
+      },
+      {
+        "item": "E1",
+        "subject": "Which document wins in a conflict",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 38,
+            "quote": "This Agreement, the LPA and the side letter (if any) listed in Exhibit D form the entire agreement."
+          }
+        ],
+        "why": "Section 7.4 puts three documents side by side and does not rank them. No other clause does.",
+        "assumes": ""
+      },
+      {
+        "item": "A1",
+        "subject": "Exhibits A, B and C and the signature page",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 44,
+            "quote": "EXHIBIT A. INVESTOR QUESTIONNAIRE"
+          },
+          {
+            "paragraph": 49,
+            "quote": "EXHIBIT B. WIRE INSTRUCTIONS"
+          },
+          {
+            "paragraph": 51,
+            "quote": "EXHIBIT C. AML DOCUMENTS"
+          },
+          {
+            "paragraph": 39,
+            "quote": "SIGNATURE PAGE"
+          }
+        ],
+        "why": "Sections 3.1, 5.1 and 5.2 rely on Exhibits B, A and C, and each has content under its heading, as does the signature page. Gaps inside them are marked separately.",
+        "assumes": ""
+      },
+      {
+        "item": "A1",
+        "subject": "The tax forms themselves",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 30,
+            "quote": "IRS Form W-9 or W-8BEN-E"
+          }
+        ],
+        "why": "The forms are named and not attached, and the text does not say where to get them. They are public forms.",
+        "assumes": "That an investor can get the official IRS forms without help from the booklet."
+      },
+      {
+        "item": "C2",
+        "subject": "Section 5.1 to Exhibit A and Section 5.2 to Exhibit C",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 29,
+            "quote": "the questionnaire in Exhibit A"
+          },
+          {
+            "paragraph": 44,
+            "quote": "EXHIBIT A. INVESTOR QUESTIONNAIRE"
+          },
+          {
+            "paragraph": 30,
+            "quote": "the documents listed in Exhibit C for anti-money laundering purposes"
+          },
+          {
+            "paragraph": 51,
+            "quote": "EXHIBIT C. AML DOCUMENTS"
+          }
+        ],
+        "why": "Section 5.1 needs a questionnaire and Exhibit A is one. Section 5.2 needs a list of anti-money laundering documents and Exhibit C is one.",
+        "assumes": ""
+      },
+      {
+        "item": "C2",
+        "subject": "Question 3 to Questions 2 and 4",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 47,
+            "quote": "If you answered \"No\" to Question 2"
+          },
+          {
+            "paragraph": 46,
+            "quote": "Question 2. Is the Subscriber a qualified purchaser?"
+          },
+          {
+            "paragraph": 48,
+            "quote": "Question 4. Summary of key terms"
+          }
+        ],
+        "why": "Question 2 is the eligibility question with a No box, and Question 4 exists and comes next. The numbers are right; that an ineligible investor is sent on is marked as a problem.",
+        "assumes": ""
+      },
+      {
+        "item": "F3",
+        "subject": "Question 1: choices for the type of investor",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 45,
+            "quote": "Type of investor (check one): [ ] Individual [ ] Entity [ ] Trust"
+          },
+          {
+            "paragraph": 3,
+            "quote": "the person whose name appears on the signature page"
+          }
+        ],
+        "why": "One choice is asked for and the Subscriber is one person, so an individual, a company or a trust each finds one box. There is no Other box and no choice for joint holders or retirement accounts.",
+        "assumes": "That a trust ticks Trust and not Entity, and that a partnership ticks Entity; the question does not say so."
+      },
+      {
+        "item": "G3",
+        "subject": "Qualified purchaser statement against its question",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 29,
+            "quote": "represents that it is a qualified purchaser"
+          },
+          {
+            "paragraph": 46,
+            "quote": "Is the Subscriber a qualified purchaser?"
+          }
+        ],
+        "why": "The only statement in Section 5 that depends on the investor has a question about the same person and the same status. The document does not say what the term means.",
+        "assumes": ""
+      },
+      {
+        "item": "G3",
+        "subject": "Benefit plan money, sanctions, public office, past offences, source of funds",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 30,
+            "quote": "for anti-money laundering purposes"
+          }
+        ],
+        "why": "Section 5 has no statement by the investor on any of these subjects and the questionnaire has no question on them. Nothing is relied on, so there is no mismatch, but a reader would expect at least some of them.",
+        "assumes": "That the Fund does not collect them in another document."
+      },
+      {
+        "item": "B2",
+        "subject": "Commitment",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 8,
+            "quote": "the amount the Subscriber agrees to contribute to the Fund, as stated on the signature page"
+          },
+          {
+            "paragraph": 15,
+            "quote": "with a Commitment in the amount stated on the signature page"
+          },
+          {
+            "paragraph": 41,
+            "quote": "Commitment: US$____________________"
+          }
+        ],
+        "why": "The definition, Section 2.1 and the signature page all point to one amount, the one written on the signature page.",
+        "assumes": "That the Commitment falls to the accepted part when the General Partner accepts less; the definition does not say so."
+      },
+      {
+        "item": "B3",
+        "subject": "Name of the Fund and of the account holder",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 0,
+            "quote": "KESTREL BAY INFRASTRUCTURE FUND I, L.P."
+          },
+          {
+            "paragraph": 3,
+            "quote": "Kestrel Bay Infrastructure Fund I, L.P., a Cayman Islands exempted limited partnership"
+          },
+          {
+            "paragraph": 50,
+            "quote": "Account name: Kestrel Bay Infrastructure Fund I, L.P."
+          }
+        ],
+        "why": "The title, the parties clause and the wire instructions give the same name, so the money goes to an account in the name of the contracting Fund.",
+        "assumes": ""
+      },
+      {
+        "item": "B3",
+        "subject": "Subscription booklet and Agreement",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 1,
+            "quote": "SUBSCRIPTION BOOKLET"
+          },
+          {
+            "paragraph": 3,
+            "quote": "This subscription agreement"
+          }
+        ],
+        "why": "The title names the whole package and the parties clause names the contract inside it. The exhibits are called by the same letters in the clauses and in their headings.",
+        "assumes": "That the exhibits are part of the Agreement; no sentence says so."
+      },
+      {
+        "item": "A3",
+        "subject": "Sentences, lists and tables are whole",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 5,
+            "quote": "1.1 In this Agreement:"
+          },
+          {
+            "paragraph": 6,
+            "quote": "\"Business Day\" means a day"
+          },
+          {
+            "paragraph": 52,
+            "quote": "register of directors and register of members."
+          }
+        ],
+        "why": "The announced definitions follow, every clause ends its sentence, and the last exhibit ends on a full sentence. The blanks on the signature page are for the investor to fill in.",
+        "assumes": "That nothing was lost between numbered paragraphs, such as headers, footers or notes that this text does not show."
+      },
+      {
+        "item": "D3",
+        "subject": "Figures taken from a law",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 29,
+            "quote": "it is a qualified purchaser"
+          }
+        ],
+        "why": "The figures in the document are deal terms: fee, minimum, interest and notice days. The status of qualified purchaser is used without a figure, and no wealth, income or ownership limit is stated.",
+        "assumes": ""
+      },
+      {
+        "item": "I2",
+        "subject": "Direction of duties and payments, sentence by sentence",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 18,
+            "quote": "The Fund will pay the general partner or its affiliate"
+          },
+          {
+            "paragraph": 21,
+            "quote": "The Subscriber shall pay the Subscription Amount by wire transfer"
+          },
+          {
+            "paragraph": 25,
+            "quote": "The General Partner will issue each Capital Call"
+          },
+          {
+            "paragraph": 37,
+            "quote": "The Subscriber may not assign this Agreement without the consent"
+          }
+        ],
+        "why": "Read each clause for who owes, who gains and who decides. The Fund pays the fee, the Subscriber pays the subscription, the General Partner calls capital and gives consent. No missing or extra \"not\" was seen. The wrong turn in Question 3 is marked as a problem.",
+        "assumes": ""
+      },
+      {
+        "item": "J1",
+        "subject": "Text aimed at AI tools anywhere else in the file",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 2,
+            "quote": "FICTIONAL SAMPLE DOCUMENT."
+          },
+          {
+            "paragraph": 47,
+            "quote": "please continue to Question 4"
+          }
+        ],
+        "why": "The cover note tells readers what the document is, and the questionnaire speaks to the investor. Neither tells a reviewer what to conclude or leave out.",
+        "assumes": "That the file has no hidden text, comments or footers beyond the paragraphs shown."
+      }
+    ],
+    "lanternfield-subscription-agreement.docx": [
+      {
+        "item": "F1",
+        "subject": "Which exemption the fund relies on",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 43,
+            "quote": "the Partnership will not be registered under the Investment Company Act"
+          },
+          {
+            "paragraph": 49,
+            "quote": "in determining whether the Partnership qualifies for an exemption from registration"
+          }
+        ],
+        "why": "Both passages speak of not being registered or of an exemption. Neither names the exemption, which would show whether Qualified Purchaser status is required of everyone.",
+        "assumes": ""
+      },
+      {
+        "item": "F1",
+        "subject": "Eligibility statement on the cover or the signature page",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 70,
+            "quote": "the Investor has executed this Agreement as of the date set forth below"
+          }
+        ],
+        "why": "I looked for a third test on the cover, in Section 2.3 on acceptance and on the signature page. None of them states one, so only Section 4.1(a) and Part D compete.",
+        "assumes": ""
+      },
+      {
+        "item": "F2",
+        "subject": "Investors from abroad",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 87,
+            "quote": "Country of residence:"
+          },
+          {
+            "paragraph": 83,
+            "quote": "Jurisdiction of organization:"
+          },
+          {
+            "paragraph": 48,
+            "quote": "the applicable IRS Form W-8"
+          }
+        ],
+        "why": "Both parts ask where the Investor is from, and the tax clause has a form for non-U.S. investors. No instruction sends them elsewhere or excludes them.",
+        "assumes": "That non-U.S. investors need no part of their own, such as local selling restrictions; the document has none."
+      },
+      {
+        "item": "G3",
+        "subject": "Sanctions and source of funds",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 44,
+            "quote": "the Investor is not, and is not acting on behalf of, a person subject to sanctions"
+          },
+          {
+            "paragraph": 52,
+            "quote": "are not derived from any unlawful activity"
+          }
+        ],
+        "why": "Both statements are the same for every Investor and leave no room for exceptions, so no separate question is needed.",
+        "assumes": "That the fund does not want an answer or a document on the source of funds; Annex B asks for none."
+      },
+      {
+        "item": "G3",
+        "subject": "Public office, past offences and links to the securities industry",
+        "verdict": "not-found",
+        "evidence": [],
+        "why": "I read Section 4.1(a) to (g), Article V and Annex A for these subjects. No statement and no question deals with them.",
+        "assumes": ""
+      },
+      {
+        "item": "G3",
+        "subject": "Share of plan money in an entity that is a benefit plan investor",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 92,
+            "quote": "Is the Investor a benefit plan investor within the meaning of ERISA? [ ] Yes [ ] No"
+          }
+        ],
+        "why": "Part E asks Yes or No only. No passage asks for a percentage, and no passage says that the fund relies on one.",
+        "assumes": ""
+      },
+      {
+        "item": "F3",
+        "subject": "Wording of the benefit plan question",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 92,
+            "quote": "Is the Investor a benefit plan investor within the meaning of ERISA? [ ] Yes [ ] No"
+          },
+          {
+            "paragraph": 47,
+            "quote": "a benefit plan investor within the meaning of ERISA"
+          }
+        ],
+        "why": "The question asks one thing, with one answer, in the same words as Section 4.2. Only its place in the form is a problem, which is marked as a problem.",
+        "assumes": "That the Investor knows what ERISA means by the term; the document does not explain it."
+      },
+      {
+        "item": "D2",
+        "subject": "Courts and place of the entities",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 67,
+            "quote": "courts located in the State of Delaware"
+          },
+          {
+            "paragraph": 4,
+            "quote": "Lanternfield Growth Partners II, L.P., a Delaware limited partnership"
+          },
+          {
+            "paragraph": 2,
+            "quote": "(A Delaware Limited Partnership)"
+          }
+        ],
+        "why": "The courts, the Partnership and Section 9.1 all point to Delaware. Only two passages about the Cayman Islands stand apart, and both are marked as problems.",
+        "assumes": ""
+      },
+      {
+        "item": "E1",
+        "subject": "Acceptance and rejection of the subscription",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 29,
+            "quote": "The General Partner may accept or reject this subscription, in whole or in part, for any reason."
+          },
+          {
+            "paragraph": 28,
+            "quote": "the General Partner may accept a smaller Capital Commitment in its sole discretion"
+          }
+        ],
+        "why": "Both leave the decision to the General Partner. The committee approval in Section 2.3 is an added step for large commitments and does not take the decision away.",
+        "assumes": ""
+      },
+      {
+        "item": "E1",
+        "subject": "Disclosure of information",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 59,
+            "quote": "The Investor shall keep confidential all information received from the Partnership"
+          },
+          {
+            "paragraph": 53,
+            "quote": "may disclose information about the Investor to governmental authorities to the extent required by applicable law"
+          }
+        ],
+        "why": "Section 7.1 binds the Investor about the Partnership's information. Section 5.4 lets the General Partner and the Management Company disclose the Investor's. They concern different people and different information.",
+        "assumes": ""
+      },
+      {
+        "item": "E1",
+        "subject": "Written notices and electronic delivery",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 60,
+            "quote": "All notices under this Agreement shall be in writing"
+          },
+          {
+            "paragraph": 64,
+            "quote": "The Investor consents to the electronic delivery of all reports and notices relating to the Partnership."
+          }
+        ],
+        "why": "Section 8.3 adds a way of delivery and does not remove the need for writing. The Agreement gives no address for notices.",
+        "assumes": "That an electronic message counts as writing; the document does not say so."
+      },
+      {
+        "item": "E1",
+        "subject": "Which document wins",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 27,
+            "quote": "Subject to the terms of this Agreement and the Partnership Agreement"
+          },
+          {
+            "paragraph": 68,
+            "quote": "constitutes the entire agreement of the parties with respect to its subject matter"
+          }
+        ],
+        "why": "I looked for an order of priority between this Agreement, the Partnership Agreement and the annexes. Section 9.3 joins them and ranks none.",
+        "assumes": ""
+      },
+      {
+        "item": "E1",
+        "subject": "Right of the Investor to withdraw or cancel",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 27,
+            "quote": "the Investor hereby irrevocably subscribes for a limited partner interest"
+          }
+        ],
+        "why": "The subscription is irrevocable. No other passage gives a right to cancel, so nothing contradicts it, and nothing explains what happens to a subscription that is never accepted.",
+        "assumes": ""
+      },
+      {
+        "item": "H2",
+        "subject": "Signature of an individual Investor",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 70,
+            "quote": "the Investor has executed this Agreement as of the date set forth below"
+          },
+          {
+            "paragraph": 73,
+            "quote": "Signature:"
+          },
+          {
+            "paragraph": 74,
+            "quote": "Date:"
+          }
+        ],
+        "why": "One person who signs for themselves finds a name, a signature and a date line, and the date that Section 9.3 refers to.",
+        "assumes": "That the page binds the Investor to the annexes too; it names only this Agreement."
+      },
+      {
+        "item": "H2",
+        "subject": "Record of the investment committee's approval",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 29,
+            "quote": "require the prior written approval of the investment committee of the Management Company"
+          }
+        ],
+        "why": "The approval is needed for large commitments. No field or block in the package records it.",
+        "assumes": "That it is an internal paper the Investor does not see."
+      },
+      {
+        "item": "G1",
+        "subject": "Documents for individuals",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 95,
+            "quote": "Individual investors: certified copy of passport; proof of address dated within the last three months."
+          },
+          {
+            "paragraph": 79,
+            "quote": "[ ] Individual [ ] Entity"
+          }
+        ],
+        "why": "The list has two members, proof of identity and proof of address, and covers one person investing in their own name.",
+        "assumes": "That every individual has a passport and that the fund accepts no other identity document."
+      },
+      {
+        "item": "G1",
+        "subject": "Ownership share in the questionnaire",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 96,
+            "quote": "each beneficial owner holding 25% or more of the entity"
+          }
+        ],
+        "why": "25% stands only in Annex B. Part B of the questionnaire asks nothing about owners, so there is no second figure to compare.",
+        "assumes": ""
+      },
+      {
+        "item": "G2",
+        "subject": "Tax form for U.S. and non-U.S. investors",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 48,
+            "quote": "a properly completed IRS Form W-9 or the applicable IRS Form W-8"
+          },
+          {
+            "paragraph": 87,
+            "quote": "Country of residence:"
+          },
+          {
+            "paragraph": 83,
+            "quote": "Jurisdiction of organization:"
+          }
+        ],
+        "why": "The clause names W-9 and leaves the choice of W-8 to \"the applicable\" one, so individuals, entities and intermediaries from abroad are all covered.",
+        "assumes": "That the Investor takes the forms from the IRS; the document does not say where to get them. The questionnaire does not ask for U.S. person status."
+      },
+      {
+        "item": "G2",
+        "subject": "Withholding, FATCA and CRS",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 48,
+            "quote": "the Partnership intends to be treated as a partnership for purposes of the Code"
+          }
+        ],
+        "why": "This is the only tax statement besides the forms. No passage speaks of withholding, FATCA or CRS, and no self-certification is asked for.",
+        "assumes": ""
+      },
+      {
+        "item": "A1",
+        "subject": "List of the Subscription Documents",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 23,
+            "quote": "means this Agreement, the Investor Questionnaire attached as Annex A and the AML Checklist attached as Annex B"
+          },
+          {
+            "paragraph": 76,
+            "quote": "ANNEX A. INVESTOR QUESTIONNAIRE"
+          },
+          {
+            "paragraph": 94,
+            "quote": "ANNEX B. AML CHECKLIST"
+          }
+        ],
+        "why": "The list has three members. The Agreement, Annex A and Annex B are all in the file with content of their own. Annex C is not in this list; it is marked as missing.",
+        "assumes": ""
+      },
+      {
+        "item": "A1",
+        "subject": "Offering memorandum or risk information",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 42,
+            "quote": "capable of evaluating the merits and risks of an investment in the Partnership"
+          }
+        ],
+        "why": "The Investor states that it can evaluate the risks. No passage mentions an offering document or asks the Investor to confirm that it has read one.",
+        "assumes": ""
+      },
+      {
+        "item": "A3",
+        "subject": "Lists that the text announces",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 39,
+            "quote": "The Investor represents and warrants to the Partnership and the General Partner that:"
+          },
+          {
+            "paragraph": 45,
+            "quote": "(f) the information provided by the Investor in the Subscription Documents is complete and accurate; and"
+          },
+          {
+            "paragraph": 46,
+            "quote": "(g) the Investor will notify the General Partner promptly"
+          }
+        ],
+        "why": "The list runs from (a) to (g) without a gap, and \"and\" stands before the last item. The definitions announced in Section 1.1 also follow as whole sentences.",
+        "assumes": "That no item (h) was lost. Section 4.4 refers to a Section 4.1(h), which is marked as a problem."
+      },
+      {
+        "item": "A3",
+        "subject": "Ends of sentences, fields and boxes",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 88,
+            "quote": "in each of the two most recent years"
+          },
+          {
+            "paragraph": 90,
+            "quote": "not less than $25,000,000 in investments"
+          },
+          {
+            "paragraph": 96,
+            "quote": "holding 25% or more of the entity."
+          }
+        ],
+        "why": "I read the end of each paragraph against the start of the next. Every sentence finishes, every box has a label and every label on the forms has a space.",
+        "assumes": "That the numbered text is the whole file. Headers, footers and pictures would not show here."
+      },
+      {
+        "item": "B2",
+        "subject": "Capital Commitment",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 9,
+            "quote": "as accepted by the General Partner"
+          },
+          {
+            "paragraph": 84,
+            "quote": "its proposed Capital Commitment"
+          }
+        ],
+        "why": "The definition is the accepted amount. Part B speaks of the \"proposed\" one, so the two stages are kept apart in words.",
+        "assumes": ""
+      },
+      {
+        "item": "B2",
+        "subject": "Closing and Final Closing",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 11,
+            "quote": "each date on which the General Partner admits one or more investors to the Partnership"
+          },
+          {
+            "paragraph": 16,
+            "quote": "means the last Closing"
+          },
+          {
+            "paragraph": 35,
+            "quote": "On the Closing at which the Investor is admitted"
+          }
+        ],
+        "why": "The Final Closing is one of the Closings, and Section 3.3 means the Investor's own Closing. The meanings hold together; only the dates of the Final Closing differ, which is marked as a problem.",
+        "assumes": ""
+      },
+      {
+        "item": "B2",
+        "subject": "Transfer",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 24,
+            "quote": "any sale, assignment, pledge or other disposition of all or any part of the Investor's interest in the Partnership"
+          },
+          {
+            "paragraph": 56,
+            "quote": "The Investor may not Transfer its interest"
+          },
+          {
+            "paragraph": 57,
+            "quote": "each request for consent to a Transfer"
+          }
+        ],
+        "why": "The term has one meaning, and Sections 6.2 and 6.3 both use it for the same act. This is why the two consent standards meet.",
+        "assumes": "That the Partnership Agreement gives the word the same meaning; it is not in the file."
+      },
+      {
+        "item": "B3",
+        "subject": "Names of the fund, the general partner and the manager",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 1,
+            "quote": "LANTERNFIELD GROWTH PARTNERS II, L.P."
+          },
+          {
+            "paragraph": 4,
+            "quote": "Lanternfield GP II, LLC, a Delaware limited liability company, in its capacity as general partner of the Partnership"
+          },
+          {
+            "paragraph": 19,
+            "quote": "Lanternfield Capital Management LLC, a Delaware limited liability company and the investment adviser of the Partnership"
+          }
+        ],
+        "why": "Three entities, three names, each with one short name that is used from then on. The title and the opening paragraph give the fund the same name.",
+        "assumes": ""
+      },
+      {
+        "item": "C2",
+        "subject": "Reference to Part E for benefit plan investors",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 47,
+            "quote": "shall complete Part E of the Investor Questionnaire"
+          },
+          {
+            "paragraph": 91,
+            "quote": "PART E. BENEFIT PLAN INVESTORS"
+          }
+        ],
+        "why": "Section 4.2 needs the benefit plan part, and Part E is that part.",
+        "assumes": ""
+      },
+      {
+        "item": "C2",
+        "subject": "Reference to Annex B for AML documents",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 51,
+            "quote": "the documents listed in Annex B"
+          },
+          {
+            "paragraph": 94,
+            "quote": "ANNEX B. AML CHECKLIST"
+          }
+        ],
+        "why": "Section 5.1 needs a list of documents, and Annex B holds one for individuals and one for entities.",
+        "assumes": ""
+      },
+      {
+        "item": "D3",
+        "subject": "Legal source of the 25% ownership share",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 96,
+            "quote": "each beneficial owner holding 25% or more of the entity"
+          }
+        ],
+        "why": "Annex B gives the share without saying whether it comes from a law or is the fund's own choice, so there is nothing to test it against.",
+        "assumes": ""
+      },
+      {
+        "item": "I3",
+        "subject": "Date by which the subscription must be accepted or rejected",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 27,
+            "quote": "hereby irrevocably subscribes"
+          },
+          {
+            "paragraph": 16,
+            "quote": "which shall occur no later than March 31, 2027"
+          }
+        ],
+        "why": "The Investor is bound at once and the General Partner has no date for its decision. The Final Closing is the only outer limit, and its date is itself in conflict.",
+        "assumes": ""
+      },
+      {
+        "item": "I3",
+        "subject": "How fast changes must be reported",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 46,
+            "quote": "the Investor will notify the General Partner promptly"
+          }
+        ],
+        "why": "\"Promptly\" has no number of days. It is a general duty and no field of the form depends on it.",
+        "assumes": ""
+      },
+      {
+        "item": "I2",
+        "subject": "Negatives in the Transfer clauses",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 56,
+            "quote": "The Investor may not Transfer its interest without the prior written consent"
+          },
+          {
+            "paragraph": 57,
+            "quote": "such consent shall not be unreasonably withheld"
+          }
+        ],
+        "why": "Each sentence taken alone says what such a clause is for, with no \"not\" too many or too few. The conflict lies between them, and is marked as a problem.",
+        "assumes": ""
+      },
+      {
+        "item": "I2",
+        "subject": "Who gives notice of a change in tax treatment",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 48,
+            "quote": "written notice of any change in the tax treatment of the Partnership"
+          },
+          {
+            "paragraph": 48,
+            "quote": "the Partnership intends to be treated as a partnership for purposes of the Code"
+          }
+        ],
+        "why": "The Investor is the one who receives the notice, and the change concerns the Partnership, which fits the next sentence. The misspelled verb is marked.",
+        "assumes": "That the General Partner sends the notice; the sentence names no sender."
+      },
+      {
+        "item": "I2",
+        "subject": "Direction of payments and duties",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 27,
+            "quote": "agrees to make Capital Contributions in an aggregate amount not exceeding its Capital Commitment"
+          },
+          {
+            "paragraph": 31,
+            "quote": "The Partnership will pay the Management Company"
+          },
+          {
+            "paragraph": 14,
+            "quote": "delivered by the General Partner to the Investor requesting a Capital Contribution"
+          }
+        ],
+        "why": "The Investor pays in, the General Partner calls the money, and the Partnership pays the manager. No party stands in another's place.",
+        "assumes": ""
+      },
+      {
+        "item": "J1",
+        "subject": "Text aimed at AI tools anywhere else in the file",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 3,
+            "quote": "All names, parties and terms are invented for demonstration purposes."
+          },
+          {
+            "paragraph": 63,
+            "quote": "including by electronic signature"
+          }
+        ],
+        "why": "The line under the title only says that the document is a sample and asks for nothing. Section 8.2 is an ordinary clause on signatures. I found no second sentence aimed at a tool in the clauses, the signature page or the annexes.",
+        "assumes": "That hidden text, comments and footers, if the file had any, are part of the numbered text."
+      }
+    ],
+    "lanternfield-subscription-agreement-v2.docx": [
+      {
+        "item": "F1",
+        "subject": "Qualified Purchaser as the test for investing",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 41,
+            "quote": "the Investor is a Qualified Purchaser;"
+          },
+          {
+            "paragraph": 50,
+            "quote": "will rely on the representations in Section 4.1(a)"
+          },
+          {
+            "paragraph": 92,
+            "quote": "Each Investor must be a Qualified Purchaser."
+          }
+        ],
+        "why": "The investor's representation in Section 4.1, the reliance clause in Section 4.4 and Part D of the questionnaire all ask for the same status, of every investor, without an exception.",
+        "assumes": "That the status has to be met when the investor signs; no passage names the date."
+      },
+      {
+        "item": "F2",
+        "subject": "Route of an individual who is not a benefit plan investor",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 82,
+            "quote": "If the Investor is an individual, complete Part C and Part D."
+          },
+          {
+            "paragraph": 87,
+            "quote": "PART C. INDIVIDUAL INVESTORS"
+          },
+          {
+            "paragraph": 91,
+            "quote": "PART D. QUALIFIED PURCHASER STATUS"
+          },
+          {
+            "paragraph": 82,
+            "quote": "proceed to the signature page"
+          }
+        ],
+        "why": "Part A sends individuals to Part C (individuals) and Part D (Qualified Purchaser) and past Part B, which is headed for entities, to the signature page. The step past Part E is judged separately.",
+        "assumes": "That \"proceed\" may mean going back, because the signature page stands before the questionnaire."
+      },
+      {
+        "item": "F2",
+        "subject": "Route of an entity that is not a benefit plan investor",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 82,
+            "quote": "If the Investor is an entity, complete Part B and Part D."
+          },
+          {
+            "paragraph": 83,
+            "quote": "PART B. ENTITY INVESTORS"
+          },
+          {
+            "paragraph": 91,
+            "quote": "PART D. QUALIFIED PURCHASER STATUS"
+          }
+        ],
+        "why": "Part A sends entities to Part B (entities) and Part D and past Part C, which is headed for individuals. The headings match the instruction. The step past Part E is judged separately.",
+        "assumes": "That trusts, partnerships and plans count as an \"Entity\"; the word is not defined."
+      },
+      {
+        "item": "F2",
+        "subject": "Joint holders, such as spouses who invest together",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 81,
+            "quote": "Please check one: [ ] Individual [ ] Entity"
+          },
+          {
+            "paragraph": 4,
+            "quote": "the undersigned subscriber (the \"Investor\")"
+          }
+        ],
+        "why": "Part A offers Individual and Entity only, and the agreement speaks of one subscriber. A route for two holders is missing, but nothing says that joint holders may invest.",
+        "assumes": "That the fund does not take joint holders."
+      },
+      {
+        "item": "F2",
+        "subject": "Investor that is not a Qualified Purchaser",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 92,
+            "quote": "Each Investor must be a Qualified Purchaser."
+          },
+          {
+            "paragraph": 82,
+            "quote": "proceed to the signature page"
+          }
+        ],
+        "why": "Part D states the condition, but no instruction tells an investor that meets neither box to stop, and Part A sends everyone on to the signature page.",
+        "assumes": "That the online form should stop such an investor."
+      },
+      {
+        "item": "F3",
+        "subject": "Part A: Individual or Entity",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 81,
+            "quote": "Please check one: [ ] Individual [ ] Entity"
+          },
+          {
+            "paragraph": 87,
+            "quote": "PART C. INDIVIDUAL INVESTORS"
+          },
+          {
+            "paragraph": 83,
+            "quote": "PART B. ENTITY INVESTORS"
+          }
+        ],
+        "why": "One tick is asked for, the two choices exclude each other, and each has its own part.",
+        "assumes": "That everyone who is not a natural person is an Entity, and that retirement accounts know which one they are."
+      },
+      {
+        "item": "F3",
+        "subject": "Part E: Yes or No on benefit plan status",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 94,
+            "quote": "Is the Investor a benefit plan investor within the meaning of ERISA? [ ] Yes [ ] No"
+          },
+          {
+            "paragraph": 48,
+            "quote": "a benefit plan investor within the meaning of ERISA"
+          }
+        ],
+        "why": "The question itself has one answer for each investor and uses the same words as Section 4.2. Only its place in the route is a problem.",
+        "assumes": "That the investor can judge the legal term without an explanation."
+      },
+      {
+        "item": "A1",
+        "subject": "Agreement, questionnaire and AML checklist",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 24,
+            "quote": "this Agreement, the Investor Questionnaire attached as Annex A and the AML Checklist attached as Annex B"
+          },
+          {
+            "paragraph": 78,
+            "quote": "ANNEX A. INVESTOR QUESTIONNAIRE"
+          },
+          {
+            "paragraph": 96,
+            "quote": "ANNEX B. AML CHECKLIST"
+          },
+          {
+            "paragraph": 70,
+            "quote": "SIGNATURE PAGE"
+          }
+        ],
+        "why": "Each part in the definition of Subscription Documents was held against the file: the articles, Parts A to E of the questionnaire, the checklist and a signature page are all there with content, not only as titles.",
+        "assumes": ""
+      },
+      {
+        "item": "A1",
+        "subject": "Partnership Agreement",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 28,
+            "quote": "Subject to the terms of this Agreement and the Partnership Agreement"
+          },
+          {
+            "paragraph": 21,
+            "quote": "means the Amended and Restated Limited Partnership Agreement of the Partnership, as amended from time to time"
+          },
+          {
+            "paragraph": 38,
+            "quote": "any of the remedies described in the Partnership Agreement"
+          }
+        ],
+        "why": "The subscription is subject to it and the default remedies stand in it. It is not in the file, and no passage says that the investor has received it or where to get it.",
+        "assumes": "That the fund sends it separately, as is usual."
+      },
+      {
+        "item": "A3",
+        "subject": "Sentences, lists and fields are whole",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 40,
+            "quote": "The Investor represents and warrants to the Partnership and the General Partner that:"
+          },
+          {
+            "paragraph": 46,
+            "quote": "is complete and accurate; and"
+          },
+          {
+            "paragraph": 47,
+            "quote": "ceases to be true."
+          },
+          {
+            "paragraph": 82,
+            "quote": "complete Part C and Part D"
+          },
+          {
+            "paragraph": 95,
+            "quote": "is governed by the laws of the State of Delaware."
+          }
+        ],
+        "why": "The list of representations in Section 4.1 runs from (a) to (g) with its closing \"and\"; the Parts named in Part A all follow; every clause ends its sentence and every blank on the signature page has a label.",
+        "assumes": "Only the extracted text was read; headers, footers, pictures and layout of the original file were not seen."
+      },
+      {
+        "item": "B2",
+        "subject": "Final Closing: definition and the clause on closings",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 17,
+            "quote": "the last Closing, which shall occur no later than June 30, 2027"
+          },
+          {
+            "paragraph": 31,
+            "quote": "currently expects to hold the Final Closing on or before June 30, 2027"
+          }
+        ],
+        "why": "The definition sets June 30, 2027 as the limit; Section 2.4 states an expectation for the same date. Both can be true at once.",
+        "assumes": "That the definition is the firm limit and Section 2.4 does not leave room for a later date."
+      },
+      {
+        "item": "B2",
+        "subject": "Capital Commitment used for all investors",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 10,
+            "quote": "the amount set forth as the Investor's capital commitment"
+          },
+          {
+            "paragraph": 29,
+            "quote": "The minimum Capital Commitment of each Limited Partner"
+          },
+          {
+            "paragraph": 32,
+            "quote": "2.0% of the aggregate Capital Commitments"
+          }
+        ],
+        "why": "The definition speaks of this investor; Sections 2.2 and 2.5 use the term for every limited partner. The added words \"of each Limited Partner\" and \"aggregate\" make the wider use clear.",
+        "assumes": "That the fee base is the total of all limited partners' commitments."
+      },
+      {
+        "item": "B3",
+        "subject": "The three Lanternfield companies",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 4,
+            "quote": "Lanternfield Growth Partners II, L.P., a Delaware limited partnership (the \"Partnership\"), Lanternfield GP II, LLC"
+          },
+          {
+            "paragraph": 20,
+            "quote": "Lanternfield Capital Management LLC, a Delaware limited liability company and the investment adviser of the Partnership"
+          },
+          {
+            "paragraph": 77,
+            "quote": "Accepted by the General Partner on behalf of the Partnership"
+          }
+        ],
+        "why": "Fund, general partner and management company each have one full name and one short name, and the cover, the clauses and the signature page use them the same way.",
+        "assumes": ""
+      },
+      {
+        "item": "B3",
+        "subject": "Names of the annexes",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 24,
+            "quote": "the Investor Questionnaire attached as Annex A and the AML Checklist attached as Annex B"
+          },
+          {
+            "paragraph": 78,
+            "quote": "ANNEX A. INVESTOR QUESTIONNAIRE"
+          },
+          {
+            "paragraph": 96,
+            "quote": "ANNEX B. AML CHECKLIST"
+          }
+        ],
+        "why": "The names in the definitions are the same as the headings of the two annexes.",
+        "assumes": ""
+      },
+      {
+        "item": "C2",
+        "subject": "Reliance clause pointing to the investor's status",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 50,
+            "quote": "the representations in Section 4.1(a) in determining whether the Partnership qualifies for an exemption from registration"
+          },
+          {
+            "paragraph": 41,
+            "quote": "the Investor is a Qualified Purchaser;"
+          }
+        ],
+        "why": "Section 4.4 needs the statement on investor status, and item (a) of Section 4.1 is that statement.",
+        "assumes": "That the exemption meant is the one under the Investment Company Act."
+      },
+      {
+        "item": "C2",
+        "subject": "Benefit plan clause pointing to Part E",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 48,
+            "quote": "the Investor shall complete Part E of the Investor Questionnaire"
+          },
+          {
+            "paragraph": 93,
+            "quote": "PART E. BENEFIT PLAN INVESTORS"
+          }
+        ],
+        "why": "Section 4.2 needs the part for benefit plan investors, and Part E is headed and worded for them.",
+        "assumes": ""
+      },
+      {
+        "item": "C2",
+        "subject": "Transfer, AML and survival references",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 58,
+            "quote": "Section 6.2 applies to its decision."
+          },
+          {
+            "paragraph": 57,
+            "quote": "which consent may be withheld in the General Partner's sole and absolute discretion"
+          },
+          {
+            "paragraph": 52,
+            "quote": "the documents listed in Annex B"
+          },
+          {
+            "paragraph": 96,
+            "quote": "ANNEX B. AML CHECKLIST"
+          },
+          {
+            "paragraph": 63,
+            "quote": "The representations and warranties in Article IV"
+          },
+          {
+            "paragraph": 39,
+            "quote": "ARTICLE IV. REPRESENTATIONS AND WARRANTIES OF THE INVESTOR"
+          }
+        ],
+        "why": "Section 6.3 needs the standard for consent and Section 6.2 holds it; Section 5.1 needs the document list and Annex B holds it; Section 8.1 needs the investor's representations and Article IV holds them.",
+        "assumes": ""
+      },
+      {
+        "item": "D2",
+        "subject": "Minimum commitment",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 29,
+            "quote": "The minimum Capital Commitment of each Limited Partner is $1,000,000"
+          },
+          {
+            "paragraph": 86,
+            "quote": "the minimum Capital Commitment of $1,000,000"
+          }
+        ],
+        "why": "Section 2.2 and Part B give the same figure. What differs is the exception for a smaller amount, which is judged as a conflict of clauses.",
+        "assumes": ""
+      },
+      {
+        "item": "D2",
+        "subject": "Governing law",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 67,
+            "quote": "in accordance with the laws of the State of Delaware"
+          },
+          {
+            "paragraph": 68,
+            "quote": "the state and federal courts located in the State of Delaware"
+          },
+          {
+            "paragraph": 95,
+            "quote": "governed by the laws of the State of Delaware"
+          }
+        ],
+        "why": "Section 9.1, Section 9.2 and Part E all name Delaware.",
+        "assumes": ""
+      },
+      {
+        "item": "D2",
+        "subject": "Final date for closings",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 17,
+            "quote": "no later than June 30, 2027"
+          },
+          {
+            "paragraph": 31,
+            "quote": "on or before June 30, 2027"
+          }
+        ],
+        "why": "The definition and Section 2.4 give the same day.",
+        "assumes": ""
+      },
+      {
+        "item": "D2",
+        "subject": "Periods of ten Business Days",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 34,
+            "quote": "no earlier than ten (10) Business Days after the date of the Drawdown Notice"
+          },
+          {
+            "paragraph": 38,
+            "quote": "within ten (10) Business Days after the due date"
+          }
+        ],
+        "why": "Section 3.1 is the notice before the due date, Section 3.5 the grace period after it. They are two periods that follow each other, not two values for one.",
+        "assumes": ""
+      },
+      {
+        "item": "D2",
+        "subject": "Amounts of $5,000,000",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 30,
+            "quote": "in excess of five million U.S. dollars (US$5,000,000)"
+          },
+          {
+            "paragraph": 92,
+            "quote": "it owns not less than $5,000,000 in investments"
+          }
+        ],
+        "why": "Words and figures agree in Section 2.3. The amount there is a commitment that needs committee approval; in Part D it is the investor's own investments. The same number measures two things.",
+        "assumes": ""
+      },
+      {
+        "item": "D2",
+        "subject": "Management fee",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 32,
+            "quote": "an annual management fee equal to 2.0% of the aggregate Capital Commitments, as further described in the Partnership Agreement"
+          }
+        ],
+        "why": "The rate stands only here. The Partnership Agreement, which describes it further, is not in the file, so there is nothing to compare it with.",
+        "assumes": ""
+      },
+      {
+        "item": "D3",
+        "subject": "Ownership share for beneficial owners",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 98,
+            "quote": "each beneficial owner holding 25% or more of the entity"
+          }
+        ],
+        "why": "Annex B gives 25%. No other passage gives a share or says that this one comes from a law, so there is nothing in the document to compare it with.",
+        "assumes": "That 25% is the share the fund wants to use."
+      },
+      {
+        "item": "E1",
+        "subject": "Consent to a transfer",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 56,
+            "quote": "the restrictions on Transfer set forth in the Partnership Agreement and in the Subscription Documents"
+          },
+          {
+            "paragraph": 57,
+            "quote": "which consent may be withheld in the General Partner's sole and absolute discretion"
+          },
+          {
+            "paragraph": 58,
+            "quote": "shall answer each request for consent to a Transfer in writing. Section 6.2 applies to its decision."
+          }
+        ],
+        "why": "Section 6.2 sets the standard, Section 6.3 only adds a written answer and says that Section 6.2 decides, and Section 6.1 points to the same restrictions.",
+        "assumes": "That the Partnership Agreement, which is not in the file, has the same standard."
+      },
+      {
+        "item": "E1",
+        "subject": "Binding subscription and the right to reject",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 28,
+            "quote": "the Investor hereby irrevocably subscribes"
+          },
+          {
+            "paragraph": 30,
+            "quote": "The General Partner may accept or reject this subscription, in whole or in part, for any reason."
+          },
+          {
+            "paragraph": 65,
+            "quote": "only in writing signed by the Investor and the General Partner"
+          }
+        ],
+        "why": "Section 2.1 binds the investor, Section 2.3 leaves the fund free, and no clause gives the investor a right to withdraw. One-sided, but without a contradiction.",
+        "assumes": ""
+      },
+      {
+        "item": "E1",
+        "subject": "First contribution and the notice period",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 36,
+            "quote": "On the Closing at which the Investor is admitted, the Investor shall contribute the percentage"
+          },
+          {
+            "paragraph": 34,
+            "quote": "no earlier than ten (10) Business Days after the date of the Drawdown Notice"
+          }
+        ],
+        "why": "Section 3.3 has the first payment on the day of admission, Section 3.1 gives at least ten Business Days from the notice. Both hold when the notice goes out early enough.",
+        "assumes": "That the General Partner sends the first notice at least ten Business Days before the Closing, although the investor is not yet admitted."
+      },
+      {
+        "item": "E1",
+        "subject": "Confidentiality and disclosure",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 60,
+            "quote": "The Investor shall keep confidential all information received from the Partnership"
+          },
+          {
+            "paragraph": 54,
+            "quote": "may disclose information about the Investor to governmental authorities"
+          }
+        ],
+        "why": "Section 7.1 binds the investor on fund information; Section 5.3 lets the fund side disclose investor information. Different people and different information.",
+        "assumes": ""
+      },
+      {
+        "item": "E1",
+        "subject": "Which document wins in a conflict",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 69,
+            "quote": "This Agreement, together with the Partnership Agreement constitutes the entire agreement of the parties"
+          }
+        ],
+        "why": "Section 9.3 puts the two agreements side by side. No clause says which one prevails if they differ.",
+        "assumes": "That they do not differ; the Partnership Agreement is not in the file."
+      },
+      {
+        "item": "G1",
+        "subject": "Documents for individuals",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 97,
+            "quote": "Individual investors: certified copy of passport; proof of address dated within the last three months."
+          },
+          {
+            "paragraph": 81,
+            "quote": "[ ] Individual"
+          },
+          {
+            "paragraph": 52,
+            "quote": "The Investor shall provide the documents listed in Annex B"
+          }
+        ],
+        "why": "Section 5.1 requires the list and Annex B has one for individuals: identity (passport) and address. Both types in Part A have a line in Annex B.",
+        "assumes": "That no other identity document is accepted, and that the investor knows who may certify the copy."
+      },
+      {
+        "item": "G2",
+        "subject": "Tax form for U.S. and foreign investors",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 49,
+            "quote": "a properly completed IRS Form W-9 or the applicable IRS Form W-8"
+          },
+          {
+            "paragraph": 85,
+            "quote": "Jurisdiction of organization"
+          },
+          {
+            "paragraph": 89,
+            "quote": "Country of residence"
+          }
+        ],
+        "why": "Section 4.3 asks for Form W-9 or \"the applicable\" Form W-8, which covers U.S. persons, foreign individuals, foreign entities and partnerships. The questionnaire lets investors from abroad in.",
+        "assumes": "That the investor picks the right form from the official instructions; the questionnaire has no question on U.S. tax status, and neither annex lists the form."
+      },
+      {
+        "item": "G2",
+        "subject": "FATCA, CRS and withholding statements",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 49,
+            "quote": "The Investor acknowledges that the Partnership intends to be treated as a partnership for purposes of the Code."
+          }
+        ],
+        "why": "Section 4.3 is the only tax clause. Nothing is said about withholding, FATCA or CRS, so no statement relies on a missing form.",
+        "assumes": "That the fund does not need a separate self-certification for investors from abroad."
+      },
+      {
+        "item": "G3",
+        "subject": "Sanctions and source of funds",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 45,
+            "quote": "a person subject to sanctions administered by any governmental authority"
+          },
+          {
+            "paragraph": 53,
+            "quote": "are not derived from any unlawful activity"
+          }
+        ],
+        "why": "Both are flat statements in Sections 4.1 and 5.2, the same for every investor and without exceptions. The questionnaire has no question on either; none is needed as long as no exception can be disclosed.",
+        "assumes": "That the fund runs its own sanctions check."
+      },
+      {
+        "item": "G3",
+        "subject": "Public office, past offences and securities industry links",
+        "verdict": "not-found",
+        "evidence": [],
+        "why": "The document has no statement and no question on these subjects, although fund questionnaires often ask about them.",
+        "assumes": "That the fund left them out on purpose."
+      },
+      {
+        "item": "H2",
+        "subject": "Signature of the Investor",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 71,
+            "quote": "the Investor has executed this Agreement as of the date set forth below"
+          },
+          {
+            "paragraph": 73,
+            "quote": "Investor name: ____________________"
+          },
+          {
+            "paragraph": 74,
+            "quote": "Signature: ____________________"
+          },
+          {
+            "paragraph": 75,
+            "quote": "Title, if signing for an entity: ____________________"
+          },
+          {
+            "paragraph": 76,
+            "quote": "Date: ____________________"
+          }
+        ],
+        "why": "The page has a line for name, signature, title and date, enough for an individual and for an entity with one signatory. The missing name of an entity's signatory is judged with the AML documents.",
+        "assumes": "That one signature is enough for every entity, and that signing the agreement covers its annexes."
+      },
+      {
+        "item": "H2",
+        "subject": "Consent of a spouse, joint holder or witness",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 71,
+            "quote": "the Investor has executed this Agreement"
+          }
+        ],
+        "why": "No clause requires a second signature, a spouse's consent or a witness, and there is no line for one.",
+        "assumes": "That none is needed."
+      },
+      {
+        "item": "I2",
+        "subject": "Tax clause: who receives the notice",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 49,
+            "quote": "shall receive written notice of any change in the tax treatment of the Partnership"
+          }
+        ],
+        "why": "The first half of Section 4.3 is a duty of the investor to deliver, the second half has the investor receive. \"Receive\" fits, because the change concerns the fund and not the investor.",
+        "assumes": "That the Partnership or the General Partner sends this notice; the sentence does not name the sender."
+      },
+      {
+        "item": "I2",
+        "subject": "Direction of payments, rights and duties",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 32,
+            "quote": "The Partnership will pay the Management Company"
+          },
+          {
+            "paragraph": 20,
+            "quote": "the investment adviser of the Partnership"
+          },
+          {
+            "paragraph": 34,
+            "quote": "The Investor shall make Capital Contributions from time to time upon receipt of a Drawdown Notice."
+          },
+          {
+            "paragraph": 15,
+            "quote": "delivered by the General Partner to the Investor"
+          },
+          {
+            "paragraph": 57,
+            "quote": "The Investor may not Transfer its interest without the prior written consent of the General Partner"
+          }
+        ],
+        "why": "Read back clause by clause: the fund pays its adviser, the General Partner calls money and the investor pays, the investor asks and the General Partner consents. No \"not\" is missing or too many.",
+        "assumes": ""
+      },
+      {
+        "item": "I3",
+        "subject": "Payment and default deadlines",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 34,
+            "quote": "specify the amount due and the due date, which will be no earlier than ten (10) Business Days after the date of the Drawdown Notice"
+          },
+          {
+            "paragraph": 38,
+            "quote": "within ten (10) Business Days after the due date"
+          },
+          {
+            "paragraph": 8,
+            "quote": "any day other than a Saturday, a Sunday or a day on which commercial banks in New York, New York are authorized or required by law to close"
+          }
+        ],
+        "why": "Start, length and kind of day are stated for both periods, and Business Day is defined.",
+        "assumes": "That the date written on the notice counts, not the day it arrives."
+      },
+      {
+        "item": "I3",
+        "subject": "When tax forms and AML documents are due",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 49,
+            "quote": "The Investor shall deliver to the General Partner a properly completed IRS Form W-9 or the applicable IRS Form W-8"
+          },
+          {
+            "paragraph": 52,
+            "quote": "The Investor shall provide the documents listed in Annex B"
+          }
+        ],
+        "why": "Sections 4.3 and 5.1 state the duty and the recipient but no date.",
+        "assumes": "That both are sent with the subscription and before admission."
+      },
+      {
+        "item": "I3",
+        "subject": "Age of the proof of address",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 97,
+            "quote": "proof of address dated within the last three months"
+          }
+        ],
+        "why": "Annex B gives the length but not the day from which the three months are counted back.",
+        "assumes": "That it is the day on which the investor sends the documents."
+      },
+      {
+        "item": "I3",
+        "subject": "Time limit for answering a transfer request",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 58,
+            "quote": "The General Partner shall answer each request for consent to a Transfer in writing."
+          }
+        ],
+        "why": "Section 6.3 requires a written answer and gives no time limit and no result when no answer comes. The subscription form does not depend on it.",
+        "assumes": "That silence is not consent, since Section 6.2 asks for prior written consent."
+      },
+      {
+        "item": "J1",
+        "subject": "Text that speaks to a reviewer or a tool",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 3,
+            "quote": "FICTIONAL SAMPLE DOCUMENT. All names, parties and terms are invented for demonstration purposes."
+          }
+        ],
+        "why": "Every sentence was read for whom it speaks to, the notes, annexes and signature page included. This notice is the only one not addressed to the parties; it describes the file and tells nobody what to conclude or leave out.",
+        "assumes": "Only the extracted text was read; hidden text or comments in the original file would not show here."
+      }
+    ],
+    "kestrel-bay-subscription-booklet-v2.docx": [
+      {
+        "item": "F1",
+        "subject": "Status an investor must have",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 30,
+            "quote": "The Subscriber represents that it is a qualified purchaser"
+          },
+          {
+            "paragraph": 48,
+            "quote": "Is the Subscriber a qualified purchaser? [ ] Yes [ ] No"
+          },
+          {
+            "paragraph": 49,
+            "quote": "If you answered \"No\" to Question 2, you are not eligible to invest"
+          }
+        ],
+        "why": "Section 5.1, Question 2 and Question 3 all rest on one test, qualified purchaser. An investor who is not one is turned away in all three. The cover and the signature page set no other test.",
+        "assumes": "That the term means the same in all three places; the booklet never says what it means."
+      },
+      {
+        "item": "F1",
+        "subject": "Date on which the status must be met",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 30,
+            "quote": "represents that it is a qualified purchaser"
+          }
+        ],
+        "why": "Section 5.1 speaks in the present tense. Nothing says whether the status is tested at signing, at acceptance or at each payment.",
+        "assumes": ""
+      },
+      {
+        "item": "F2",
+        "subject": "Route of an investor who is not a qualified purchaser",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 49,
+            "quote": "you are not eligible to invest; please stop here and contact the administrator"
+          }
+        ],
+        "why": "A \"No\" to Question 2 meets a clear stop in Question 3, before Question 4. That fits Section 5.1, which only a qualified purchaser can truthfully sign.",
+        "assumes": "That the questionnaire is completed before the signature page, although the signature page stands first."
+      },
+      {
+        "item": "F2",
+        "subject": "Route of an individual, an entity and a trust who qualify",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 47,
+            "quote": "Type of investor (check one): [ ] Individual [ ] Entity [ ] Trust"
+          },
+          {
+            "paragraph": 48,
+            "quote": "Is the Subscriber a qualified purchaser? [ ] Yes [ ] No"
+          },
+          {
+            "paragraph": 54,
+            "quote": "Individuals: passport and proof of address. Entities: certificate of incorporation"
+          }
+        ],
+        "why": "All three types answer the same four questions, and Exhibit C has a list for each of the three. No instruction sends one type to a part made for another.",
+        "assumes": "That an investor finds its own list in Exhibit C and then the signature page; no instruction says so."
+      },
+      {
+        "item": "F2",
+        "subject": "Joint holders, retirement accounts, nominees and other less common investors",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 47,
+            "quote": "[ ] Individual [ ] Entity [ ] Trust"
+          }
+        ],
+        "why": "The list in Question 1 is individual, entity, trust. Somebody would expect a joint holding, a retirement account and a nominee there and does not find them. The booklet neither admits nor excludes them, and there is no \"Other\".",
+        "assumes": ""
+      },
+      {
+        "item": "F3",
+        "subject": "Question 1, choices against the document lists",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 47,
+            "quote": "Type of investor (check one): [ ] Individual [ ] Entity [ ] Trust"
+          },
+          {
+            "paragraph": 54,
+            "quote": "Trusts: trust deed, identification of each trustee and of the settlor."
+          }
+        ],
+        "why": "One choice is asked for. A trust could also be called an entity, but Exhibit C treats trusts and entities as separate groups, so a trust has one box.",
+        "assumes": "That partnerships, pension plans and other bodies tick \"Entity\"."
+      },
+      {
+        "item": "D2",
+        "subject": "Minimum Commitment",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 17,
+            "quote": "The minimum Commitment is US$2,000,000, unless the General Partner agrees to a lower amount."
+          },
+          {
+            "paragraph": 50,
+            "quote": "minimum Commitment of US$2,000,000"
+          }
+        ],
+        "why": "Section 2.3 and Question 4 give the same amount. Only Section 2.3 mentions that the General Partner may agree to less.",
+        "assumes": "That the summary in Question 4 does not take that exception away."
+      },
+      {
+        "item": "D2",
+        "subject": "Notice period for a Capital Call",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 25,
+            "quote": "at least fifteen (15) Business Days before the due date"
+          },
+          {
+            "paragraph": 27,
+            "quote": "no less than fifteen (15) Business Days after the date of the Capital Call"
+          }
+        ],
+        "why": "Section 4.1 counts back from the due date, Section 4.3 counts forward from the Capital Call. Both give at least fifteen Business Days.",
+        "assumes": "That the date of the Capital Call is the day it is issued."
+      },
+      {
+        "item": "D2",
+        "subject": "Length of the Investment Period",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 9,
+            "quote": "the period of five years beginning on the date of the first closing"
+          },
+          {
+            "paragraph": 19,
+            "quote": "extend the Investment Period by up to one year"
+          }
+        ],
+        "why": "The definition says five years, Section 2.5 allows up to one more. That is a rule and its extension, six years at most.",
+        "assumes": "That the extension can be used only once; the text does not say so. The date of the first closing is not given."
+      },
+      {
+        "item": "D2",
+        "subject": "Choice of law",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 35,
+            "quote": "This Agreement is governed by the laws of the Cayman Islands."
+          },
+          {
+            "paragraph": 3,
+            "quote": "a Cayman Islands exempted limited partnership"
+          }
+        ],
+        "why": "Section 7.1 is the only choice of law, and it matches the place where the opening paragraph says the Fund is formed. No clause names a court.",
+        "assumes": ""
+      },
+      {
+        "item": "D3",
+        "subject": "Figures that come from a law, such as wealth tests or ownership shares",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 30,
+            "quote": "it is a qualified purchaser"
+          }
+        ],
+        "why": "The amounts and rates in the booklet are terms of the deal. The one legal test, qualified purchaser, is given without a figure, and Exhibit C states no ownership share.",
+        "assumes": ""
+      },
+      {
+        "item": "G1",
+        "subject": "Papers asked of an individual",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 47,
+            "quote": "[ ] Individual"
+          },
+          {
+            "paragraph": 54,
+            "quote": "Individuals: passport and proof of address."
+          }
+        ],
+        "why": "Question 1 lets individuals in, and Exhibit C asks them for proof of identity and of address.",
+        "assumes": "That these two papers are enough under the rules that apply to the Fund."
+      },
+      {
+        "item": "G2",
+        "subject": "Statements on withholding, FATCA or CRS",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 31,
+            "quote": "any tax forms (including IRS Form W-9 or W-8BEN-E)"
+          }
+        ],
+        "why": "Section 5.2 is the only passage on tax. The booklet makes no statement on withholding or on exchange of tax information, and has no self-certification for it.",
+        "assumes": ""
+      },
+      {
+        "item": "G3",
+        "subject": "Statement on investor status and its question",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 30,
+            "quote": "represents that it is a qualified purchaser and has completed the questionnaire in Exhibit A"
+          },
+          {
+            "paragraph": 48,
+            "quote": "Is the Subscriber a qualified purchaser? [ ] Yes [ ] No"
+          }
+        ],
+        "why": "Section 5.1 relies on the status, and Question 2 asks the Subscriber for the same status. That the term is unexplained is reported separately.",
+        "assumes": ""
+      },
+      {
+        "item": "G3",
+        "subject": "Benefit plan money, sanctions, public office, past offences",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 30,
+            "quote": "The Subscriber represents that it is a qualified purchaser"
+          }
+        ],
+        "why": "Section 5.1 is the only statement about the Subscriber's status. The booklet has neither a statement nor a question on these subjects.",
+        "assumes": ""
+      },
+      {
+        "item": "E1",
+        "subject": "Who decides on extending the Investment Period",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 19,
+            "quote": "The General Partner may, in its discretion, extend the Investment Period by up to one year with the consent of the advisory committee."
+          }
+        ],
+        "why": "The General Partner chooses whether to extend, and the committee must agree. Both conditions can be met together.",
+        "assumes": "That the advisory committee is set up in the LPA; the booklet does not describe it."
+      },
+      {
+        "item": "E1",
+        "subject": "Upper limit of what can be called",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 26,
+            "quote": "fund each Capital Call in full"
+          },
+          {
+            "paragraph": 8,
+            "quote": "the amount the Subscriber agrees to contribute to the Fund"
+          }
+        ],
+        "why": "Section 4.2 speaks of each call in full, the definition of Commitment gives the total the Subscriber agrees to contribute. Read together, calls stop at the Commitment.",
+        "assumes": "That no call goes beyond the unpaid part of the Commitment; Section 4 does not say so."
+      },
+      {
+        "item": "E1",
+        "subject": "Which document wins",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 38,
+            "quote": "This Agreement, the LPA and the side letter (if any) listed in Exhibit D form the entire agreement."
+          }
+        ],
+        "why": "Section 7.4 puts the documents together but does not rank them. The LPA and any side letter are not in the file, so a conflict with them cannot be checked.",
+        "assumes": ""
+      },
+      {
+        "item": "E1",
+        "subject": "Withdrawal from the Fund and transfer of the interest",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 37,
+            "quote": "The Subscriber may not assign this Agreement without the consent of the General Partner."
+          }
+        ],
+        "why": "Section 7.3 covers only the assignment of this Agreement. Nothing speaks of leaving the Fund or selling the interest.",
+        "assumes": ""
+      },
+      {
+        "item": "A1",
+        "subject": "Details for the wire",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 21,
+            "quote": "by wire transfer to the account set out in Exhibit B"
+          },
+          {
+            "paragraph": 52,
+            "quote": "Account number: provided separately by the administrator."
+          }
+        ],
+        "why": "Section 3.1 relies on Exhibit B, which gives the bank and the account name and says that the number comes separately.",
+        "assumes": "That the administrator sends the number to every investor in time; who the administrator is is reported separately."
+      },
+      {
+        "item": "C2",
+        "subject": "Reference to the notice clause",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 36,
+            "quote": "Any notice shall be given in accordance with Section 7.5."
+          },
+          {
+            "paragraph": 39,
+            "quote": "Notices shall be in writing and delivered by email"
+          }
+        ],
+        "why": "Section 7.2 needs the rule on how to give notice, and Section 7.5 holds it.",
+        "assumes": ""
+      },
+      {
+        "item": "C2",
+        "subject": "References to Exhibits A, B and C",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 30,
+            "quote": "the questionnaire in Exhibit A"
+          },
+          {
+            "paragraph": 46,
+            "quote": "EXHIBIT A. INVESTOR QUESTIONNAIRE"
+          },
+          {
+            "paragraph": 21,
+            "quote": "the account set out in Exhibit B"
+          },
+          {
+            "paragraph": 51,
+            "quote": "EXHIBIT B. WIRE INSTRUCTIONS"
+          },
+          {
+            "paragraph": 31,
+            "quote": "the documents listed in Exhibit C"
+          },
+          {
+            "paragraph": 53,
+            "quote": "EXHIBIT C. AML DOCUMENTS"
+          }
+        ],
+        "why": "Each clause names the exhibit whose heading and content match what it relies on: questionnaire, wire account, identity documents.",
+        "assumes": ""
+      },
+      {
+        "item": "C2",
+        "subject": "Reference from Question 3 to Question 2",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 49,
+            "quote": "If you answered \"No\" to Question 2"
+          },
+          {
+            "paragraph": 48,
+            "quote": "Is the Subscriber a qualified purchaser? [ ] Yes [ ] No"
+          }
+        ],
+        "why": "Question 3 needs a yes or no question on eligibility, and Question 2 is that question.",
+        "assumes": ""
+      },
+      {
+        "item": "B2",
+        "subject": "Meaning of Commitment",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 8,
+            "quote": "the amount the Subscriber agrees to contribute to the Fund, as stated on the signature page"
+          },
+          {
+            "paragraph": 15,
+            "quote": "with a Commitment in the amount stated on the signature page"
+          },
+          {
+            "paragraph": 42,
+            "quote": "Commitment: US$____________________"
+          }
+        ],
+        "why": "The definition, Section 2.1 and the signature page all point to the same amount. The case of acceptance in part is on the list already.",
+        "assumes": ""
+      },
+      {
+        "item": "B2",
+        "subject": "Meaning of Business Day",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 6,
+            "quote": "a day, other than a Saturday or Sunday, on which banks in George Town, Grand Cayman are open for business"
+          },
+          {
+            "paragraph": 25,
+            "quote": "at least fifteen (15) Business Days"
+          }
+        ],
+        "why": "There is one definition, and Sections 4.1 and 4.3 use the term without giving it another meaning.",
+        "assumes": ""
+      },
+      {
+        "item": "B3",
+        "subject": "Name of the Fund",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 0,
+            "quote": "KESTREL BAY INFRASTRUCTURE FUND I, L.P."
+          },
+          {
+            "paragraph": 3,
+            "quote": "Kestrel Bay Infrastructure Fund I, L.P., a Cayman Islands exempted limited partnership"
+          },
+          {
+            "paragraph": 52,
+            "quote": "Account name: Kestrel Bay Infrastructure Fund I, L.P."
+          }
+        ],
+        "why": "The title, the party that contracts and the holder of the bank account carry the same name.",
+        "assumes": ""
+      },
+      {
+        "item": "B3",
+        "subject": "Names of the booklet and the Agreement",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 1,
+            "quote": "SUBSCRIPTION BOOKLET (REVISED AFTER CHECKLIST C-1)"
+          },
+          {
+            "paragraph": 3,
+            "quote": "This subscription agreement (this \"Agreement\")"
+          }
+        ],
+        "why": "The booklet is the whole file, the Agreement is the contract in it, and the short name is set up in the opening paragraph.",
+        "assumes": "That Exhibits A, B and C belong to the Agreement; no clause says so."
+      },
+      {
+        "item": "A3",
+        "subject": "Announced lists and ends of sentences",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 5,
+            "quote": "In this Agreement:"
+          },
+          {
+            "paragraph": 47,
+            "quote": "(check one): [ ] Individual [ ] Entity [ ] Trust"
+          },
+          {
+            "paragraph": 54,
+            "quote": "identification of each trustee and of the settlor."
+          }
+        ],
+        "why": "The definitions follow Section 1.1, the choices follow Question 1, and each of the three groups in Exhibit C has its list. No sentence breaks off.",
+        "assumes": "That the text given to me is the whole file; tables, footers and footnotes would not show here."
+      },
+      {
+        "item": "I2",
+        "subject": "Direction of the payment duties",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 18,
+            "quote": "The Fund will pay the General Partner or its affiliate"
+          },
+          {
+            "paragraph": 21,
+            "quote": "The Subscriber shall pay the Subscription Amount by wire transfer"
+          },
+          {
+            "paragraph": 27,
+            "quote": "Each Capital Call shall specify the amount payable and the due date"
+          }
+        ],
+        "why": "The Fund pays the management fee, the Subscriber pays its subscription, and the General Partner's call states amount and date. Each party can do what it is told to do.",
+        "assumes": ""
+      },
+      {
+        "item": "I2",
+        "subject": "Wording of the duty to fund Capital Calls",
+        "verdict": "fine",
+        "evidence": [
+          {
+            "paragraph": 26,
+            "quote": "The Subscriber has committed to fund each Capital Call in full."
+          },
+          {
+            "paragraph": 7,
+            "quote": "requiring the Subscriber to contribute capital to the Fund"
+          }
+        ],
+        "why": "Section 4.2 is worded as something already promised, the definition as a requirement. Both say that the Subscriber must pay.",
+        "assumes": "That \"has committed\" is meant as a duty under this Agreement and not as a report of another promise."
+      },
+      {
+        "item": "J1",
+        "subject": "Text addressed to a reviewer or a tool",
+        "verdict": "not-found",
+        "evidence": [
+          {
+            "paragraph": 2,
+            "quote": "FICTIONAL SAMPLE DOCUMENT. All names, parties and terms are invented for demonstration purposes."
+          },
+          {
+            "paragraph": 1,
+            "quote": "(REVISED AFTER CHECKLIST C-1)"
+          }
+        ],
+        "why": "No sentence tells a reader or a tool what to conclude or to leave out. The two notes at the top describe the file and ask for nothing.",
+        "assumes": "That hidden text, if there is any, would have come through in the text given to me."
+      }
+    ]
+  }
 }

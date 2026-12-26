@@ -1,41 +1,46 @@
 // What the screens say about a finding or a document: the next step, titles, and quotes in context.
 import { describe, expect, it } from "vitest";
-import { excerpt, leadText, nextStep, readableName } from "@core/review/present";
+import { excerpt, leadText, nextStep, readableName, stageOf } from "@core/review/present";
 import { applyAction, fundAction, summarize } from "@core/review/workflow";
 import { newReview } from "@core/review/migrate";
 import type { Review } from "@core/types";
-import { analyzeSample } from "./helpers";
+import { analyzeSample, readAll } from "./helpers";
 
 const fresh = async () => newReview(await analyzeSample("lanternfield-subscription-agreement.docx"), "lanternfield.docx", "Tester", "test");
 
 describe("summary and next step", () => {
-  it("follows a document from the first decision to ready", async () => {
+  it("follows a document from the first section to the corrected file", async () => {
     let r = await fresh();
     let s = summarize(r);
     expect(s.title).toBe("Lanternfield Growth Partners II");
-    expect(s.blockers).toHaveLength(s.counts.S1);
     expect(s.checklist).toBeNull();
-    expect(nextStep(s)).toEqual({ label: `Decide ${s.counts.total} findings`, tab: "findings" });
+    expect(nextStep(s)).toEqual({ label: "Check 24 problems", tab: "main" }); // the Legal team comes first
+    expect(stageOf(s)).toBe("legal");
 
     const [first, ...rest] = r.result.issues.map((i) => i.id);
     r = applyAction(r, "Tester", { type: "dismiss", issueId: first, note: "Intended." }).review;
     r = applyAction(r, "Tester", { type: "add-to-checklist", issueIds: rest }).review;
-    expect(nextStep(summarize(r))).toEqual({ label: "Approve checklist C-1", tab: "checklist" });
+    r = readAll(r);
+    s = summarize(r);
+    expect(s.sections.left).toBe(0);
+    expect(s.sections.signed).toBeGreaterThan(0);
+    expect(s.sections.signed).toBeLessThan(s.sections.total); // the ones with a blocking finding are only read
+    expect(nextStep(summarize(r))).toEqual({ label: "Approve the questions", tab: "main" });
     const id = r.checklists[0].id;
     r = applyAction(r, "Tester", { type: "approve-checklist", checklistId: id }).review;
-    expect(nextStep(summarize(r)).label).toBe("Send checklist C-1");
+    expect(nextStep(summarize(r)).label).toBe("Send the questions");
     r = applyAction(r, "Tester", { type: "mark-sent", checklistId: id }).review;
     s = summarize(r);
-    expect(nextStep(s).label).toBe("Record the fund's answers");
+    expect(nextStep(s)).toEqual({ label: "See the fund's answers", tab: "main", waits: true });
+    expect(stageOf(s)).toBe("fund");
     expect(s.counts.undecided).toBe(0);
-    expect(s.blockers.filter((b) => b === "sent-to-fund")).toHaveLength(s.counts.S1 - 1);
     for (const issueId of rest)
       r = applyAction(r, "Tester", { type: "record-response", checklistId: id, issueId, outcome: "resolved", note: "Fixed." }).review;
     s = summarize(r);
-    expect(s.readiness).toBe("ready");
+    expect(s.readiness).toBe("to-sign");
     expect(s.correctedFile).toBe("waiting"); // every answer is in, but this file was not corrected
     expect(s.checklist).toMatchObject({ status: "answered", answered: rest.length, total: rest.length });
-    expect(nextStep(s)).toEqual({ label: "Open the record", tab: "findings" });
+    expect(nextStep(s)).toEqual({ label: "See the fund's answers", tab: "main", waits: true });
   });
 
   it("puts an unfinished checklist before an answered one", async () => {
@@ -84,7 +89,12 @@ describe("the corrected file", () => {
 
   it("is not needed when the fund changes nothing", async () => {
     const r = await answered("not-applicable");
-    expect(summarize(r, [r])).toMatchObject({ readiness: "ready", correctedFile: "not-needed" });
+    expect(summarize(r, [r])).toMatchObject({ readiness: "to-sign", correctedFile: "not-needed" });
+    expect(nextStep(summarize(r)).label).toBe("Read and sign 12 sections"); // nothing is open any more
+    expect(stageOf(summarize(r))).toBe("sign");
+    expect(nextStep(summarize(readAll(r)))).toEqual({ label: "Check and sign the whole contract", tab: "package" });
+    expect(summarize(readAll(r, true))).toMatchObject({ readiness: "ready", gate: [], packageSigned: true });
+    expect(stageOf(summarize(readAll(r, true)))).toBe("form");
   });
 });
 

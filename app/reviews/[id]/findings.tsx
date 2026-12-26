@@ -35,7 +35,7 @@ export function Findings({
   clearError: () => void;
   selected: string | null;
   onSelect: (id: string | null) => void;
-  goTo: (tab: ReviewTab) => void;
+  goTo: (tab: ReviewTab | "main") => void;
 }) {
   const issues = review.result.issues;
   const [status, setStatus] = useState<"open" | "done" | "all">(summary.counts.undecided > 0 ? "open" : "all");
@@ -102,8 +102,7 @@ export function Findings({
     if (action.type === "add-to-checklist" || action.type === "dismiss") {
       const checklistId = after.decisions[i.id]?.checklistId;
       setToast({
-        text:
-          action.type === "dismiss" ? "Dismissed." : `Added to checklist C-${after.checklists.find((c) => c.id === checklistId)?.number}.`,
+        text: action.type === "dismiss" ? "Closed: not a problem." : "This will be asked.",
         issueId: i.id,
         undo:
           action.type === "dismiss"
@@ -170,10 +169,10 @@ export function Findings({
           {showFilters && (
             <div className="filters">
               <select aria-label="Severity" value={sev} onChange={(e) => setSev(e.target.value)}>
-                <option value="all">Any severity</option>
-                <option value="S1">Blocks digitization</option>
-                <option value="S2">Needs a condition</option>
-                <option value="S3">Note only</option>
+                <option value="all">Any importance</option>
+                <option value="S1">Must be settled first</option>
+                <option value="S2">Settle it or add a condition</option>
+                <option value="S3">Small note</option>
               </select>
               <select aria-label="Basis" value={basis} onChange={(e) => setBasis(e.target.value)}>
                 <option value="all">Any basis</option>
@@ -182,10 +181,10 @@ export function Findings({
                 <option value="C">Early warning</option>
               </select>
               <select aria-label="Source" value={source} onChange={(e) => setSource(e.target.value)}>
-                <option value="all">Rules and AI</option>
-                <option value="rule">Rule checks</option>
-                <option value="ai">AI layer</option>
-                <option value="review">Needs human review</option>
+                <option value="all">Found by anyone</option>
+                <option value="rule">Found by the rules</option>
+                <option value="ai">Found by the AI</option>
+                <option value="review">Words not in the contract</option>
                 <option value="earlier">Answered before</option>
               </select>
             </div>
@@ -199,7 +198,7 @@ export function Findings({
                 setShowFilters(true);
               }}
             >
-              {earlier} open {earlier === 1 ? "finding looks" : "findings look"} like items this fund has answered before
+              {earlier} {earlier === 1 ? "problem looks" : "problems look"} like ones this fund has answered before
             </button>
           )}
           <div className="row small">
@@ -224,7 +223,14 @@ export function Findings({
           {shown.length === 0 &&
             (status === "open" && summary.counts.undecided === 0 ? (
               <div className="empty">
-                <p className="headline ready">Every finding is decided.</p>
+                {summary.aiUnread ? (
+                  <p className="headline unread">
+                    Every problem so far is decided, but{" "}
+                    {summary.aiUnread === "running" ? "the AI is still reading" : "the AI has not read this"}.
+                  </p>
+                ) : (
+                  <p className="headline ready">Every problem is decided.</p>
+                )}
                 {then.tab !== "findings" && (
                   <button className="primary" onClick={() => goTo(then.tab)}>
                     {then.label}
@@ -254,7 +260,7 @@ export function Findings({
                   <span>{list.length}</span>
                 </div>
                 {s === "S1" && summary.counts.openS1 > 0 && (
-                  <p className="list-hint">Cleared when the fund answers it, or you dismiss it with a reason.</p>
+                  <p className="list-hint">Settled when the fund answers it, or when a person writes why it is not a problem.</p>
                 )}
                 {list.map((i) => (
                   <Row
@@ -279,7 +285,7 @@ export function Findings({
               Clear
             </button>
             <span className="spacer" />
-            <button onClick={addPicked}>Add selected to checklist ({chosen.length})</button>
+            <button onClick={addPicked}>Ask the fund about the selected ({chosen.length})</button>
           </div>
         )}
       </section>
@@ -292,7 +298,7 @@ export function Findings({
                 ‹ List
               </button>
               <button className="small-btn only-narrow" onClick={() => setPane("document")}>
-                See in document
+                See it in the contract
               </button>
               <span className="spacer" />
               <button className="small-btn" disabled={at <= 0} onClick={() => step(-1)} aria-label="Previous finding" title="Previous (K)">
@@ -305,7 +311,7 @@ export function Findings({
                 className="small-btn"
                 disabled={at >= shown.length - 1}
                 onClick={() => step(1)}
-                aria-label="Next finding"
+                aria-label="Next problem"
                 title="Next (J)"
               >
                 ↓
@@ -329,7 +335,7 @@ export function Findings({
             />
           </>
         ) : (
-          <div className="empty muted">Pick a finding from the list.</div>
+          <div className="empty muted">Pick a problem from the list.</div>
         )}
       </section>
 
@@ -403,9 +409,11 @@ function Row({
         <span className="t">{i.title}</span>
         <span className="m">
           {Array.from(new Set(i.evidence.map((e) => where(e.sectionId)))).join(", ")}
-          {i.layer === "ai" && <> · {review.result.ai.source === "file" ? "AI, from file" : "AI"}</>}
+          {i.layer === "ai" && <> · AI</>}
           {st !== "open" && <b> · {STATUS_TEXT[st]}</b>}
-          {i.needsReview && <b className="warn-text"> · {needsHumanReview(review, i) ? "Needs human review" : "Checked by a person"}</b>}
+          {i.needsReview && (
+            <b className="warn-text"> · {needsHumanReview(review, i) ? "Words not in the contract" : "Checked by a person"}</b>
+          )}
           {st === "open" && precedents.length > 0 && (
             <b className={again ? "sev-text-S1" : "fund-text"}>
               {" "}

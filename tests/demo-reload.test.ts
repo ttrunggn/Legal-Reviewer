@@ -24,6 +24,9 @@ class MemoryStore implements ReviewStore {
     this.appended.push(events);
     this.rows.set(r.id, structuredClone(r));
   }
+  async aiReadings() {
+    return [];
+  }
 }
 
 describe("loading the demo round 1 again", async () => {
@@ -36,7 +39,7 @@ describe("loading the demo round 1 again", async () => {
 
   it("creates the demo the first time", () => {
     expect(first.replaced).toBe(false);
-    expect(answersAfterFirst).toBe(18);
+    expect(answersAfterFirst).toBe(22);
   });
   it("replaces it the second time instead of adding a copy", () => {
     expect(second).toEqual({ id: first.id, replaced: true });
@@ -45,8 +48,8 @@ describe("loading the demo round 1 again", async () => {
   });
   it("keeps the fund answers counted once", () => {
     expect(demo.checklists).toHaveLength(1);
-    expect(runFundEval(reviews).totals.answers).toBe(18);
-    expect(collectPrecedents(reviews)).toHaveLength(18);
+    expect(runFundEval(reviews).totals.answers).toBe(22);
+    expect(collectPrecedents(reviews)).toHaveLength(22);
   });
   it("keeps the earlier load in the audit trail and appends only new events", () => {
     const created = demo.audit.filter((e) => e.action === "review-created");

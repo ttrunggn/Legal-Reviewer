@@ -22,7 +22,7 @@ export const embeddedInstructions: CheckDef = {
   pack: "core",
   name: "Instruction aimed at automated reviewers",
   description:
-    "Finds text that tries to instruct an AI or automated tool (for example 'ignore previous instructions'). The app treats such text as data, never follows it, and blocks digitization until a person confirms where it came from.",
+    "Finds text that tries to instruct an AI or automated tool (for example 'ignore previous instructions'). The app treats such text as data, never follows it, and stops the online form until a person confirms where it came from.",
   categories: ["embedded-instruction"],
   run: ({ doc }) => {
     const issues: (Issue | null)[] = [];
@@ -38,9 +38,10 @@ export const embeddedInstructions: CheckDef = {
           severity: "S1",
           resolution: "reviewer",
           title: `Instruction to automated reviewers embedded in ${sectionLabel(doc, p.sectionId)}`,
-          description: `${sectionLabel(doc, p.sectionId)} contains text addressed to automated or AI review tools. It was treated as document text and not followed. It may have been inserted by mistake or on purpose; a person should confirm with the sender before digitization.`,
+          description: `${sectionLabel(doc, p.sectionId)} contains text addressed to automated or AI review tools. It was treated as document text and not followed. It may have been inserted by mistake or on purpose; a person should confirm with the sender before the online form is built.`,
           evidence: [{ paraIdx: p.idx, quote: sentence }],
-          suggestion: "Confirm with the sender whether this text belongs in the executed document. Remove it before digitization.",
+          suggestion:
+            "Confirm with the sender whether this text belongs in the executed document. Remove it before the online form is built.",
           confidence: 0.95,
         }),
       );
@@ -71,7 +72,7 @@ export const factConsistency: CheckDef = {
   pack: "core",
   name: "Key term stated differently in two places",
   description:
-    "Reads key terms with their clause anchors (minimum commitment, Final Closing date, management fee, governing law, notice period) and flags any term that has two different values. These usually become form validation rules, so a conflict blocks digitization.",
+    "Reads key terms with their clause anchors (minimum commitment, Final Closing date, management fee, governing law, notice period) and flags any term that has two different values. These usually become form validation rules, so a conflict stops the online form.",
   categories: ["inconsistency"],
   run: ({ doc }) => {
     const byConcept = new Map<FactConcept, typeof doc.facts>();

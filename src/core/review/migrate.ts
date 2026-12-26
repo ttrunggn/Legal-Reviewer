@@ -2,10 +2,12 @@
 // CURRENT_SCHEMA_VERSION and add a step below that upgrades the older shape, so reviews saved
 // by an earlier version of the app still open. Stores call migrateReview on every read.
 import type { Review } from "../types";
+import { emptySignOff } from "../signoff/state";
+import { closeStaleReading } from "./ai-reading";
 
-export const CURRENT_SCHEMA_VERSION = 2;
+export const CURRENT_SCHEMA_VERSION = 3;
 
-type AnyReview = Omit<Review, "schemaVersion"> & { schemaVersion?: number; queries?: unknown };
+type AnyReview = Omit<Review, "schemaVersion" | "signOff"> & { schemaVersion?: number; signOff?: Review["signOff"]; queries?: unknown };
 
 export function migrateReview(input: AnyReview): Review {
   const r = { ...input } as AnyReview;
@@ -16,8 +18,10 @@ export function migrateReview(input: AnyReview): Review {
     r.checklists = r.checklists ?? [];
     r.result = { ...r.result, paths: r.result.paths ?? [] };
   }
+  // v3 added section signatures. An older review has none, so nothing counts as read.
+  r.signOff = r.signOff ?? emptySignOff();
   r.schemaVersion = CURRENT_SCHEMA_VERSION;
-  return r as Review;
+  return closeStaleReading(r as Review);
 }
 
 // A new review for an analysed document, with its first audit event.
@@ -32,6 +36,7 @@ export function newReview(result: Review["result"], fileName: string, actor: str
     result,
     decisions: {},
     checklists: [],
+    signOff: emptySignOff(),
     audit: [{ id: crypto.randomUUID(), at, actor, action: "review-created", detail }],
   };
 }
